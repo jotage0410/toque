@@ -81,8 +81,22 @@ O Toque deixa ela com a sua cara:
 
 ## Instalar
 
-O Toque é novo: por enquanto, compile do código. Downloads assinados e notarizados e
-`brew install --cask toque` chegam com a primeira versão (veja [publicação](docs/releasing.md)).
+O Toque é grátis e de código aberto, sem conta paga da Apple por trás, então os downloads não são
+notarizados pela Apple. Dois jeitos de instalar:
+
+**Baixar.** Pegue o `Toque-<versão>-unsigned.zip` em
+[Releases](https://github.com/jotage0410/toque/releases/latest), descompacte, mova o Toque para Aplicativos
+e abra uma vez; o macOS recusa na primeira. Abra **Ajustes do Sistema → Privacidade e Segurança**, desça até
+o aviso sobre o Toque e clique em **Abrir Mesmo Assim**. Ou, no Terminal:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Toque.app
+```
+
+Depois de uma atualização, o macOS esquece a permissão de Acessibilidade: tire o Toque da lista e
+adicione de novo ([FAQ](docs/faq.md#macos-says-toque-cannot-be-opened-or-cannot-be-verified-what-do-i-do)).
+
+**Compilar do código**, sem aviso nenhum:
 
 ```bash
 git clone https://github.com/jotage0410/toque.git
@@ -161,7 +175,7 @@ já tem, sem ferramentas e sem guardar a sessão, então não há chave de API p
 | [Widgets](docs/widgets.md) | todos os tipos de item, parâmetros e ações |
 | [Perguntas frequentes](docs/faq.md) | permissões, MTMR, sem Touch Bar, problemas |
 | [Arquitetura](docs/ARCHITECTURE.md) | como o código se organiza e onde mexer em cada coisa |
-| [Publicação](docs/releasing.md) | assinatura, notarização, Sparkle e Homebrew |
+| [Publicação](docs/releasing.md) | como uma versão é montada e publicada (sem assinatura), e assinatura para forks |
 
 A documentação técnica está em inglês.
 

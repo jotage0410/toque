@@ -16,9 +16,11 @@ Making the fork a project of its own and safe to open.
 - [x] MTMR's update feed and keys switched off, so an MTMR release can never replace Toque
 - [x] GPLv3 file, third-party API keys and unused permission strings removed
 - [x] MIT licence with MTMR's copyright notice kept; contributing guide, code of conduct, security policy
-- [x] CI, release and website workflows; signed and notarized releases once the Apple Developer account
-      exists ([releasing](docs/releasing.md))
-- [ ] Public repository, first release, Sparkle feed with Toque's own keys
+- [x] CI, release and website workflows; free, unsigned releases (Toque has no paid Apple account; a fork
+      with one signs and notarizes with the same workflow, see [releasing](docs/releasing.md))
+- [x] Public repository
+- [ ] First release (v0.1.0, unsigned), and a "new version" notice that links to it (Sparkle updates need
+      notarized builds)
 - [ ] Toque's own icon (the app still uses MTMR's)
 - [ ] Every private API looked up at run time, so a future macOS without one loses a widget instead of
       refusing to launch; "Copy compatibility report" in the menu for bug reports
@@ -47,7 +49,7 @@ Already there:
       bar and theme; built-in presets (Essential, Developer, Media) in a **Presets** menu, with a backup
       of the current bar before any change
 - [x] Own identity (icon, menu bar glyph, logo), 20 themes with a gallery, project website, CI and a
-      signed-release pipeline that waits for the Apple Developer secrets
+      release pipeline (unsigned; it signs and notarizes when a fork gives it Apple secrets)
 
 To do:
 
@@ -137,9 +139,9 @@ These belong to the project owner and are tracked here so contributors know what
 | Question | Leaning |
 | --- | --- |
 | Minimum macOS | 15 |
-| Apple Developer account (notarization, Homebrew, stable Accessibility across updates) | yes, before v0.1 |
+| Apple Developer account (notarization, Homebrew, stable Accessibility across updates) | no: Toque is free, with no sales; releases are unsigned |
 | How the editor saves | apply and save at once, with undo and history |
-| Palco's mascot and logo in the open-source release | code and theme open; artwork redistributable but not modifiable |
+| Palco's character and the logo | the Toque key and the Press logo, MIT like the code; anyone can draw their own character |
 | File format | JSON with comments |
 | When JavaScript widgets arrive | v1.0 |
 | MTMR compatibility | import once with a report; the importer stays |

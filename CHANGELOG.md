@@ -22,7 +22,9 @@ First version as Toque, forked from MTMR 0.29.1.
   Reduce Motion, in Low Power Mode and while the bar is hidden. Items can have their own or `"none"`.
 - Theme keys for accent, stamp and character colours, background patterns (grid, dots, lines) and any
   font file (`.ttf`, `.otf`, `.woff2`) with its weight.
-- Motion themes: **Elástica** (springy presses and sliders) and **Palco** (a mascot that walks the bar).
+- Motion themes: **Elástica** (springy presses and sliders) and **Palco**, where the Toque key, a little
+  keycap with sneakers, walks the bar. Draw your own character in `palco/character.json` (SVG paths,
+  pivots and colours); it keeps every animation.
 - **Channels**: any program can put a title, an SF Symbol, colours, a state and a progress on the bar by
   writing `channels/<id>.json`, with the `toque` command or with a `toque://` link.
 - **Claude Code on the bar**: the `claudeCode` item shows whether a session is working, needs you or is
@@ -39,8 +41,19 @@ First version as Toque, forked from MTMR 0.29.1.
   it is on from the first launch. `-ToqueSimulateNoTouchBar YES` tries it on a Mac that has one.
 - The `palco` item takes `"title"`, `"highlight"` and `"dim"`, so the name on the stage is yours
   (`"toque"` by default).
+- **Out of the way when you type.** While a text field of another app has the focus, Toque shrinks to its
+  Control Strip button so the typing suggestions and the app's own buttons show, and comes back when the
+  focus leaves. It asks where the focus is (never the text, never in password fields); without the
+  Accessibility permission, and in Chrome and Electron apps, it goes by the rhythm of the keys. *Typing
+  suggestions while typing* in the menu turns it off.
+- **Customize Touch Bar** knows every item type (Claude Code, Ask Claude, channels, httpJson, Codex, the
+  theme and the Palco stage), and `toque://customize` opens it.
 
 ### Changed
+- Releases are free and unsigned: Toque has no paid Apple Developer account. The README, the FAQ and the
+  release notes explain how to open it the first time.
+- The menu item that keeps an app's own Touch Bar says so: *Use Chrome's own Touch Bar* (it was *Toggle
+  current app in blacklist*).
 - New name, bundle identifier (`io.github.jotage0410.Toque`) and support folder
   (`~/Library/Application Support/Toque`). The MTMR preset, fonts and images are imported on first launch.
 - Updates are off until Toque has its own signed feed (the inherited MTMR feed could have replaced the app).
@@ -55,6 +68,12 @@ First version as Toque, forked from MTMR 0.29.1.
 - A local build (ad hoc, or "Sign to Run Locally") opens as built: the hardened runtime, which refused the
   embedded Sparkle without a Team ID, is on only when the build is signed with a real identity.
 - The build no longer adds 1 to `CFBundleVersion` in `Info.plist` on every Release build.
+
+### Fixed
+- The preview in Customize Touch Bar showed each item one place off (the theme item counted as a position)
+  and on a black strip; it now matches the bar, in the theme's colours.
+- On Palco Night a button's title stayed dark after a press.
+- RGB effects on text no longer make the title look bold.
 
 ### Removed
 - The GPLv3 `DeprecatedCarbonAPI` files (unused), the OpenWeather keys of the original project, MTMR's

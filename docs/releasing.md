@@ -1,8 +1,9 @@
 # Releasing Toque
 
-How a version goes from a tag to people's Macs, what the owner sets up once, and what changes with and
-without an Apple Developer account. Everything below runs on GitHub Actions; no signing key ever touches
-the repository.
+How a version goes from a tag to people's Macs. Toque is free, with no sales and no paid Apple Developer
+account, so its releases are **unsigned** (ad hoc, not notarized); the workflow also signs and notarizes
+for a fork that has an account and adds its secrets. Everything below runs on GitHub Actions; no signing
+key ever touches the repository.
 
 ## The pipeline at a glance
 
@@ -28,9 +29,10 @@ The scripts behind the workflows live in [`scripts/`](../scripts) and work on a 
 `build-app.sh`, `make-dmg.sh`, `notarize.sh`, `set-version.sh`, `changelog-section.sh`,
 `sparkle-appcast.sh` and `update-cask.sh`. `./build.sh` wraps the everyday local commands.
 
-## Without an Apple Developer account
+## How Toque ships: free and unsigned
 
-Toque can ship today without paying Apple; the cost is friction for the people who download it.
+Toque ships without paying Apple; the cost is a little friction for the people who download it, which the
+README, the FAQ and the release notes explain.
 
 - **The app is signed ad hoc and not notarized.** It runs, but macOS treats a downloaded copy as coming
   from an unidentified developer.
@@ -51,7 +53,10 @@ Toque can ship today without paying Apple; the cost is friction for the people w
   in practice, in taps.
 - Building from source has none of these problems (no quarantine), which is why the README explains it.
 
-## One-time setup with the account
+## For forks with an Apple Developer account
+
+Toque itself does not use this. A fork that has an account gets signed, notarized builds, a DMG, automatic
+updates and a Homebrew tap from the same workflow, with this one-time setup.
 
 ### 1. Join the Apple Developer Program
 

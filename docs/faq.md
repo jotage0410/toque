@@ -11,7 +11,8 @@ Toque is developed and tested on macOS 27 with an M2. The minimum version will p
 
 ### macOS says Toque "cannot be opened" or "cannot be verified". What do I do?
 
-That happens with builds that are not notarized by Apple (their release title says "unsigned").
+Toque is free and has no paid Apple Developer account, so its downloads are not notarized by Apple (the
+release title says "unsigned") and macOS warns about them.
 Move Toque to Applications and try to open it once. Then open **System Settings → Privacy & Security**,
 scroll down to the message about Toque and click **Open Anyway**. On macOS 15 and later, Control-click →
 Open no longer skips the warning. If you prefer Terminal:
@@ -20,8 +21,8 @@ Open no longer skips the warning. If you prefer Terminal:
 xattr -dr com.apple.quarantine /Applications/Toque.app
 ```
 
-Notarized releases open without any of this. Why some releases are unsigned is explained in
-[releasing.md](releasing.md#without-an-apple-developer-account).
+A copy you build from source opens without any of this. More in
+[releasing.md](releasing.md#how-toque-ships-free-and-unsigned).
 
 ### Why does Toque need Accessibility?
 
@@ -34,7 +35,7 @@ does not read what you type.
 
 macOS ties Accessibility to the app's signature. Unsigned builds get a new signature with every version,
 so the old permission no longer matches. Remove Toque from the Accessibility list with the minus button,
-add it again and turn it on. Notarized releases keep the permission across updates.
+add it again and turn it on.
 
 ### Why does macOS ask whether Toque may control Music, Spotify or System Events?
 
@@ -140,7 +141,8 @@ future version removes them, no app of this kind can work. Toque will be tested 
 
 ### Is there a Homebrew cask?
 
-Not yet. Homebrew accepts only notarized apps; the cask is ready for the first notarized release.
+No. Homebrew takes only apps notarized by Apple, and Toque is free with no paid Apple account. Download the
+zip from Releases or build from source.
 
 ### How do I report a bug or share a theme?
 

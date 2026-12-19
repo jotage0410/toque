@@ -81,8 +81,22 @@ Toque makes it yours:
 
 ## Install
 
-Toque is young: build it from source for now. Signed, notarized downloads and `brew install --cask toque`
-arrive with the first release (see [releasing](docs/releasing.md)).
+Toque is free and open source, with no paid Apple account behind it, so its downloads are not notarized
+by Apple. Two ways in:
+
+**Download.** Get `Toque-<version>-unsigned.zip` from
+[Releases](https://github.com/jotage0410/toque/releases/latest), unzip it, move Toque to Applications and
+open it once; macOS refuses the first time. Open **System Settings → Privacy & Security**, scroll to the
+message about Toque and click **Open Anyway**. Or, in Terminal:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Toque.app
+```
+
+After an update, macOS forgets the Accessibility permission: remove Toque from the list and add it again
+([FAQ](docs/faq.md#macos-says-toque-cannot-be-opened-or-cannot-be-verified-what-do-i-do)).
+
+**Build from source**, with no warnings at all:
 
 ```bash
 git clone https://github.com/jotage0410/toque.git
@@ -162,7 +176,7 @@ have, with no tools and no saved session, so there is no API key to manage. Deta
 | [Widgets](docs/widgets.md) | every item type, parameter and action |
 | [FAQ](docs/faq.md) | permissions, MTMR, no Touch Bar, troubleshooting |
 | [Architecture](docs/ARCHITECTURE.md) | how the code is laid out and where to change what |
-| [Releasing](docs/releasing.md) | signing, notarization, Sparkle and Homebrew |
+| [Releasing](docs/releasing.md) | how a release is built and published (unsigned), and signing for forks |
 
 ## Contributing
 

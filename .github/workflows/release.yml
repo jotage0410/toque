@@ -235,7 +235,7 @@ jobs:
           toolchain="$(xcodebuild -version | tr '\n' ' ')on macOS $(sw_vers -productVersion)"
           {
             if [ "$SIGNED" != "true" ]; then
-              echo "> **Unsigned build.** This version was built without an Apple Developer ID, so macOS blocks it the first time. Unzip it, move Toque to Applications and open it once; then open **System Settings → Privacy & Security** and choose **Open Anyway**. After each update, allow Toque again in **Accessibility**. Details in the [FAQ](https://github.com/$GH_REPO/blob/main/docs/faq.md)."
+              echo "> **Unsigned build.** Toque is free and has no paid Apple Developer account, so macOS blocks it the first time. Unzip it, move Toque to Applications and open it once; then open **System Settings → Privacy & Security** and choose **Open Anyway**. After each update, allow Toque again in **Accessibility**. Details in the [FAQ](https://github.com/$GH_REPO/blob/main/docs/faq.md)."
               echo
             fi
             cat notes.md

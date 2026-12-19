@@ -488,7 +488,7 @@ open -g "toque://toast?text=Standup&amp;seconds=4"</code></pre>
   <section class="section install" id="install" aria-labelledby="install-title">
     <div class="wrap">
       <h2 id="install-title" class="h2">Install</h2>
-      <p class="lede">Toque is young: for now you build it from source. Signed and notarized builds come with the first release.</p>
+      <p class="lede">Free and open source, with no paid Apple account behind it: downloads are not notarized, so macOS asks once before opening Toque.</p>
 
       <div class="install-grid">
         <div class="install-main">
@@ -502,19 +502,19 @@ xcodebuild -project Toque.xcodeproj -scheme Toque -configuration Release \
 open build/Build/Products/Release/Toque.app</code></pre>
           </figure>
           <p>Move <code>Toque.app</code> to Applications and allow it in <span class="menu-path">System Settings <span aria-hidden="true">›</span><span class="sr-only">then</span> Privacy &amp; Security <span aria-hidden="true">›</span><span class="sr-only">then</span> Accessibility</span>. If you used MTMR, quit it first: Toque imports your preset, fonts and images on its first launch.</p>
-          <p class="req">Needs a MacBook Pro with a Touch Bar and macOS 12 or later. Developed and tested on macOS 27.</p>
+          <p class="req">macOS 12 or later, on a MacBook Pro with a Touch Bar or any Mac with the bar on screen. Developed and tested on macOS 27.</p>
         </div>
 
         <div class="install-soon">
           <div class="soon">
-            <div class="soon-head"><h3 class="h4">Download the app</h3><span class="pill">Coming soon</span></div>
-            <p>A signed, notarized app with automatic updates.</p>
-            <button class="btn btn-ghost btn-sm" type="button" disabled><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Download</button>
+            <div class="soon-head"><h3 class="h4">Download the app</h3><span class="pill">Free</span></div>
+            <p>Unzip, move Toque to Applications and open it once. macOS refuses the first time: open System Settings › Privacy &amp; Security and click Open Anyway.</p>
+            <a class="btn btn-ghost btn-sm" href="https://github.com/jotage0410/toque/releases/latest"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Download</a>
           </div>
           <div class="soon">
-            <div class="soon-head"><h3 class="h4">Homebrew</h3><span class="pill">Coming soon</span></div>
-            <p>One line, once the signed build is out.</p>
-            <pre class="soon-code"><code>brew install --cask toque</code></pre>
+            <div class="soon-head"><h3 class="h4">Or in Terminal</h3></div>
+            <p>Lets the downloaded copy open without the warning.</p>
+            <pre class="soon-code"><code>xattr -dr com.apple.quarantine /Applications/Toque.app</code></pre>
           </div>
         </div>
       </div>
