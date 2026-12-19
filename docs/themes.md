@@ -59,10 +59,11 @@ that needs it.
   sliders stretch.
 - `palco` — Elástica on paper, with a marker highlight and the Palco stage (the `palco` item: name and
   mascot). The name is `"toque"` unless the item says otherwise:
-  `{"type": "palco", "title": "mandaboa.com", "highlight": "boa", "dim": ".com"}` puts `boa` in the marker
-  and dims `.com`. The mascot reacts to the volume and brightness sliders and speaks `toque toast` messages.
+  `{"type": "palco", "title": "acme.dev", "highlight": "acme", "dim": ".dev"}` puts `acme` in the marker
+  and dims `.dev`. The mascot reacts to the volume and brightness sliders and speaks `toque toast` messages.
 
-The system setting **Reduce Motion** turns the extra motion off.
+The system setting **Reduce Motion** turns off the squash, ripple and spring of presses and sliders. The Palco
+mascot keeps walking for now; pausing it is on the [roadmap](../ROADMAP.md).
 
 ## A theme in a preset
 

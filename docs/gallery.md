@@ -66,6 +66,8 @@ Futura · `toque theme poster` · [poster.json](../examples/themes/poster.json)
 Squared paper, a marker highlight under the finger, mango stamps and a mascot living in the middle (add
 `{"type": "palco"}` to see the mascot walk the bar).
 
+![Palco with the palco item: the name, the mascot walking the bar and riding the sliders](images/palco.png)
+
 Built in · Palco motion · `toque theme palco`
 
 ### Cassette
