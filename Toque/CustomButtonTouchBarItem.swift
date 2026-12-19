@@ -100,6 +100,7 @@ class CustomButtonTouchBarItem: NSCustomTouchBarItem, NSGestureRecognizerDelegat
     var iconColor: NSColor? {
         didSet {
             applyImage()
+            if attributedTitle.length > 0 { button?.attributedTitle = styledTitle } // inline icons (weather, Pomodoro)
             if oldValue != iconColor { previewChanges.send() }
         }
     }
@@ -119,7 +120,67 @@ class CustomButtonTouchBarItem: NSCustomTouchBarItem, NSGestureRecognizerDelegat
     }
 
     var usesLayerStyle: Bool {
-        !TouchBarMotion.palco && (borderColor != nil || borderWidth != nil || cornerRadius != nil)
+        !TouchBarMotion.palco && material == nil && (borderColor != nil || borderWidth != nil || cornerRadius != nil)
+    }
+
+    /// A drawn body (glass, frosted, outline, flat, or solid with gradients): replaces the system bezel and the
+    /// layer ring. Nil keeps them.
+    var material: ButtonMaterial? {
+        didSet { if oldValue != material { reinstallButton(); button?.needsDisplay = true; previewChanges.send() } }
+    }
+
+    /// Held down by the finger (Elástica): a drawn body lightens.
+    private(set) var materialPressed = false
+
+    /// The RGB effect this button carries (on its fill, its outline or its text). Nil: none.
+    var effect: BarEffect? {
+        didSet {
+            guard oldValue != effect else { return }
+            updateEffectOverlay()
+        }
+    }
+
+    private var effectOverlay: ButtonEffectOverlay?
+
+    private func updateEffectOverlay() {
+        guard let button = button as? CustomHeightButton else { return }
+        if let effect = effect {
+            let overlay = effectOverlay ?? {
+                let overlay = ButtonEffectOverlay(effect: effect)
+                overlay.shape = { [weak self] in self?.effectShape }
+                return overlay
+            }()
+            overlay.effect = effect
+            if overlay.superview !== button {
+                overlay.frame = button.bounds
+                button.addSubview(overlay)
+            }
+            effectOverlay = overlay
+            button.effectOverlay = overlay
+        } else {
+            effectOverlay?.removeFromSuperview()
+            effectOverlay = nil
+            button.effectOverlay = nil
+        }
+        button.needsDisplay = true
+    }
+
+    /// Where the body is, for effects on the fill or the outline: the material's body, the layer ring, or the
+    /// system bezel. Nil for a borderless button.
+    var effectShape: (body: CGRect, radius: CGFloat, ring: CGFloat)? {
+        guard let bounds = button?.bounds, bounds.width > 0 else { return nil }
+        if let m = material {
+            let body = m.body(in: bounds)
+            return (body, m.radius(for: body), max(1.25, m.borderWidth))
+        }
+        if usesLayerStyle {
+            let radius = min(cornerRadius ?? 8, bounds.height / 2)
+            return (bounds, radius, max(1.25, borderWidth ?? (borderColor == nil ? 0 : 2)))
+        }
+        if isBordered || backgroundColor != nil {
+            return (bounds.insetBy(dx: 0, dy: 0), 6, 1.25)
+        }
+        return nil
     }
 
     // MARK: Palco (Manda Boa, proposta G)
@@ -268,14 +329,17 @@ class CustomButtonTouchBarItem: NSCustomTouchBarItem, NSGestureRecognizerDelegat
                 .baselineOffset: 1,
                 .foregroundColor: palcoIconColor ?? textColor ?? Palco.tinta,
             ], range: all)
+            IconLibrary.repaintInlineIcons(in: styled, color: palcoIconColor ?? iconColor ?? textColor ?? Palco.tinta)
             return styled
         }
         // A theme with a font sets it on every title, keeping the size the title already has.
         let themeFont = Theme.current.font
-        guard textColor != nil || themeFont != nil, base.length > 0 else { return base }
+        let inlineIcons = base.length > 0 && base.attribute(IconLibrary.inlineIconKey, at: 0, effectiveRange: nil) != nil
+        guard textColor != nil || themeFont != nil || inlineIcons, base.length > 0 else { return base }
         let recolored = NSMutableAttributedString(attributedString: base)
         let all = NSRange(location: 0, length: recolored.length)
         if let color = textColor { recolored.addAttribute(.foregroundColor, value: color, range: all) }
+        if inlineIcons, let color = iconColor ?? textColor { IconLibrary.repaintInlineIcons(in: recolored, color: color) }
         if themeFont != nil {
             let size = (base.attribute(.font, at: 0, effectiveRange: nil) as? NSFont)?.pointSize ?? 15
             if let font = ThemeFont.font(themeFont, size: size, weight: Theme.current.fontWeight) {
@@ -329,6 +393,11 @@ class CustomButtonTouchBarItem: NSCustomTouchBarItem, NSGestureRecognizerDelegat
     /// Elástica theme: while the finger is on a ring (a button drawn with a layer outline), the ring fills with
     /// its outline colour and the icon and title take the bar colour. Released, the fill fades out.
     func setPressedFill(_ pressed: Bool) {
+        if material != nil {
+            materialPressed = pressed
+            button.needsDisplay = true
+            return
+        }
         if TouchBarMotion.palco {
             fingerDown = pressed
             if stampColor == nil, role != "simbolo" {
@@ -377,12 +446,15 @@ class CustomButtonTouchBarItem: NSCustomTouchBarItem, NSGestureRecognizerDelegat
         view.addGestureRecognizer(longClick)
         view.addGestureRecognizer(multiClick)
         finishViewConfiguration()
+        effectOverlay?.rebuildEffect()
     }
 
     func applyAppearance(to mirror: NSButton) {
         mirror.appearance = button.window == nil ? TouchBarMetrics.appearance : button.effectiveAppearance
-        if !(mirror.cell is CustomButtonCell) || mirror.bezelColor != backgroundColor ||
-            mirror.isBordered != (backgroundColor != nil || isBordered) {
+        // A material turns the bezel off (applyLayerStyle), so the mirror matches that, not the item's keys.
+        let bezel = material == nil ? backgroundColor : nil
+        let bordered = material == nil && (backgroundColor != nil || isBordered)
+        if !(mirror.cell is CustomButtonCell) || mirror.bezelColor != bezel || mirror.isBordered != bordered {
             installCell(on: mirror)
         }
         if mirror.controlSize != button.controlSize { mirror.controlSize = button.controlSize }
@@ -414,8 +486,26 @@ class CustomButtonTouchBarItem: NSCustomTouchBarItem, NSGestureRecognizerDelegat
         applyLayerStyle(on: button)
     }
 
-    /// Draws background, outline and corners with the button's layer (see `borderColor`).
+    /// Draws background, outline and corners with the button's layer (see `borderColor`). A material draws in
+    /// `CustomHeightButton.draw(_:)` instead, with the bezel off and the layer left plain (no clipping, so its
+    /// shadow shows).
     private func applyLayerStyle(on button: NSButton) {
+        if let m = material, !TouchBarMotion.palco {
+            (button as? CustomHeightButton)?.horizontalPadding = 24 + 2 * m.sideInset
+            button.isBordered = false
+            button.bezelStyle = .inline
+            button.bezelColor = nil
+            (button.cell as? NSButtonCell)?.backgroundColor = nil
+            button.wantsLayer = true
+            if let layer = button.layer {
+                layer.backgroundColor = nil
+                layer.borderWidth = 0
+                layer.cornerRadius = 0
+                layer.masksToBounds = false
+            }
+            button.needsDisplay = true
+            return
+        }
         (button as? CustomHeightButton)?.horizontalPadding = usesLayerStyle ? 24 : 0
         guard usesLayerStyle else {
             if button.layer?.borderWidth ?? 0 > 0 || button.layer?.cornerRadius ?? 0 > 0 {
@@ -478,14 +568,49 @@ class CustomButtonTouchBarItem: NSCustomTouchBarItem, NSGestureRecognizerDelegat
 }
 
 class CustomHeightButton: NSButton {
-    /// Palco: drawn through draw(_:) so the stamp, the highlight and the level line go under the icon.
-    override var wantsUpdateLayer: Bool { TouchBarMotion.palco ? false : super.wantsUpdateLayer }
+    /// The effect riding on this button; while it lights the fill or the text, it also shows the glyphs.
+    weak var effectOverlay: ButtonEffectOverlay?
+
+    private var parentItem: CustomButtonTouchBarItem? { (cell as? CustomButtonCell)?.parentItem }
+
+    /// Palco and materials draw through draw(_:) so the stamp, the highlight, the level line or the body go
+    /// under the icon; an effect on the fill or the text takes the glyphs from there.
+    override var wantsUpdateLayer: Bool {
+        TouchBarMotion.palco || parentItem?.material != nil || effectOverlay?.drawsGlyph == true ? false : super.wantsUpdateLayer
+    }
 
     override func draw(_ dirtyRect: NSRect) {
-        if TouchBarMotion.palco, let item = (cell as? CustomButtonCell)?.parentItem {
+        let item = parentItem
+        if TouchBarMotion.palco, let item = item {
             item.drawPalcoDecorations(in: bounds, flipped: isFlipped)
+        } else if let item = item, let material = item.material {
+            MaterialRenderer.draw(material, in: bounds, flipped: isFlipped, pressed: item.materialPressed)
+        }
+        if let overlay = effectOverlay, overlay.drawsGlyph {
+            overlay.setGlyph(renderGlyphs())
+            return
         }
         super.draw(dirtyRect)
+    }
+
+    /// The title and the image as the cell draws them (no bezel), into an image the size of the button.
+    private func renderGlyphs() -> CGImage? {
+        guard let cell = cell, bounds.width >= 1, bounds.height >= 1 else { return nil }
+        let scale = max(2, window?.backingScaleFactor ?? 2)
+        let width = Int((bounds.width * scale).rounded(.up)), height = Int((bounds.height * scale).rounded(.up))
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let ctx = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: space,
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        ctx.scaleBy(x: scale, y: scale)
+        if isFlipped {
+            ctx.translateBy(x: 0, y: bounds.height)
+            ctx.scaleBy(x: 1, y: -1)
+        }
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: isFlipped)
+        cell.drawInterior(withFrame: bounds, in: self)
+        NSGraphicsContext.restoreGraphicsState()
+        return ctx.makeImage()
     }
 
     /// Extra width for buttons drawn with a layer: without the system bezel they lose its side margins.
@@ -519,7 +644,7 @@ class CustomButtonCell: NSButtonCell {
     override func highlight(_ flag: Bool, withFrame cellFrame: NSRect, in controlView: NSView) {
         if TouchBarMotion.palco { return } // the highlight and the jelly show the press
         super.highlight(flag, withFrame: cellFrame, in: controlView)
-        if parentItem?.usesLayerStyle == true { return } // the press animation (TouchBarMotion) shows it
+        if parentItem?.usesLayerStyle == true || parentItem?.material != nil { return } // the press animation (TouchBarMotion) shows it
         if !isBordered {
             if flag {
                 setAttributedTitle(attributedTitle, withColor: .lightGray)
@@ -574,7 +699,11 @@ final class MultiClickGestureRecognizer: NSClickGestureRecognizer {
     
     override func touchesBegan(with event: NSEvent) {
         HapticFeedback.instance.tap(type: .click)
-        if let view = view { TouchBarMotion.press(view, down: true) }
+        if let view = view {
+            TouchBarMotion.press(view, down: true)
+            let finger = event.touches(matching: .began, in: view).first?.location(in: view)
+            EffectRegistry.touched(view, at: finger ?? NSPoint(x: view.bounds.midX, y: view.bounds.midY))
+        }
         super.touchesBegan(with: event)
     }
 
@@ -630,8 +759,11 @@ final class MultiClickGestureRecognizer: NSClickGestureRecognizer {
 
 /// The bar on screen: a click is a tap, a double click a double tap (the same counting), without haptics.
 extension MultiClickGestureRecognizer: PointerTouchRecognizer {
-    func pointerBegan(at _: NSPoint) {
-        if let view = view { TouchBarMotion.press(view, down: true) }
+    func pointerBegan(at point: NSPoint) {
+        if let view = view {
+            TouchBarMotion.press(view, down: true)
+            EffectRegistry.touched(view, at: point)
+        }
     }
 
     func pointerEnded(at _: NSPoint, cancelled: Bool) {
@@ -716,18 +848,39 @@ class LongPressGestureRecognizer: NSPressGestureRecognizer, PointerTouchRecogniz
 extension IconLibrary {
     // Lives here, not in IconLibrary.swift, because it needs `defaultTouchbarAttributedString` and the
     // unit-test target compiles IconLibrary.swift without this file.
+    /// Marks an inline icon with its name, so a button can paint it in its own icon colour later.
+    static let inlineIconKey = NSAttributedString.Key("io.github.jotage0410.toque.inlineIcon")
+
+    /// The colour inline icons get when nothing else says: the theme's icon (or text) colour, else white.
+    static var defaultInlineColor: NSColor { Theme.current.iconColor ?? Theme.current.textColor ?? .white }
+
     /// Icon followed by `text` in the standard Touch Bar text style; `fallbackText` stands in for the icon
-    /// while its asset is missing (the previous emoji).
-    static func title(icon name: String, fallbackText: String, text: String = "") -> NSAttributedString {
+    /// while its asset is missing (the previous emoji). The icon takes the theme's colour; a button repaints
+    /// it in its own (`CustomButtonTouchBarItem.styledTitle`).
+    static func title(icon name: String, fallbackText: String, text: String = "", color: NSColor? = nil) -> NSAttributedString {
         let styled = (fallbackText + text).defaultTouchbarAttributedString
         let attributes = styled.attributes(at: 0, effectiveRange: nil)
         guard let font = attributes[.font] as? NSFont,
-            let inline = inlineIcon(name, color: .white, font: font) else { return styled }
+            let inline = inlineIcon(name, color: color ?? defaultInlineColor, font: font) else { return styled }
         let result = NSMutableAttributedString(attributedString: inline)
         result.addAttributes(attributes, range: NSRange(location: 0, length: result.length))
+        result.addAttribute(inlineIconKey, value: name, range: NSRange(location: 0, length: result.length))
         result.append(NSAttributedString(string: text, attributes: attributes))
         result.setAlignment(.center, range: NSRange(location: 0, length: result.length))
         return result
+    }
+
+    /// Paints the inline icons of a title (those made by `title(icon:)`) in `color`.
+    static func repaintInlineIcons(in title: NSMutableAttributedString, color: NSColor) {
+        title.enumerateAttribute(inlineIconKey, in: NSRange(location: 0, length: title.length)) { value, range, _ in
+            guard let name = value as? String, let image = image(named: name),
+                  let attachment = title.attribute(.attachment, at: range.location, effectiveRange: nil) as? NSTextAttachment else { return }
+            let bounds = attachment.bounds
+            let repainted = NSTextAttachment()
+            repainted.image = tinted(image, color: color)
+            repainted.bounds = bounds
+            title.addAttribute(.attachment, value: repainted, range: range)
+        }
     }
 }
 

@@ -69,6 +69,8 @@ To do:
       its own component
 - [ ] Scripts with a time limit; scripts in imported files reviewed before they run
 - [x] The Palco mascot rests while the bar is hidden, on Low Power Mode and with Reduce motion
+- [x] Materials (native, liquid glass, frosted, outline, flat), gradients and RGB effects as theme keys;
+      effects hold a still frame while the bar is hidden, on Low Power Mode and with Reduce motion
 - [ ] Every animation pauses when the screen is locked
 
 Done when:

@@ -27,6 +27,11 @@ class CustomSliderCell: NSSliderCell {
     var textColor: NSColor?
     /// Elástica: the pill's fill under the finger (the theme's accent); nil uses the track colour.
     var accentColor: NSColor?
+    /// A knob and a track that follow the theme's material: a glass knob on a glass bar. Nil keeps the others.
+    var material: ButtonMaterial?
+    /// The material knob: a capsule this wide, holding the knob icon.
+    static let materialKnobWidth: CGFloat = 30
+    private var drawsMaterial: Bool { material != nil && !elastic }
 
     /// didSet does not run for assignments inside this class's own initializers, so init(knob:) calls this too.
     private static func touchBarKnob(_ image: NSImage?, color: NSColor = .white) -> NSImage? {
@@ -72,15 +77,63 @@ class CustomSliderCell: NSSliderCell {
     private var knobWidth: CGFloat { TouchBarMotion.palco ? Boa.largura : Self.pillWidth }
 
     override var knobThickness: CGFloat {
-        elastic ? knobWidth : super.knobThickness
+        elastic ? knobWidth : drawsMaterial ? Self.materialKnobWidth : super.knobThickness
     }
 
     override func knobRect(flipped: Bool) -> NSRect {
-        guard elastic, let view = controlView else { return super.knobRect(flipped: flipped) }
+        guard elastic || drawsMaterial, let view = controlView else { return super.knobRect(flipped: flipped) }
+        let width = elastic ? knobWidth : Self.materialKnobWidth
         let bar = barRect(flipped: flipped)
         let range = max(maxValue - minValue, 1)
         let v = CGFloat(min(1, max(0, (doubleValue - minValue) / range)))
-        return NSRect(x: bar.minX + v * (bar.width - knobWidth), y: 0, width: knobWidth, height: view.bounds.height)
+        return NSRect(x: bar.minX + v * (bar.width - width), y: 0, width: width, height: view.bounds.height)
+    }
+
+    // MARK: Material: a thin track and a knob made of the bar's material
+
+    private func drawMaterialTrack() {
+        guard let view = controlView, let m = material else { return }
+        let bar = barRect(flipped: view.isFlipped)
+        let knob = knobRect(flipped: view.isFlipped)
+        let midY = view.bounds.midY
+        let track = NSRect(x: bar.minX + 2, y: midY - 1.5, width: max(0, bar.width - 4), height: 3)
+        (trackBackground ?? (m.dark ? NSColor.white.withAlphaComponent(0.16) : NSColor.black.withAlphaComponent(0.12))).setFill()
+        NSBezierPath(roundedRect: track, xRadius: 1.5, yRadius: 1.5).fill()
+        let value = NSRect(x: track.minX, y: track.minY, width: max(0, knob.midX - track.minX), height: track.height)
+        (trackColor ?? (m.dark ? NSColor.white.withAlphaComponent(0.88) : NSColor.black.withAlphaComponent(0.72))).setFill()
+        NSBezierPath(roundedRect: value, xRadius: 1.5, yRadius: 1.5).fill()
+    }
+
+    private func drawMaterialKnob() {
+        guard let view = controlView, var m = material else { return }
+        let knob = knobRect(flipped: view.isFlipped)
+        let height = min(24, max(12, view.bounds.height - 2))
+        let frame = NSRect(x: knob.minX, y: view.bounds.midY - height / 2, width: knob.width, height: height)
+        m.inset = 0
+        m.cornerRadius = height / 2
+        m.shadow = max(m.shadow, 0.25)
+        // A knob always covers the track under it: an outline material gets the bar's colour inside.
+        if m.fill.isEmpty || m.fill.allSatisfy({ $0.alphaComponent < 0.35 }) {
+            let base = knobBackground ?? (m.dark ? NSColor(white: 0.16, alpha: 1) : NSColor(white: 0.95, alpha: 1))
+            m.fill = [base] + m.fill
+            if m.fill.count > 1 {
+                // Opaque base under the glass: draw it first, then the material on top.
+                var base = m
+                base.fill = [m.fill[0]]
+                base.border = []
+                base.highlight = 0
+                MaterialRenderer.draw(base, in: frame, flipped: view.isFlipped, pressed: false)
+                m.fill.removeFirst()
+                m.shadow = 0
+            }
+        }
+        MaterialRenderer.draw(m, in: frame, flipped: view.isFlipped, pressed: tracking)
+        if let image = knobImage {
+            let side = min(image.size.height, height - 5)
+            let width = image.size.width * side / max(image.size.height, 1)
+            let rect = NSRect(x: frame.midX - width / 2, y: frame.midY - side / 2, width: width, height: side)
+            image.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+        }
     }
 
     // MARK: Palco: the mascot walks on a highlighted rubber band
@@ -303,6 +356,11 @@ class CustomSliderCell: NSSliderCell {
             drawElastic()
             return
         }
+        if drawsMaterial {
+            drawMaterialTrack()
+            drawMaterialKnob()
+            return
+        }
         if knobImage == nil {
             super.drawKnob(knobRect)
             return
@@ -336,7 +394,7 @@ class CustomSliderCell: NSSliderCell {
 
     override func drawBar(inside aRect: NSRect, flipped _: Bool) {
         _barRect = aRect
-        if elastic { return } // drawn with the knob, which knows where the band ends
+        if elastic || drawsMaterial { return } // drawn with the knob, which knows where the band ends
 
         let barRadius = CGFloat(2)
 
@@ -392,8 +450,10 @@ class CustomSlider: NSSlider {
 
     override func setNeedsDisplay(_ invalidRect: NSRect) {
         // The Elástica slider draws a pill and a band wider than the system knob: redrawing only the knob's
-        // area left copies of them behind (a ghost trail while dragging).
-        super.setNeedsDisplay(TouchBarMotion.style == .elastica ? bounds : invalidRect)
+        // area left copies of them behind (a ghost trail while dragging). The material knob has a shadow and a
+        // value track that also reach past the knob.
+        let wide = TouchBarMotion.style == .elastica || (cell as? CustomSliderCell)?.material != nil
+        super.setNeedsDisplay(wide ? bounds : invalidRect)
     }
 
     override func awakeFromNib() {

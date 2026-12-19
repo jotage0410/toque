@@ -39,6 +39,11 @@ All keys are optional: what you leave out comes from the system look.
 | `fontWeight` | 100–900 | weight, also for variable fonts |
 | `motion` | `standard` `elastica` `palco` | how things move (below) |
 | `stampColor`, `characterColor` | colour | Palco only: stamp buttons and the mascot |
+| `material` | `solid` `native` `liquidGlass` `frosted` `outline` `flat` | what every button is made of (below) |
+| `backgroundGradient`, `backgroundAngle` | colours, degrees | the bar as a gradient, replacing `background`; 90 runs top to bottom |
+| `buttonGradient`, `borderGradient` | colours | button fill and outline as gradients, top to bottom |
+| `highlight`, `shadow`, `buttonOpacity` | 0–1 | light line along the top edge, soft shadow, fill opacity |
+| `effect` | text or object | an RGB effect (below) |
 
 Colours are `#RRGGBB` or `#RRGGBBAA` (`#FF7A5926` is orange at 15 %).
 
@@ -65,6 +70,71 @@ that needs it.
 The system setting **Reduce Motion** turns off the squash, ripple and spring of presses and sliders, and the
 Palco mascot stops wandering and waving the name on its own (it still answers your touches). Low Power
 Mode quiets the mascot the same way.
+
+### Materials
+
+`material` sets a whole look at once. Any key you write next to it wins over the material, and an item's
+own keys win over the theme.
+
+| Material | Looks like |
+| --- | --- |
+| `solid` | plain colours from `buttonBackground` and `borderColor` (the default; older themes draw as before) |
+| `native` | Apple's own Touch Bar keys: graphite bezels on black |
+| `liquidGlass` | clear glass: a bright line along the top, an outline that fades out below, a soft shadow |
+| `frosted` | milky glass, softer and more opaque |
+| `outline` | only a thin outline |
+| `flat` | flat colour, no outline, light or shadow |
+
+Glass needs something behind it: on its own, `liquidGlass` gets a deep blue gradient. On a light
+`background` every drawn material switches to its light version and dark text.
+
+```json
+{
+  "name": "Smoked Glass",
+  "material": "liquidGlass",
+  "backgroundGradient": ["#2A2A2E", "#0E0E10"],
+  "highlight": 0.5,
+  "cornerRadius": 9
+}
+```
+
+Sliders follow the material: a glass theme gets a glass thumb on a thin track. A single item can pick
+another material (`{"type": "play", "material": "outline"}`) or its own `buttonGradient`.
+
+### Effects
+
+`effect` lights the bar with moving colour. It is drawn by Core Animation on the GPU, so it costs the
+app almost nothing, and it holds a still frame with **Reduce Motion**, in **Low Power Mode** and while the
+bar is hidden.
+
+| `type` | What you see |
+| --- | --- |
+| `spectrum` | the rainbow slides slowly along |
+| `breathing` | the colours light up and go out, one at a time |
+| `wave` | bands of colour run left to right |
+| `aurora` | soft clouds of colour drift and blend |
+| `chase` | a beam runs round the outlines, like an LED strip |
+| `starlight` | small points twinkle in random places |
+| `ripple` | still until you touch it, then a wave of colour leaves your finger |
+| `reactive` | the button you touch lights up and fades |
+
+| Key | Default | |
+| --- | --- | --- |
+| `colors` | the rainbow | one colour or many |
+| `speed` | 1 | 0.25 (slow) to 4 |
+| `intensity` | 0.7 | 0 to 1 |
+| `target` | `background` | `background` (behind the buttons), `buttons` (their fill), `borders` (their outline), `text` (titles and icons) |
+
+```json
+{
+  "material": "outline",
+  "background": "#000000",
+  "effect": { "type": "chase", "colors": ["#00E5FF", "#7A5CFF"], "speed": 1.5, "target": "borders" }
+}
+```
+
+A plain name works too: `"effect": "aurora"`. On an item, `effect` applies to that item alone, and
+`"effect": "none"` keeps the theme's effect off it.
 
 ## A theme in a preset
 

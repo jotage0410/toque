@@ -719,6 +719,10 @@ enum GeneralParameter {
     case number(_: CGFloat)
     /// motion.
     case text(_: String)
+    /// backgroundGradient, buttonGradient, borderGradient: colours from the top (or the start) to the end.
+    case colors(_: [NSColor])
+    /// effect: an RGB effect, or "none" to turn the theme's off on one item.
+    case effect(_: BarEffect)
 }
 
 struct GeneralParameters: Decodable {
@@ -757,11 +761,26 @@ struct GeneralParameters: Decodable {
         /// Theme: a font family name or a font file (.ttf, .otf, .woff2), and its weight (100...900).
         case font
         case fontWeight
+        /// Look: a material shortcut and the keys it stands for (ThemeMaterial.swift).
+        case material
+        case backgroundGradient
+        case backgroundAngle
+        case buttonGradient
+        case borderGradient
+        case highlight
+        case shadow
+        case buttonOpacity
+        /// RGB effect (BarEffects.swift).
+        case effect
 
         static let colorKeys: [CodingKeys] = [.textColor, .iconColor, .borderColor, .trackColor, .trackBackground, .buttonBackground,
                                               .accentColor, .stampColor, .characterColor, .patternColor]
         static let numberKeys: [CodingKeys] = [.borderWidth, .cornerRadius, .patternOpacity, .patternSpacing, .fontWeight]
         static let textKeys: [CodingKeys] = [.motion, .role, .use, .pattern, .font]
+        /// Read leniently: a value of another type is skipped instead of failing the preset ("highlight" is
+        /// also the palco item's text).
+        static let lenientNumberKeys: [CodingKeys] = [.backgroundAngle, .highlight, .shadow, .buttonOpacity]
+        static let gradientKeys: [CodingKeys] = [.backgroundGradient, .buttonGradient, .borderGradient]
     }
 
     init(from decoder: Decoder) throws {
@@ -811,6 +830,24 @@ struct GeneralParameters: Decodable {
             if let value = try container.decodeIfPresent(String.self, forKey: key) {
                 result[key] = .text(value)
             }
+        }
+
+        if let material = try? container.decodeIfPresent(String.self, forKey: .material) {
+            result[.material] = .text(material)
+        }
+        for key in CodingKeys.lenientNumberKeys {
+            if let value = try? container.decodeIfPresent(CGFloat.self, forKey: key) {
+                result[key] = .number(value)
+            }
+        }
+        for key in CodingKeys.gradientKeys {
+            if let values = try? container.decodeIfPresent([String].self, forKey: key) {
+                let colors = values.compactMap(\.strictHexColor)
+                if !colors.isEmpty { result[key] = .colors(colors) }
+            }
+        }
+        if let effect = try? container.decodeIfPresent(BarEffect.self, forKey: .effect) {
+            result[.effect] = .effect(effect)
         }
 
         parameters = result

@@ -905,6 +905,18 @@ struct Theme {
     /// A font family or font file, and its weight, for titles drawn by the theme (palco).
     var font: String?
     var fontWeight: CGFloat?
+    /// The look of every button body: a material shortcut (ThemeMaterial) and the keys it stands for.
+    var material: String?
+    var buttonGradient: [NSColor]?
+    var borderGradient: [NSColor]?
+    var highlight: CGFloat?
+    var shadow: CGFloat?
+    var buttonOpacity: CGFloat?
+    /// The bar as a gradient (replaces `background`), at `backgroundAngle` degrees (90 = top to bottom).
+    var backgroundGradient: [NSColor]?
+    var backgroundAngle: CGFloat?
+    /// An RGB effect on the bar, the buttons, their outlines or their text (BarEffects).
+    var effect: BarEffect?
     /// The theme file it came from, to watch it for changes.
     var sourceFile: URL?
 
@@ -912,8 +924,14 @@ struct Theme {
 
     /// The preset's theme item, filled in from its theme file (`"use"`). A theme picked in the status menu
     /// replaces the preset's theme altogether.
-    init(definition: BarItemDefinition?) {
-        if let picked = ThemeLibrary.override, let dict = ThemeLibrary.load(picked) {
+    /// `override`: the theme picked in the status menu (tests pass nil).
+    init(definition: BarItemDefinition?, override: String? = ThemeLibrary.override) {
+        read(definition, override: override)
+        applyMaterialDefaults()
+    }
+
+    private mutating func read(_ definition: BarItemDefinition?, override: String?) {
+        if let picked = override, let dict = ThemeLibrary.load(picked) {
             fill(from: dict)
             sourceFile = ThemeLibrary.fileURL(for: picked)
             return
@@ -938,23 +956,53 @@ struct Theme {
         motion = definition.text(.motion)
         pattern = definition.text(.pattern)
         font = definition.text(.font)
+        material = definition.text(.material)
+        buttonGradient = definition.colors(.buttonGradient)
+        borderGradient = definition.colors(.borderGradient)
+        backgroundGradient = definition.colors(.backgroundGradient)
+        backgroundAngle = definition.number(.backgroundAngle)
+        highlight = definition.number(.highlight)
+        shadow = definition.number(.shadow)
+        buttonOpacity = definition.number(.buttonOpacity)
+        effect = definition.effect
         if let use = definition.text(.use), let dict = ThemeLibrary.load(use) {
             fill(from: dict)
             sourceFile = ThemeLibrary.fileURL(for: use)
         }
     }
 
+    /// Paints the bar (main bar or open group) and marks it as a bar root. A gradient or a bar-wide effect
+    /// goes into a backdrop view at the bottom of the bar, with the pattern between them.
     func applyBarBackground(to view: NSView) {
-        guard let color = barBackground else { return }
+        view.identifier = BarRoot.identifier
+        view.subviews.filter { $0 is BarBackdropView }.forEach { $0.removeFromSuperview() }
+        let gradient = backgroundGradient.flatMap { $0.isEmpty ? nil : $0 }
+        let barEffect = effect.flatMap { $0.isActive && $0.target == .background ? $0 : nil }
+        guard let color = housingColor ?? (barEffect != nil ? NSColor.black : nil) else { return }
         view.wantsLayer = true
         view.layer?.backgroundColor = color.cgColor
-        if let layer = view.layer { addPattern(to: layer) }
+        view.layer?.sublayers?.filter { $0.name == "mtmr.grade" }.forEach { $0.removeFromSuperlayer() }
+        guard gradient != nil || barEffect != nil else {
+            if let layer = view.layer { addPattern(to: layer) }
+            return
+        }
+        let theme = self
+        let backdrop = BarBackdropView(gradient: gradient, angle: backgroundAngle ?? 90, effect: barEffect,
+                                       pattern: { layer in theme.addPattern(to: layer) })
+        backdrop.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(backdrop, positioned: .below, relativeTo: nil)
+        NSLayoutConstraint.activate([
+            backdrop.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            backdrop.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            backdrop.topAnchor.constraint(equalTo: view.topAnchor),
+            backdrop.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+        ])
     }
 
     /// The paper: hairlines every `patternSpacing` pt (grid, lines) or dots, in the pattern colour at
     /// `patternOpacity`, under everything (zPosition -1), wide enough for the whole bar. Palco defaults to
     /// the landing's squared paper (10 pt, ink at 7.5%, 5% on dark paper).
-    private func addPattern(to layer: CALayer) {
+    func addPattern(to layer: CALayer) {
         layer.sublayers?.filter { $0.name == "mtmr.grade" }.forEach { $0.removeFromSuperlayer() }
         let kind = pattern ?? (motion == "palco" ? "grid" : "none")
         guard kind != "none" else { return }
@@ -1011,6 +1059,12 @@ struct ItemStyle {
     let knobBackground: NSColor?
     let width: CGFloat?
     let knobImage: NSImage?
+    /// The look keys written on the item and in the theme, merged in `material(drawsBody:)`.
+    let itemMaterial: MaterialKeys
+    let themeMaterial: MaterialKeys
+    let darkBar: Bool
+    /// The effect this item draws on itself (its own, or the theme's when that one is on the buttons).
+    let effect: BarEffect?
 
     init(definition item: BarItemDefinition, theme: Theme) {
         ownBackground = item.background
@@ -1032,12 +1086,28 @@ struct ItemStyle {
         knobBackground = item.color(.buttonBackground) ?? theme.buttonBackground ?? theme.barBackground
         if case let .width(value)? = item.additionalParameters[.width] { width = value } else { width = nil }
         if case let .image(source)? = item.additionalParameters[.image] { knobImage = source.image } else { knobImage = nil }
+        itemMaterial = MaterialKeys(material: ThemeMaterial(name: item.text(.material)), gradient: item.colors(.buttonGradient),
+                                    background: item.background ?? item.color(.buttonBackground),
+                                    borderGradient: item.colors(.borderGradient), borderColor: item.color(.borderColor),
+                                    borderWidth: item.number(.borderWidth), cornerRadius: item.number(.cornerRadius),
+                                    highlight: item.number(.highlight), shadow: item.number(.shadow), opacity: item.number(.buttonOpacity))
+        themeMaterial = theme.materialKeys
+        darkBar = theme.isDark
+        effect = BarEffect.forButton(item: item.effect, theme: theme.effect)
+    }
+
+    /// The body this item gets, or nil for the old drawing. `drawsBody`: the widget has a body at all
+    /// (borderless widgets stay borderless unless the item names a material).
+    func material(drawsBody: Bool) -> ButtonMaterial? {
+        guard !explicitlyBorderless, drawsBody || itemMaterial.material != nil else { return nil }
+        return ButtonMaterial.resolve(item: itemMaterial, theme: themeMaterial, dark: darkBar, palco: TouchBarMotion.palco)
     }
 
     /// Whether a group must be drawn as an Toque button to show this style.
     var stylesGroup: Bool {
         ownBackground != nil || (themeBackground != nil && !explicitlyBorderless) || textColor != nil ||
-            iconColor != nil || borderColor != nil || borderWidth != nil || cornerRadius != nil
+            iconColor != nil || borderColor != nil || borderWidth != nil || cornerRadius != nil ||
+            material(drawsBody: true) != nil || effect != nil
     }
 
     func apply(to barItem: NSTouchBarItem) {
@@ -1059,10 +1129,13 @@ struct ItemStyle {
         } else if let slider = (barItem as? SliderBarItem)?.sliderItem {
             // Without a knob image the slider keeps the system cell, which has no colours to set.
             let elasticText = TouchBarMotion.style == .elastica && textColor != nil
-            if !(slider.cell is CustomSliderCell), trackColor != nil || trackBackground != nil || iconColor != nil || elasticText || TouchBarMotion.palco {
+            // The knob follows the material (glass knob on a glass bar); Elástica and Palco draw their own.
+            let knob = TouchBarMotion.style == .elastica ? nil : material(drawsBody: true)
+            if !(slider.cell is CustomSliderCell), trackColor != nil || trackBackground != nil || iconColor != nil || elasticText || TouchBarMotion.palco || knob != nil {
                 slider.useCustomCell()
             }
             guard let cell = slider.cell as? CustomSliderCell else { return }
+            cell.material = knob
             cell.showsSound = barItem is VolumeViewController
             cell.trackColor = trackColor
             cell.trackBackground = trackBackground
@@ -1089,17 +1162,31 @@ struct ItemStyle {
             button.iconColor = iconColor ?? Palco.tinta
             return
         }
-        // The theme's button colour only goes to buttons that draw a background: borderless widgets
-        // (Do Not Disturb, Night Shift...) and "bordered": false stay borderless.
-        if ownBackground == nil, let color = themeBackground, button.isBordered, !explicitlyBorderless {
-            button.backgroundColor = color
-        }
         if let color = textColor { button.textColor = color }
         if let color = iconColor { button.iconColor = color }
-        guard button.isBordered || button.backgroundColor != nil else { return }
-        if let color = borderColor { button.borderColor = color }
-        if let value = borderWidth { button.borderWidth = value }
-        if let value = cornerRadius { button.cornerRadius = value }
+        let drawsBody = (button.isBordered && !explicitlyBorderless) || button.backgroundColor != nil || ownBackground != nil
+        if let material = material(drawsBody: drawsBody) {
+            // A material draws the whole body; the old ring and bezel keys are part of it.
+            button.material = material
+        } else {
+            button.material = nil
+            // The theme's button colour only goes to buttons that draw a background: borderless widgets
+            // (Do Not Disturb, Night Shift...) and "bordered": false stay borderless.
+            if ownBackground == nil, let color = themeBackground, button.isBordered, !explicitlyBorderless {
+                button.backgroundColor = color
+            }
+            if button.isBordered || button.backgroundColor != nil {
+                if let color = borderColor { button.borderColor = color }
+                if let value = borderWidth { button.borderWidth = value }
+                if let value = cornerRadius { button.cornerRadius = value }
+            }
+        }
+        // Effects on the fill and the outline need a body; text effects go on any button.
+        if let effect = effect, effect.target == .text || button.material != nil || button.isBordered || button.backgroundColor != nil {
+            button.effect = effect
+        } else {
+            button.effect = nil
+        }
     }
 }
 
@@ -1130,6 +1217,16 @@ extension BarItemDefinition {
 
     func text(_ key: GeneralParameters.CodingKeys) -> String? {
         if case let .text(value)? = additionalParameters[key] { return value }
+        return nil
+    }
+
+    func colors(_ key: GeneralParameters.CodingKeys) -> [NSColor]? {
+        if case let .colors(value)? = additionalParameters[key] { return value }
+        return nil
+    }
+
+    var effect: BarEffect? {
+        if case let .effect(value)? = additionalParameters[.effect] { return value }
         return nil
     }
 }

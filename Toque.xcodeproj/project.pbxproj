@@ -12,6 +12,7 @@
 		5CB0A0000000000000000005 /* ScreenBarMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CB0A0000000000000000006 /* ScreenBarMenu.swift */; };
 		5CB0A0000000000000000007 /* GlobalHotKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CB0A0000000000000000008 /* GlobalHotKey.swift */; };
 		5CB0A000000000000000000A /* ScreenBarTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CB0A000000000000000000B /* ScreenBarTests.swift */; };
+		FA1CBAF329D8C9E79D159711 /* ThemeMaterialTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1CE547F42C83711B57DEF7 /* ThemeMaterialTests.swift */; };
 		462E75EC6533EECD67E87F4E /* KeyboardBrightnessViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 492DDCD0EE4C6BDB6BD3923C /* KeyboardBrightnessViewController.swift */; };
 		F95031707E7F35AC95D4908D /* SidecarBarItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = B64B56728F89897B7B1EE211 /* SidecarBarItem.swift */; };
 		0F8D5AFE2CDCDE8E884A5D02 /* EjectBarItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 446ED7527E6FC8D6579EEB61 /* EjectBarItem.swift */; };
@@ -114,6 +115,8 @@
 		FA1C0BEBB1F273B85F37C6E1 /* BarSketchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1CCE3118A3F8D22CFCCFCE /* BarSketchView.swift */; };
 		FA1CEC99324657EAA23463D8 /* PresetLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1C13499EAC591AA5DFD0B0 /* PresetLibrary.swift */; };
 		FA1C4D6FDA37C6E0C41B2DBB /* ThemeLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1C263146A5D43518B59123 /* ThemeLibrary.swift */; };
+		FA1C30CEB6F2D5DCC30462A2 /* BarEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1CE7CC15C51CE25048FCB8 /* BarEffects.swift */; };
+		FA1C87084E7EFE1F32018DB4 /* ThemeMaterial.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1CBE20274AA2D29296C238 /* ThemeMaterial.swift */; };
 		B082B257205C7D8000BC04DC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B082B256205C7D8000BC04DC /* Assets.xcassets */; };
 		B082B25A205C7D8000BC04DC /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = B082B258205C7D8000BC04DC /* Main.storyboard */; };
 		B0846A752220C968000288A7 /* NetworkBarItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0846A742220C968000288A7 /* NetworkBarItem.swift */; };
@@ -169,6 +172,7 @@
 		5CB0A0000000000000000006 /* ScreenBarMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenBarMenu.swift; sourceTree = "<group>"; };
 		5CB0A0000000000000000008 /* GlobalHotKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobalHotKey.swift; sourceTree = "<group>"; };
 		5CB0A000000000000000000B /* ScreenBarTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenBarTests.swift; sourceTree = "<group>"; };
+		FA1CE547F42C83711B57DEF7 /* ThemeMaterialTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeMaterialTests.swift; sourceTree = "<group>"; };
 		492DDCD0EE4C6BDB6BD3923C /* KeyboardBrightnessViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardBrightnessViewController.swift; sourceTree = "<group>"; };
 		B64B56728F89897B7B1EE211 /* SidecarBarItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidecarBarItem.swift; sourceTree = "<group>"; };
 		446ED7527E6FC8D6579EEB61 /* EjectBarItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EjectBarItem.swift; sourceTree = "<group>"; };
@@ -268,6 +272,8 @@
 		FA1CCE3118A3F8D22CFCCFCE /* BarSketchView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BarSketchView.swift; sourceTree = "<group>"; };
 		FA1C13499EAC591AA5DFD0B0 /* PresetLibrary.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PresetLibrary.swift; sourceTree = "<group>"; };
 		FA1C263146A5D43518B59123 /* ThemeLibrary.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ThemeLibrary.swift; sourceTree = "<group>"; };
+		FA1CE7CC15C51CE25048FCB8 /* BarEffects.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BarEffects.swift; sourceTree = "<group>"; };
+		FA1CBE20274AA2D29296C238 /* ThemeMaterial.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ThemeMaterial.swift; sourceTree = "<group>"; };
 		B082B256205C7D8000BC04DC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B082B259205C7D8000BC04DC /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
 		E203B4000000000000000001 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/LivePreview.strings; sourceTree = "<group>"; };
@@ -409,6 +415,8 @@
 				FA1CCE3118A3F8D22CFCCFCE /* BarSketchView.swift */,
 				FA1C13499EAC591AA5DFD0B0 /* PresetLibrary.swift */,
 				FA1C263146A5D43518B59123 /* ThemeLibrary.swift */,
+				FA1CE7CC15C51CE25048FCB8 /* BarEffects.swift */,
+				FA1CBE20274AA2D29296C238 /* ThemeMaterial.swift */,
 				1A10CA1E0000000000000001 /* Localization.swift */,
 				B0A7E9A9205D6AA400EEF070 /* KeyPress.swift */,
 				36FEF871235A1CFC00A0ABCE /* AppSettings.swift */,
@@ -447,6 +455,7 @@
 				A1C000000000000000000006 /* IconLibraryTests.swift */,
 				2371210C5A1F7015DBAB7C68 /* SliderTests.swift */,
 				5CB0A000000000000000000B /* ScreenBarTests.swift */,
+				FA1CE547F42C83711B57DEF7 /* ThemeMaterialTests.swift */,
 				E1DA8759769C51AB8F1FAADE /* VolumeEjectorTests.swift */,
 				D20E3AC36BB7A2A0F3288A9B /* TouchBarVisibilityTests.swift */,
 				327ADC7CADAB4BBA156A09B5 /* BluetoothBatteryTests.swift */,
@@ -678,6 +687,8 @@
 				FA1C0BEBB1F273B85F37C6E1 /* BarSketchView.swift in Sources */,
 				FA1CEC99324657EAA23463D8 /* PresetLibrary.swift in Sources */,
 				FA1C4D6FDA37C6E0C41B2DBB /* ThemeLibrary.swift in Sources */,
+				FA1C30CEB6F2D5DCC30462A2 /* BarEffects.swift in Sources */,
+				FA1C87084E7EFE1F32018DB4 /* ThemeMaterial.swift in Sources */,
 				B0F54A7A2295AC7D00B4C509 /* DarkModeBarItem.swift in Sources */,
 				B08126EF217BD0B900A98970 /* PomodoroBarItem.swift in Sources */,
 				4CF222ED26CC43D50025BDA7 /* CPU.swift in Sources */,
@@ -749,6 +760,7 @@
 				A1C000000000000000000007 /* IconLibraryTests.swift in Sources */,
 				2B13FBE08DCFAB9068F181AF /* SliderTests.swift in Sources */,
 				5CB0A000000000000000000A /* ScreenBarTests.swift in Sources */,
+				FA1CBAF329D8C9E79D159711 /* ThemeMaterialTests.swift in Sources */,
 				8345B8DD700AD9AC0D175F9E /* VolumeEjectorTests.swift in Sources */,
 				065B90C7EF7B472C2BD6BAF9 /* TouchBarVisibilityTests.swift in Sources */,
 				5D009A8AC6D17E7D88C6BCD7 /* BluetoothBatteryTests.swift in Sources */,

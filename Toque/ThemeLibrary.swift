@@ -89,9 +89,109 @@ enum ThemeLibrary {
 
     // MARK: Factory themes
 
-    static let factoryOrder = ["classic", "midnight", "elastica", "palco", "palco-night", "neon", "paper"]
+    static let factoryOrder = ["classic", "native", "liquid-glass", "liquid-glass-light", "frost", "minimal", "rgb", "aurora",
+                               "midnight", "elastica", "palco", "palco-night", "neon", "paper"]
 
     static let factory: [String: String] = [
+        "native": """
+        {
+          "name": "Native",
+          "description": "As close to Apple's own Touch Bar as it gets: the system's graphite keys on black, white symbols and text, no outline, no pattern, no motion.",
+          "material": "native",
+          "background": "#000000",
+          "textColor": "#FFFFFF",
+          "iconColor": "#FFFFFF",
+          "motion": "standard"
+        }
+        """,
+        "liquid-glass": """
+        {
+          "name": "Liquid Glass",
+          "description": "Clear glass keys: a light line along the top edge, an outline that fades out towards the bottom and a soft shadow, over a deep blue gradient. No animation.",
+          "material": "liquidGlass",
+          "backgroundGradient": ["#2A3157", "#151A2E", "#0A0B12"],
+          "backgroundAngle": 0,
+          "textColor": "#F5F7FF",
+          "iconColor": "#F5F7FF",
+          "accentColor": "#9DBBFF",
+          "trackColor": "#F5F7FF",
+          "trackBackground": "#FFFFFF24",
+          "motion": "standard"
+        }
+        """,
+        "liquid-glass-light": """
+        {
+          "name": "Liquid Glass Light",
+          "description": "The same glass on a pale silver bar, with dark ink. No animation.",
+          "material": "liquidGlass",
+          "backgroundGradient": ["#E9EDF4", "#CBD2DE"],
+          "backgroundAngle": 90,
+          "textColor": "#1C1C1E",
+          "iconColor": "#1C1C1E",
+          "accentColor": "#0A84FF",
+          "trackColor": "#1C1C1E",
+          "trackBackground": "#1C1C1E26",
+          "motion": "standard"
+        }
+        """,
+        "frost": """
+        {
+          "name": "Frost",
+          "description": "Milky frosted keys on graphite, softer and more opaque than glass, with a faint light line. No animation.",
+          "material": "frosted",
+          "backgroundGradient": ["#2C2C30", "#1A1A1D"],
+          "backgroundAngle": 90,
+          "textColor": "#F2F2F5",
+          "iconColor": "#F2F2F5",
+          "trackColor": "#F2F2F5",
+          "motion": "standard"
+        }
+        """,
+        "minimal": """
+        {
+          "name": "Minimal",
+          "description": "No keys and no outlines: thin white symbols and light text on black, nothing else.",
+          "material": "flat",
+          "background": "#000000",
+          "buttonBackground": "#00000000",
+          "textColor": "#E8E8ED",
+          "iconColor": "#E8E8ED",
+          "font": "system",
+          "fontWeight": 300,
+          "trackColor": "#E8E8ED",
+          "trackBackground": "#FFFFFF1F",
+          "motion": "standard"
+        }
+        """,
+        "rgb": """
+        {
+          "name": "RGB",
+          "description": "Black keys outlined in moving rainbow light, like a gaming keyboard. Animated; it holds still with Reduce Motion and in Low Power Mode.",
+          "material": "outline",
+          "background": "#000000",
+          "borderColor": "#FFFFFF14",
+          "borderWidth": 1.5,
+          "cornerRadius": 8,
+          "textColor": "#FFFFFF",
+          "iconColor": "#FFFFFF",
+          "effect": { "type": "spectrum", "speed": 1, "intensity": 1, "target": "borders" },
+          "motion": "standard"
+        }
+        """,
+        "aurora": """
+        {
+          "name": "Aurora",
+          "description": "Northern lights drifting slowly behind clear glass keys. Animated; it holds still with Reduce Motion and in Low Power Mode.",
+          "material": "liquidGlass",
+          "background": "#05060B",
+          "textColor": "#F2F7FF",
+          "iconColor": "#F2F7FF",
+          "trackColor": "#F2F7FF",
+          "trackBackground": "#FFFFFF24",
+          "effect": { "type": "aurora", "colors": ["#00E5A0", "#00A8FF", "#7A4DFF", "#00D1C1"], "speed": 0.6, "intensity": 0.6, "target": "background" },
+          "motion": "standard"
+        }
+        """,
         "classic": """
         {
           "name": "Classic",
@@ -227,7 +327,29 @@ enum ThemeLibrary {
       "type": "object",
       "additionalProperties": false,
       "definitions": {
-        "color": { "type": "string", "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$", "description": "#RRGGBB or #RRGGBBAA" }
+        "color": { "type": "string", "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$", "description": "#RRGGBB or #RRGGBBAA" },
+        "colors": { "type": "array", "items": { "$ref": "#/definitions/color" }, "minItems": 1, "description": "Colours from the top (or the start) to the end." },
+        "effectType": {
+          "enum": ["spectrum", "breathing", "wave", "aurora", "chase", "starlight", "ripple", "reactive", "none"],
+          "description": "spectrum: the whole rainbow slides slowly. breathing: the colours light up and go out, one at a time. wave: bands of colour run left to right. aurora: soft clouds of colour drift and blend. chase: a beam runs round the outlines like an LED strip. starlight: small points twinkle in random places. ripple: still until touched, then a wave of colour leaves the finger. reactive: the touched button lights up in the next colour and fades. none: off."
+        },
+        "effect": {
+          "description": "An RGB effect, drawn by Core Animation on the GPU. It holds a still frame with Reduce Motion, in Low Power Mode and while the bar is hidden. A string is a type with its defaults; \\"none\\" on an item turns the theme's effect off for that item.",
+          "oneOf": [
+            { "$ref": "#/definitions/effectType" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "type": { "$ref": "#/definitions/effectType" },
+                "colors": { "$ref": "#/definitions/colors", "description": "Default: the rainbow. One colour is fine (breathing in one colour)." },
+                "speed": { "type": "number", "minimum": 0.25, "maximum": 4, "default": 1, "description": "Multiplier; values outside 0.25-4 are brought back into range." },
+                "intensity": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.7, "description": "Opacity of the effect." },
+                "target": { "enum": ["background", "buttons", "borders", "text"], "default": "background", "description": "background: the whole bar behind the buttons. buttons: the fill of each button. borders: the outline of each button. text: titles and icons." }
+              }
+            }
+          ]
+        }
       },
       "properties": {
         "$schema": { "type": "string" },
@@ -235,12 +357,24 @@ enum ThemeLibrary {
         "description": { "type": "string" },
         "author": { "type": "string" },
         "background": { "$ref": "#/definitions/color", "description": "The bar itself, also inside open groups." },
+        "backgroundGradient": { "$ref": "#/definitions/colors", "description": "The bar as a gradient; replaces background." },
+        "backgroundAngle": { "type": "number", "minimum": 0, "maximum": 360, "default": 90, "description": "Direction of backgroundGradient in degrees: 0 left to right, 90 top to bottom." },
+        "material": {
+          "enum": ["solid", "native", "liquidGlass", "frosted", "outline", "flat"],
+          "description": "A shortcut for a coherent set of the look keys; any of them written in the theme wins. solid: plain colours (the default). native: Apple's own Touch Bar keys. liquidGlass: clear glass with a light line on top, an edge that fades out below and a soft shadow. frosted: milky, more opaque glass. outline: only a thin outline. flat: flat colour, no outline, shadow or light."
+        },
         "buttonBackground": { "$ref": "#/definitions/color", "description": "Buttons that draw a background (borderless widgets stay borderless)." },
+        "buttonGradient": { "$ref": "#/definitions/colors", "description": "Button fill as a gradient, top to bottom; wins over buttonBackground." },
+        "buttonOpacity": { "type": "number", "minimum": 0, "maximum": 1, "description": "Multiplies the button fill." },
         "textColor": { "$ref": "#/definitions/color" },
         "iconColor": { "$ref": "#/definitions/color", "description": "Template icons: SF Symbols and bundled icons." },
         "borderColor": { "$ref": "#/definitions/color", "description": "Outline of every button." },
+        "borderGradient": { "$ref": "#/definitions/colors", "description": "Outline as a gradient, top to bottom; wins over borderColor." },
         "borderWidth": { "type": "number", "minimum": 0, "maximum": 6 },
         "cornerRadius": { "type": "number", "minimum": 0, "maximum": 15 },
+        "highlight": { "type": "number", "minimum": 0, "maximum": 1, "description": "The light line along the inner top edge of each button, and the sheen under it." },
+        "shadow": { "type": "number", "minimum": 0, "maximum": 1, "description": "Soft shadow under each button." },
+        "effect": { "$ref": "#/definitions/effect" },
         "accentColor": { "$ref": "#/definitions/color", "description": "The highlight under the finger (palco) and the default slider value colour." },
         "stampColor": { "$ref": "#/definitions/color", "description": "Palco: buttons with their own background become stamps of this colour." },
         "characterColor": { "$ref": "#/definitions/color", "description": "Palco: the mascot's body." },
@@ -250,7 +384,7 @@ enum ThemeLibrary {
         "patternColor": { "$ref": "#/definitions/color", "description": "Defaults to textColor." },
         "patternOpacity": { "type": "number", "minimum": 0, "maximum": 1 },
         "patternSpacing": { "type": "number", "minimum": 4, "maximum": 30 },
-        "font": { "type": "string", "description": "A font family name (\\"Avenir Next\\") or a font file: absolute, ~/..., relative to the support folder, in fonts/, or bundled." },
+        "font": { "type": "string", "description": "\\"system\\" (the Mac's own typeface, at fontWeight), a font family name (\\"Avenir Next\\") or a font file: absolute, ~/..., relative to the support folder, in fonts/, or bundled." },
         "fontWeight": { "type": "number", "minimum": 100, "maximum": 900 },
         "motion": { "enum": ["standard", "elastica", "palco"], "description": "standard: the system's. elastica: jelly press, ripple, drop-in groups. palco: elastica on paper, marker highlight, stamps, mascot." }
       }
@@ -269,7 +403,12 @@ enum ThemeLibrary {
     Saving the file updates the Touch Bar right away. Files in `examples/` are rewritten on every launch:
     edit copies, not the originals.
 
-    Fonts: put .ttf, .otf or .woff2 files in `../fonts/` and use the file name in `"font"`.
+    Fonts: put .ttf, .otf or .woff2 files in `../fonts/` and use the file name in `"font"`, or write
+    `"font": "system"` for the Mac's own typeface.
+
+    Looks and light: `"material": "liquidGlass"` (or native, frosted, outline, flat) changes every button;
+    `"effect": "aurora"` (or spectrum, breathing, wave, chase, starlight, ripple, reactive) adds moving
+    colour. Effects hold still with Reduce Motion and in Low Power Mode. The schema describes every option.
     """
 }
 
@@ -298,6 +437,19 @@ extension Theme {
         font = font ?? text("font")
         fontWeight = fontWeight ?? number("fontWeight")
         motion = motion ?? text("motion")
+        func colors(_ key: String) -> [NSColor]? {
+            let list = (dict[key] as? [Any])?.compactMap { ($0 as? String)?.strictHexColor }
+            return list?.isEmpty == false ? list : nil
+        }
+        material = material ?? text("material")
+        buttonGradient = buttonGradient ?? colors("buttonGradient")
+        borderGradient = borderGradient ?? colors("borderGradient")
+        backgroundGradient = backgroundGradient ?? colors("backgroundGradient")
+        backgroundAngle = backgroundAngle ?? number("backgroundAngle")
+        highlight = highlight ?? number("highlight")
+        shadow = shadow ?? number("shadow")
+        buttonOpacity = buttonOpacity ?? number("buttonOpacity")
+        effect = effect ?? BarEffect(json: dict["effect"])
     }
 }
 
@@ -310,18 +462,27 @@ enum ThemeFont {
     /// name gets the nearest weight. Nil when the theme names no font or it cannot be found.
     static func font(_ reference: String?, size: CGFloat, weight: CGFloat?) -> NSFont? {
         guard let reference = reference, !reference.isEmpty else { return nil }
+        // "system": the Mac's own typeface (SF Pro) at the theme's weight, e.g. 300 for thin titles.
+        if reference.lowercased() == "system" { return NSFont.systemFont(ofSize: size, weight: systemWeight(weight ?? 400)) }
         let wanted = weight ?? 700
         if let base = descriptor(for: reference) {
-            let axes: [NSNumber: NSNumber] = [
-                NSNumber(value: 0x7767_6874): NSNumber(value: Double(wanted)), // wght
-                NSNumber(value: 0x6F70_737A): NSNumber(value: Double(min(96, max(12, size)))), // opsz
-            ]
+            // The face's own axes (its width, for one) stay; weight and optical size are the theme's.
+            var axes = CTFontDescriptorCopyAttribute(base, kCTFontVariationAttribute) as? [NSNumber: NSNumber] ?? [:]
+            axes[NSNumber(value: 0x7767_6874)] = NSNumber(value: Double(wanted)) // wght
+            axes[NSNumber(value: 0x6F70_737A)] = NSNumber(value: Double(min(96, max(12, size)))) // opsz
             let varied = CTFontDescriptorCreateCopyWithAttributes(base, [kCTFontVariationAttribute as String: axes] as CFDictionary)
             return CTFontCreateWithFontDescriptor(varied, size, nil) as NSFont
         }
         let manager = NSFontManager.shared
         let appKitWeight = max(1, min(14, Int((wanted / 900 * 14).rounded())))
         return manager.font(withFamily: reference, traits: [], weight: appKitWeight, size: size) ?? NSFont(name: reference, size: size)
+    }
+
+    /// 100...900 to the system font's weights.
+    static func systemWeight(_ value: CGFloat) -> NSFont.Weight {
+        let steps: [(CGFloat, NSFont.Weight)] = [(100, .ultraLight), (200, .thin), (300, .light), (400, .regular), (500, .medium),
+                                                 (600, .semibold), (700, .bold), (800, .heavy), (900, .black)]
+        return steps.min { abs($0.0 - value) < abs($1.0 - value) }?.1 ?? .regular
     }
 
     private static func descriptor(for reference: String) -> CTFontDescriptor? {
@@ -342,12 +503,32 @@ enum ThemeFont {
             }
         }
         for url in candidates where FileManager.default.fileExists(atPath: url.path) {
-            if let list = CTFontManagerCreateFontDescriptorsFromURL(url as CFURL) as? [CTFontDescriptor], let first = list.last {
-                cache[reference] = first
-                return first
+            if let list = CTFontManagerCreateFontDescriptorsFromURL(url as CFURL) as? [CTFontDescriptor],
+               let face = face(in: list, named: url.deletingPathExtension().lastPathComponent) {
+                cache[reference] = face
+                return face
             }
         }
         return nil
+    }
+
+    /// The face of a font file to use: the one named like the file, else the plainest one (normal width,
+    /// regular weight, upright). A file can hold many: SFNS.ttf lists its Expanded and Compressed instances,
+    /// and the last of them used to make every title extra wide.
+    static func face(in list: [CTFontDescriptor], named fileName: String) -> CTFontDescriptor? {
+        func folded(_ text: String) -> String { text.lowercased().filter { $0.isLetter || $0.isNumber } }
+        let wanted = folded(fileName)
+        if let named = list.first(where: { (CTFontDescriptorCopyAttribute($0, kCTFontNameAttribute) as? String).map(folded) == wanted }) {
+            return named
+        }
+        func trait(_ descriptor: CTFontDescriptor, _ key: CFString) -> Double {
+            let traits = CTFontDescriptorCopyAttribute(descriptor, kCTFontTraitsAttribute) as? [String: Any]
+            return (traits?[key as String] as? NSNumber)?.doubleValue ?? 0
+        }
+        func distance(_ d: CTFontDescriptor) -> Double {
+            4 * abs(trait(d, kCTFontWidthTrait)) + 2 * abs(trait(d, kCTFontWeightTrait)) + 3 * abs(trait(d, kCTFontSlantTrait))
+        }
+        return list.min { distance($0) < distance($1) }
     }
 }
 
@@ -418,7 +599,19 @@ extension Theme {
                                              ("patternOpacity", patternOpacity), ("patternSpacing", patternSpacing),
                                              ("fontWeight", fontWeight)]
         for (key, value) in numbers { if let value = value { dict[key] = Double(value) } }
-        for (key, value) in [("pattern", pattern), ("font", font), ("motion", motion)] { if let value = value { dict[key] = value } }
+        for (key, value) in [("pattern", pattern), ("font", font), ("motion", motion), ("material", material)] { if let value = value { dict[key] = value } }
+        for (key, value) in [("highlight", highlight), ("shadow", shadow), ("buttonOpacity", buttonOpacity), ("backgroundAngle", backgroundAngle)] {
+            if let value = value { dict[key] = Double(value) }
+        }
+        for (key, value) in [("buttonGradient", buttonGradient), ("borderGradient", borderGradient), ("backgroundGradient", backgroundGradient)] {
+            if let value = value { dict[key] = value.map(\.hexString) }
+        }
+        if let effect = effect {
+            dict["effect"] = effect.kind == .none ? "none" as Any : [
+                "type": effect.kind.rawValue, "colors": effect.colors.map(\.hexString), "speed": Double(effect.speed),
+                "intensity": Double(effect.intensity), "target": effect.target.rawValue,
+            ] as Any
+        }
         dict["$schema"] = "./theme.schema.json"
         let data = (try? JSONSerialization.data(withJSONObject: dict, options: [.prettyPrinted, .sortedKeys])) ?? Data()
         return String(decoding: data, as: UTF8.self)

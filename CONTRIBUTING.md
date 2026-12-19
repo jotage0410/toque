@@ -29,6 +29,7 @@ No Touch Bar? Your build shows the bar on screen. Launch arguments that help whi
 | `-ToqueSimulateNoTouchBar YES` | acts as a Mac without a Touch Bar: the bar on screen only, settings kept in memory |
 | `-ToqueWelcomeOnly YES` | opens just the welcome window, changes nothing, quits when closed |
 | `-ToqueWelcomeStep 1…3` | starts the welcome window at a given step |
+| `-ToqueStillEffects YES` | RGB effects hold their still frame, as with Reduce Motion |
 
 ## Adding a widget
 

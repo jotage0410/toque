@@ -9,8 +9,17 @@ First version as Toque, forked from MTMR 0.29.1.
 
 ### Added
 - **Themes as files.** A theme is a small JSON file in `themes/`; the bar reloads the moment you save it.
-  Seven built-in themes (Classic, Midnight, Elástica, Palco, Palco Night, Neon, Paper), a JSON schema for
-  editor autocompletion, a **Theme** menu and *New Theme from Current…*.
+  Fourteen built-in themes (Classic, Native, Liquid Glass, Liquid Glass Light, Frost, Minimal, RGB, Aurora,
+  Midnight, Elástica, Palco, Palco Night, Neon, Paper), a JSON schema for editor autocompletion, a
+  **Theme** menu and *New Theme from Current…*.
+- **Materials**: `material` gives every button a look in one key: `native` (Apple's own keys),
+  `liquidGlass` (clear glass with a light rim and a soft shadow), `frosted`, `outline`, `flat` or `solid`.
+  Gradients for the bar (`backgroundGradient`, `backgroundAngle`), the buttons (`buttonGradient`) and their
+  outline (`borderGradient`), plus `highlight`, `shadow` and `buttonOpacity`. Sliders get a matching thumb.
+- **RGB effects**: `effect` lights the bar, the buttons, their outlines or their text with spectrum,
+  breathing, wave, aurora, chase, starlight, ripple (from your finger) or reactive (the button you touch),
+  with your colours, speed and intensity. Drawn by Core Animation on the GPU; they hold a still frame with
+  Reduce Motion, in Low Power Mode and while the bar is hidden. Items can have their own or `"none"`.
 - Theme keys for accent, stamp and character colours, background patterns (grid, dots, lines) and any
   font file (`.ttf`, `.otf`, `.woff2`) with its weight.
 - Motion themes: **Elástica** (springy presses and sliders) and **Palco** (a mascot that walks the bar).
@@ -37,6 +46,10 @@ First version as Toque, forked from MTMR 0.29.1.
 - Updates are off until Toque has its own signed feed (the inherited MTMR feed could have replaced the app).
 - The Elástica slider takes its pins, outline, number and fill from the theme (`textColor`, `accentColor`,
   `trackColor`, `trackBackground`), so it shows on light themes.
+- Bundled icons inside titles (weather, Pomodoro, the loading hourglass) take the theme's icon colour
+  instead of white, so they show on light themes.
+- A theme font given as a file with several faces uses its regular face: `SFNS.ttf` drew every title in its
+  extra-expanded width.
 - Claude Code and Ask Claude texts on the bar are in English, Portuguese and Chinese like the rest of the
   app (they were in Portuguese only).
 - A local build (ad hoc, or "Sign to Run Locally") opens as built: the hardened runtime, which refused the

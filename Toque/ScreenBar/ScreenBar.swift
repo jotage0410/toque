@@ -132,7 +132,7 @@ final class ScreenBarController {
 
     func show(root: NSView?) {
         let panel = self.panel ?? makePanel()
-        panel.barView.host(root, housing: Theme.current.barBackground)
+        panel.barView.host(root, housing: Theme.current.housingColor)
         isPresented = true
         startObserving()
         place()
@@ -146,7 +146,7 @@ final class ScreenBarController {
 
     /// A group opened or closed: the same panel, other content.
     func setRoot(_ root: NSView?) {
-        panel?.barView.host(root, housing: Theme.current.barBackground)
+        panel?.barView.host(root, housing: Theme.current.housingColor)
     }
 
     /// Dismissed by the bar (exit button, an app in the blocklist, nothing to show).

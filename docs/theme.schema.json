@@ -5,7 +5,29 @@
   "type": "object",
   "additionalProperties": false,
   "definitions": {
-    "color": { "type": "string", "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$", "description": "#RRGGBB or #RRGGBBAA" }
+    "color": { "type": "string", "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$", "description": "#RRGGBB or #RRGGBBAA" },
+    "colors": { "type": "array", "items": { "$ref": "#/definitions/color" }, "minItems": 1, "description": "Colours from the top (or the start) to the end." },
+    "effectType": {
+      "enum": ["spectrum", "breathing", "wave", "aurora", "chase", "starlight", "ripple", "reactive", "none"],
+      "description": "spectrum: the whole rainbow slides slowly. breathing: the colours light up and go out, one at a time. wave: bands of colour run left to right. aurora: soft clouds of colour drift and blend. chase: a beam runs round the outlines like an LED strip. starlight: small points twinkle in random places. ripple: still until touched, then a wave of colour leaves the finger. reactive: the touched button lights up in the next colour and fades. none: off."
+    },
+    "effect": {
+      "description": "An RGB effect, drawn by Core Animation on the GPU. It holds a still frame with Reduce Motion, in Low Power Mode and while the bar is hidden. A string is a type with its defaults; \"none\" on an item turns the theme's effect off for that item.",
+      "oneOf": [
+        { "$ref": "#/definitions/effectType" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": { "$ref": "#/definitions/effectType" },
+            "colors": { "$ref": "#/definitions/colors", "description": "Default: the rainbow. One colour is fine (breathing in one colour)." },
+            "speed": { "type": "number", "minimum": 0.25, "maximum": 4, "default": 1, "description": "Multiplier; values outside 0.25-4 are brought back into range." },
+            "intensity": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.7, "description": "Opacity of the effect." },
+            "target": { "enum": ["background", "buttons", "borders", "text"], "default": "background", "description": "background: the whole bar behind the buttons. buttons: the fill of each button. borders: the outline of each button. text: titles and icons." }
+          }
+        }
+      ]
+    }
   },
   "properties": {
     "$schema": { "type": "string" },
@@ -13,12 +35,24 @@
     "description": { "type": "string" },
     "author": { "type": "string" },
     "background": { "$ref": "#/definitions/color", "description": "The bar itself, also inside open groups." },
+    "backgroundGradient": { "$ref": "#/definitions/colors", "description": "The bar as a gradient; replaces background." },
+    "backgroundAngle": { "type": "number", "minimum": 0, "maximum": 360, "default": 90, "description": "Direction of backgroundGradient in degrees: 0 left to right, 90 top to bottom." },
+    "material": {
+      "enum": ["solid", "native", "liquidGlass", "frosted", "outline", "flat"],
+      "description": "A shortcut for a coherent set of the look keys; any of them written in the theme wins. solid: plain colours (the default). native: Apple's own Touch Bar keys. liquidGlass: clear glass with a light line on top, an edge that fades out below and a soft shadow. frosted: milky, more opaque glass. outline: only a thin outline. flat: flat colour, no outline, shadow or light."
+    },
     "buttonBackground": { "$ref": "#/definitions/color", "description": "Buttons that draw a background (borderless widgets stay borderless)." },
+    "buttonGradient": { "$ref": "#/definitions/colors", "description": "Button fill as a gradient, top to bottom; wins over buttonBackground." },
+    "buttonOpacity": { "type": "number", "minimum": 0, "maximum": 1, "description": "Multiplies the button fill." },
     "textColor": { "$ref": "#/definitions/color" },
     "iconColor": { "$ref": "#/definitions/color", "description": "Template icons: SF Symbols and bundled icons." },
     "borderColor": { "$ref": "#/definitions/color", "description": "Outline of every button." },
+    "borderGradient": { "$ref": "#/definitions/colors", "description": "Outline as a gradient, top to bottom; wins over borderColor." },
     "borderWidth": { "type": "number", "minimum": 0, "maximum": 6 },
     "cornerRadius": { "type": "number", "minimum": 0, "maximum": 15 },
+    "highlight": { "type": "number", "minimum": 0, "maximum": 1, "description": "The light line along the inner top edge of each button, and the sheen under it." },
+    "shadow": { "type": "number", "minimum": 0, "maximum": 1, "description": "Soft shadow under each button." },
+    "effect": { "$ref": "#/definitions/effect" },
     "accentColor": { "$ref": "#/definitions/color", "description": "The highlight under the finger (palco) and the default slider value colour." },
     "stampColor": { "$ref": "#/definitions/color", "description": "Palco: buttons with their own background become stamps of this colour." },
     "characterColor": { "$ref": "#/definitions/color", "description": "Palco: the mascot's body." },
@@ -28,7 +62,7 @@
     "patternColor": { "$ref": "#/definitions/color", "description": "Defaults to textColor." },
     "patternOpacity": { "type": "number", "minimum": 0, "maximum": 1 },
     "patternSpacing": { "type": "number", "minimum": 4, "maximum": 30 },
-    "font": { "type": "string", "description": "A font family name (\"Avenir Next\") or a font file: absolute, ~/..., relative to the support folder, in fonts/, or bundled." },
+    "font": { "type": "string", "description": "\"system\" (the Mac's own typeface, at fontWeight), a font family name (\"Avenir Next\") or a font file: absolute, ~/..., relative to the support folder, in fonts/, or bundled." },
     "fontWeight": { "type": "number", "minimum": 100, "maximum": 900 },
     "motion": { "enum": ["standard", "elastica", "palco"], "description": "standard: the system's. elastica: jelly press, ripple, drop-in groups. palco: elastica on paper, marker highlight, stamps, mascot." }
   }
