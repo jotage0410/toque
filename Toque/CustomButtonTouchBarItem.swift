@@ -601,6 +601,10 @@ class CustomHeightButton: NSButton {
         guard let space = CGColorSpace(name: CGColorSpace.sRGB),
               let ctx = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: space,
                                   bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        // No font smoothing: on a transparent bitmap it thickens the strokes and the text looked bold next to the
+        // same text drawn by the button itself.
+        ctx.setAllowsFontSmoothing(false)
+        ctx.setShouldSmoothFonts(false)
         ctx.scaleBy(x: scale, y: scale)
         if isFlipped {
             ctx.translateBy(x: 0, y: bounds.height)
