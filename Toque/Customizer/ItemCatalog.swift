@@ -20,8 +20,12 @@ enum ItemCategory: String, CaseIterable, Identifiable {
     case media = "Media Keys"
     case sliders = "Sliders"
     case widgets = "Widgets"
+    /// Live status from other tools: Claude Code, Ask Claude, channels, JSON APIs, Codex.
+    case integrations = "Integrations"
     case custom = "Custom Buttons"
     case layout = "Groups & Gestures"
+    /// The bar's look: the theme item and the Palco stage.
+    case look = "Look"
     var id: String { rawValue }
     /// Localized section title; `rawValue` stays the stable identifier.
     var title: String { L10n.tr(rawValue) }
@@ -52,6 +56,9 @@ struct FieldSpec: Identifiable {
     let help: String?
     /// Written when the user enables an optional field; nil = field is left out of the JSON until edited.
     let defaultValue: JSONValue?
+    /// The decoder reads this key with `decode`, not `decodeIfPresent` (e.g. "id" of a channel, "url" of httpJson):
+    /// clearing the field keeps the key (as "") and there is no reset button, so the preset still decodes.
+    var required = false
 
     var id: String { key }
     var localizedLabel: String { L10n.tr(label) }
@@ -89,7 +96,8 @@ struct ActionTypeInfo: Identifiable {
 }
 
 enum ItemCatalog {
-    /// Every type the app understands (README + ItemsParsing.swift), in palette order.
+    /// Every type the app understands (README + ItemsParsing.swift), in palette order. PresetDocumentTests checks
+    /// that every `ItemType.ItemTypeRaw` case has an entry here.
     static let all: [ItemTypeInfo] = [
         // MARK: System buttons
         button("escape", "Escape", "escape", "Sends the Esc key (always left-aligned by the app)."),
@@ -138,6 +146,7 @@ enum ItemCatalog {
         ItemTypeInfo(type: "brightness", displayName: "Brightness Slider", category: .sliders, symbolName: "sun.max", summary: "Slider for the display brightness.", fields: [refresh(0.5)], supportsActions: false, defaultJSON: obj("brightness")),
         ItemTypeInfo(type: "keyboardBrightness", displayName: "Keyboard Light Slider", category: .sliders, symbolName: "light.max", summary: "Slider for the keyboard backlight.", fields: [refresh(0.5)], supportsActions: false, defaultJSON: obj("keyboardBrightness")),
         ItemTypeInfo(type: "volume", displayName: "Volume Slider", category: .sliders, symbolName: "speaker.wave.3", summary: "Slider for the sound volume.", fields: [], supportsActions: false, defaultJSON: obj("volume")),
+        ItemTypeInfo(type: "volumeCord", displayName: "Volume Cord", category: .sliders, symbolName: "waveform.path", summary: "The volume as a taut string across the free middle of the bar; drag it sideways to change the volume.", fields: [], supportsActions: false, defaultJSON: obj("volumeCord")),
 
         // MARK: Widgets
         ItemTypeInfo(
@@ -226,6 +235,68 @@ enum ItemCatalog {
             supportsActions: false, defaultJSON: obj("upnext")
         ),
 
+        // MARK: Integrations (IntegrationBarItems.swift, CodexBarItems.swift; wording from docs/integrations.md)
+        ItemTypeInfo(
+            type: "claudeCode", displayName: "Claude Code", category: .integrations, symbolName: "sparkle",
+            summary: "Shows your most urgent Claude Code session: working, needs you or done. Tap brings it to the front; install the hooks from the menu first.",
+            // The item has its own tap (bring the session forward) and long tap (forget finished sessions).
+            fields: [], supportsActions: false, defaultJSON: obj("claudeCode")
+        ),
+        ItemTypeInfo(
+            type: "askClaude", displayName: "Ask Claude", category: .integrations, symbolName: "wand.and.stars",
+            summary: "Sends the selected text or the clipboard to Claude with your prompt, through the Claude Code CLI you already use.",
+            fields: [
+                FieldSpec(key: "prompt", label: "Prompt", kind: .multilineText,
+                          help: "Your instruction; {text} is replaced by the input, otherwise the input goes after it.",
+                          defaultValue: .string("Improve this text, keep its language: {text}")),
+                choice("input", "Input", ["selection", "clipboard", "none"],
+                       "Selection copies the selected text (the clipboard if nothing is selected); none sends the prompt alone.", "selection"),
+                choice("output", "Answer", ["replace", "clipboard", "bar"],
+                       "Replace pastes over the selection; bar also shows it on the claude-answer channel.", "clipboard"),
+                text("model", "Model", "haiku", "Any model name claude --model accepts; empty uses your default.", nil),
+            ],
+            // A tap asks Claude; the decoder's defaults are title "Claude", input "selection", output "clipboard".
+            supportsActions: false,
+            defaultJSON: obj("askClaude", ("prompt", .string("Improve this text, keep its language: {text}")))
+        ),
+        ItemTypeInfo(
+            type: "channel", displayName: "Channel", category: .integrations, symbolName: "antenna.radiowaves.left.and.right",
+            summary: "Shows a channel file that any script or app can write; it updates within a second.",
+            fields: [FieldSpec(key: "id", label: "Channel ID", kind: .text(placeholder: "deploy"),
+                               help: "The file channels/<id>.json in the Toque folder; the title shows while it is empty.",
+                               defaultValue: nil, required: true)],
+            // A tap opens the channel's own "open" target.
+            supportsActions: false,
+            defaultJSON: obj("channel", ("id", .string("deploy")), ("title", .string("deploy")))
+        ),
+        ItemTypeInfo(
+            type: "httpJson", displayName: "JSON from URL", category: .integrations, symbolName: "curlybraces",
+            summary: "Shows one value from a JSON API, refreshed on a timer.",
+            fields: [
+                FieldSpec(key: "url", label: "URL", kind: .text(placeholder: "https://api.example.com/data"),
+                          help: "Address of the JSON. Toque adds no keys or tokens to the request.",
+                          defaultValue: nil, required: true),
+                text("path", "Path", "data.items[0].price", "Keys and [index] separated by dots; empty shows the whole answer.", nil),
+                text("format", "Format", "{value}", "Text shown; {value} is replaced by the value.", "{value}"),
+                FieldSpec(key: "decimals", label: "Decimals", kind: .integer(range: 0 ... 10),
+                          help: "Fixed number of decimals for a number; empty keeps it as it is.", defaultValue: .int(0)),
+                refresh(300),
+            ],
+            supportsActions: true,
+            defaultJSON: obj("httpJson", ("url", .string("https://api.github.com/repos/jotage0410/toque")),
+                             ("path", .string("stargazers_count")), ("format", .string("★ {value}")))
+        ),
+        ItemTypeInfo(
+            type: "codexToday", displayName: "Codex Usage", category: .integrations, symbolName: "chart.bar",
+            summary: "Today's Codex usage with a companion that reacts; tap the bubble for more totals.",
+            fields: [refresh(10)], supportsActions: false, defaultJSON: obj("codexToday")
+        ),
+        ItemTypeInfo(
+            type: "codexQuota", displayName: "Codex Allowance", category: .integrations, symbolName: "speedometer",
+            summary: "Shows how much of your Codex allowance is left and when it resets.",
+            fields: [refresh(10)], supportsActions: false, defaultJSON: obj("codexQuota")
+        ),
+
         // MARK: Custom buttons
         ItemTypeInfo(
             type: "staticButton", displayName: "Static Button", category: .custom, symbolName: "rectangle.and.hand.point.up.left",
@@ -272,6 +343,32 @@ enum ItemCatalog {
             ],
             supportsActions: false,
             defaultJSON: obj("swipe", ("fingers", .int(4)), ("direction", .string("right")))
+        ),
+
+        // MARK: Look (docs/themes.md)
+        ItemTypeInfo(
+            type: "theme", displayName: "Theme", category: .look, symbolName: "paintpalette",
+            summary: "Not drawn: sets the look of the whole bar. Background colors the bar itself; every other theme key can go in the JSON.",
+            // "background" is the common Background field (the bar's colour here); the rest of docs/themes.md is JSON only.
+            fields: [
+                text("use", "Theme file", "liquid-glass",
+                     "A built-in theme (native, liquid-glass, midnight, palco…) or a file in the themes folder. The settings below win over it.", "liquid-glass"),
+                choice("motion", "Motion", ["standard", "elastica", "palco"], "How presses, sliders and groups move.", "standard"),
+                choice("material", "Material", ["solid", "native", "liquidGlass", "frosted", "outline", "flat"], "What every button is made of.", "solid"),
+                text("textColor", "Text color", "#RRGGBB", "Color of the titles.", "#FFFFFF"),
+                text("accentColor", "Accent color", "#RRGGBB", "Highlight under the finger and the slider value.", "#0A84FF"),
+            ],
+            supportsActions: false, defaultJSON: obj("theme", ("use", .string("liquid-glass")))
+        ),
+        ItemTypeInfo(
+            type: "palco", displayName: "Palco Stage", category: .look, symbolName: "theatermasks",
+            summary: "A name across the free middle of the bar, made for the Palco theme. The title is the name.",
+            // "title" is the common Title field; the decoder falls back to "toque" without it.
+            fields: [
+                text("highlight", "Highlight", "acme", "The part of the title in the marker highlight.", nil),
+                text("dim", "Dimmed part", ".dev", "The part of the title drawn dimmed.", nil),
+            ],
+            supportsActions: false, defaultJSON: obj("palco", ("title", .string("toque")))
         ),
     ]
 

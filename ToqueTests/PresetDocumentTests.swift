@@ -539,15 +539,28 @@ final class PresetDocumentTests: XCTestCase {
     }
 
     func testCatalogCoversDecoderTypes() {
-        // Types registered in ItemsParsing.swift (SupportedTypesHolder + ItemTypeRaw) and
-        // TouchBarController ("exitTouchbar", "close"); keep in sync when the decoder grows.
+        // Types registered by hand in SupportedTypesHolder (ItemsParsing.swift) and TouchBarController
+        // ("exitTouchbar", "close"); keep in sync when one is added there.
         let builtIns = ["escape", "delete", "brightnessUp", "brightnessDown", "illuminationUp", "illuminationDown", "volumeDown", "volumeUp",
                         "mute", "previous", "play", "next", "sleep", "displaySleep", "exitTouchbar", "close"]
-        let raw = ["staticButton", "appleScriptTitledButton", "shellScriptTitledButton", "timeButton", "battery", "cpu", "dock", "volume",
-                   "brightness", "keyboardBrightness", "weather", "yandexWeather", "currency", "inputsource", "music", "group", "nightShift", "dnd", "pomodoro",
-                   "network", "darkMode", "sidecar", "eject", "bluetoothBattery", "airpodsBattery", "swipe", "upnext"]
-        XCTAssertEqual(Set(ItemCatalog.all.map(\.type)), Set(builtIns + raw))
-        for type in raw { XCTAssertNotNil(ItemType.ItemTypeRaw(rawValue: type), type) }
+        // Every type ItemType decodes, enumerated: a new decoder type fails here until it has a catalog entry,
+        // otherwise the customizer shows it with a "?" and cannot add it from the palette.
+        let raw = ItemType.ItemTypeRaw.allCases.map(\.rawValue)
+        for type in builtIns + raw {
+            XCTAssertNotNil(ItemCatalog.info(for: type), "\(type) is accepted by the parser but has no ItemCatalog entry")
+        }
+        XCTAssertEqual(Set(ItemCatalog.all.map(\.type)), Set(builtIns + raw), "ItemCatalog lists a type the parser does not accept")
+    }
+
+    func testRequiredCatalogFieldsAreInTheDefaults() {
+        // A required field (decoded with `decode`) must be in the default JSON, or a newly added item would not decode.
+        for info in ItemCatalog.all {
+            for field in info.fields where field.required {
+                XCTAssertNotNil(info.defaultJSON[field.key], "\(info.type).\(field.key)")
+            }
+        }
+        XCTAssertEqual(ItemCatalog.info(for: "channel")?.fields.filter(\.required).map(\.key), ["id"])
+        XCTAssertEqual(ItemCatalog.info(for: "httpJson")?.fields.filter(\.required).map(\.key), ["url"])
     }
 
     func testKeyboardBrightnessSliderDecodes() throws {

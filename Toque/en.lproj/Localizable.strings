@@ -160,6 +160,20 @@
 "option.left" = "left";
 "option.right" = "right";
 "option.center" = "center";
+"option.selection" = "selection";
+"option.clipboard" = "clipboard";
+"option.none" = "none";
+"option.replace" = "replace";
+"option.bar" = "bar";
+"option.standard" = "standard";
+"option.elastica" = "elastica";
+"option.palco" = "palco";
+"option.solid" = "solid";
+"option.native" = "native";
+"option.liquidGlass" = "liquid glass";
+"option.frosted" = "frosted";
+"option.outline" = "outline";
+"option.flat" = "flat";
 
 /* MARK: Item categories (ItemCatalog.swift) */
 
@@ -169,6 +183,8 @@
 "Widgets" = "Widgets";
 "Custom Buttons" = "Custom Buttons";
 "Groups & Gestures" = "Groups & Gestures";
+"Integrations" = "Integrations";
+"Look" = "Look";
 
 /* MARK: Item types: names and summaries (ItemCatalog.swift) */
 
@@ -246,6 +262,23 @@
 "Closes an open group and returns to the main bar." = "Closes an open group and returns to the main bar.";
 "Swipe Gesture" = "Swipe Gesture";
 "Runs a script on a multi-finger swipe over the Touch Bar." = "Runs a script on a multi-finger swipe over the Touch Bar.";
+"Volume Cord" = "Volume Cord";
+"The volume as a taut string across the free middle of the bar; drag it sideways to change the volume." = "The volume as a taut string across the free middle of the bar; drag it sideways to change the volume.";
+"Claude Code" = "Claude Code";
+"Shows your most urgent Claude Code session: working, needs you or done. Tap brings it to the front; install the hooks from the menu first." = "Shows your most urgent Claude Code session: working, needs you or done. Tap brings it to the front; install the hooks from the menu first.";
+"Ask Claude" = "Ask Claude";
+"Sends the selected text or the clipboard to Claude with your prompt, through the Claude Code CLI you already use." = "Sends the selected text or the clipboard to Claude with your prompt, through the Claude Code CLI you already use.";
+"Channel" = "Channel";
+"Shows a channel file that any script or app can write; it updates within a second." = "Shows a channel file that any script or app can write; it updates within a second.";
+"JSON from URL" = "JSON from URL";
+"Shows one value from a JSON API, refreshed on a timer." = "Shows one value from a JSON API, refreshed on a timer.";
+"Codex Usage" = "Codex Usage";
+"Today's Codex usage with a companion that reacts; tap the bubble for more totals." = "Today's Codex usage with a companion that reacts; tap the bubble for more totals.";
+"Codex Allowance" = "Codex Allowance";
+"Shows how much of your Codex allowance is left and when it resets." = "Shows how much of your Codex allowance is left and when it resets.";
+"Not drawn: sets the look of the whole bar. Background colors the bar itself; every other theme key can go in the JSON." = "Not drawn: sets the look of the whole bar. Background colors the bar itself; every other theme key can go in the JSON.";
+"Palco Stage" = "Palco Stage";
+"A name across the free middle of the bar, made for the Palco theme. The title is the name." = "A name across the free middle of the bar, made for the Palco theme. The title is the name.";
 
 /* MARK: Item settings: labels and help (ItemCatalog.swift) */
 
@@ -307,6 +340,36 @@
 "Hex color, e.g. #FF0000." = "Hex color, e.g. #FF0000.";
 "Icon (resized to 24x24): base64 data or a file path." = "Icon (resized to 24x24): base64 data or a file path.";
 "Regular expression on the bundle identifier; the item is shown only in matching apps." = "Regular expression on the bundle identifier; the item is shown only in matching apps.";
+"Prompt" = "Prompt";
+"Your instruction; {text} is replaced by the input, otherwise the input goes after it." = "Your instruction; {text} is replaced by the input, otherwise the input goes after it.";
+"Input" = "Input";
+"Selection copies the selected text (the clipboard if nothing is selected); none sends the prompt alone." = "Selection copies the selected text (the clipboard if nothing is selected); none sends the prompt alone.";
+"Answer" = "Answer";
+"Replace pastes over the selection; bar also shows it on the claude-answer channel." = "Replace pastes over the selection; bar also shows it on the claude-answer channel.";
+"Model" = "Model";
+"Any model name claude --model accepts; empty uses your default." = "Any model name claude --model accepts; empty uses your default.";
+"Channel ID" = "Channel ID";
+"The file channels/<id>.json in the Toque folder; the title shows while it is empty." = "The file channels/<id>.json in the Toque folder; the title shows while it is empty.";
+"Address of the JSON. Toque adds no keys or tokens to the request." = "Address of the JSON. Toque adds no keys or tokens to the request.";
+"Path" = "Path";
+"Keys and [index] separated by dots; empty shows the whole answer." = "Keys and [index] separated by dots; empty shows the whole answer.";
+"Text shown; {value} is replaced by the value." = "Text shown; {value} is replaced by the value.";
+"Decimals" = "Decimals";
+"Fixed number of decimals for a number; empty keeps it as it is." = "Fixed number of decimals for a number; empty keeps it as it is.";
+"Theme file" = "Theme file";
+"A built-in theme (native, liquid-glass, midnight, palco…) or a file in the themes folder. The settings below win over it." = "A built-in theme (native, liquid-glass, midnight, palco…) or a file in the themes folder. The settings below win over it.";
+"Motion" = "Motion";
+"How presses, sliders and groups move." = "How presses, sliders and groups move.";
+"Material" = "Material";
+"What every button is made of." = "What every button is made of.";
+"Text color" = "Text color";
+"Color of the titles." = "Color of the titles.";
+"Accent color" = "Accent color";
+"Highlight under the finger and the slider value." = "Highlight under the finger and the slider value.";
+"Highlight" = "Highlight";
+"The part of the title in the marker highlight." = "The part of the title in the marker highlight.";
+"Dimmed part" = "Dimmed part";
+"The part of the title drawn dimmed." = "The part of the title drawn dimmed.";
 
 /* MARK: Action types (ItemCatalog.swift) */
 

@@ -329,11 +329,12 @@ struct FieldsEditor: View {
     @Binding var object: JSONObject
     /// All fields are required by the decoder (action parameters: keycode, url, executablePath,
     /// actionAppleScript). Clearing them must not remove the key, and they have no reset button.
+    /// Item fields marked `FieldSpec.required` behave the same.
     var keysRequired = false
 
     var body: some View {
         ForEach(fields) { spec in
-            FieldRow(spec: spec, object: $object, required: keysRequired)
+            FieldRow(spec: spec, object: $object, required: keysRequired || spec.required)
         }
     }
 }

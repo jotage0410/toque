@@ -160,6 +160,20 @@
 "option.left" = "esquerda";
 "option.right" = "direita";
 "option.center" = "centro";
+"option.selection" = "seleção";
+"option.clipboard" = "área de transferência";
+"option.none" = "nenhuma";
+"option.replace" = "substituir";
+"option.bar" = "barra";
+"option.standard" = "padrão";
+"option.elastica" = "elástica";
+"option.palco" = "palco";
+"option.solid" = "sólido";
+"option.native" = "nativo";
+"option.liquidGlass" = "vidro líquido";
+"option.frosted" = "fosco";
+"option.outline" = "contorno";
+"option.flat" = "chapado";
 
 /* MARK: Item categories (ItemCatalog.swift) */
 
@@ -169,6 +183,8 @@
 "Widgets" = "Widgets";
 "Custom Buttons" = "Botões personalizados";
 "Groups & Gestures" = "Grupos e gestos";
+"Integrations" = "Integrações";
+"Look" = "Visual";
 
 /* MARK: Item types: names and summaries (ItemCatalog.swift) */
 
@@ -246,6 +262,23 @@
 "Closes an open group and returns to the main bar." = "Fecha um grupo aberto e volta à barra principal.";
 "Swipe Gesture" = "Gesto de deslizar";
 "Runs a script on a multi-finger swipe over the Touch Bar." = "Executa um script ao deslizar vários dedos na Touch Bar.";
+"Volume Cord" = "Corda do volume";
+"The volume as a taut string across the free middle of the bar; drag it sideways to change the volume." = "O volume como uma corda esticada no meio livre da barra; arraste para o lado para mudar o volume.";
+"Claude Code" = "Claude Code";
+"Shows your most urgent Claude Code session: working, needs you or done. Tap brings it to the front; install the hooks from the menu first." = "Mostra a sessão mais urgente do Claude Code: trabalhando, precisa de você ou terminou. Um toque traz a sessão para a frente; antes, instale os hooks pelo menu.";
+"Ask Claude" = "Perguntar ao Claude";
+"Sends the selected text or the clipboard to Claude with your prompt, through the Claude Code CLI you already use." = "Envia ao Claude o texto selecionado ou a área de transferência com o seu prompt, pelo Claude Code que você já usa.";
+"Channel" = "Canal";
+"Shows a channel file that any script or app can write; it updates within a second." = "Mostra um arquivo de canal que qualquer script ou app pode escrever; atualiza em até um segundo.";
+"JSON from URL" = "JSON de uma URL";
+"Shows one value from a JSON API, refreshed on a timer." = "Mostra um valor de uma API JSON, atualizado de tempos em tempos.";
+"Codex Usage" = "Uso do Codex";
+"Today's Codex usage with a companion that reacts; tap the bubble for more totals." = "O uso do Codex hoje, com um companheiro que reage; toque no balão para ver mais totais.";
+"Codex Allowance" = "Cota do Codex";
+"Shows how much of your Codex allowance is left and when it resets." = "Mostra quanto resta da sua cota do Codex e quando ela renova.";
+"Not drawn: sets the look of the whole bar. Background colors the bar itself; every other theme key can go in the JSON." = "Não aparece na barra: define o visual da barra inteira. O Fundo colore a própria barra; as outras chaves do tema vão no JSON.";
+"Palco Stage" = "Palco";
+"A name across the free middle of the bar, made for the Palco theme. The title is the name." = "Um nome no meio livre da barra, feito para o tema Palco. O título é o nome.";
 
 /* MARK: Item settings: labels and help (ItemCatalog.swift) */
 
@@ -307,6 +340,36 @@
 "Hex color, e.g. #FF0000." = "Cor hexadecimal, por exemplo #FF0000.";
 "Icon (resized to 24x24): base64 data or a file path." = "Ícone (redimensionado para 24x24): dados base64 ou caminho de arquivo.";
 "Regular expression on the bundle identifier; the item is shown only in matching apps." = "Expressão regular sobre o identificador do app; o item só aparece nos apps correspondentes.";
+"Prompt" = "Prompt";
+"Your instruction; {text} is replaced by the input, otherwise the input goes after it." = "Sua instrução; {text} é trocado pela entrada. Sem ele, a entrada vai depois da instrução.";
+"Input" = "Entrada";
+"Selection copies the selected text (the clipboard if nothing is selected); none sends the prompt alone." = "Seleção copia o texto selecionado (a área de transferência, se nada estiver selecionado); nenhuma envia só o prompt.";
+"Answer" = "Resposta";
+"Replace pastes over the selection; bar also shows it on the claude-answer channel." = "Substituir cola por cima da seleção; barra também mostra a resposta no canal claude-answer.";
+"Model" = "Modelo";
+"Any model name claude --model accepts; empty uses your default." = "Qualquer nome de modelo que o claude --model aceite; vazio usa o seu padrão.";
+"Channel ID" = "ID do canal";
+"The file channels/<id>.json in the Toque folder; the title shows while it is empty." = "O arquivo channels/<id>.json na pasta do Toque; o título aparece enquanto ele estiver vazio.";
+"Address of the JSON. Toque adds no keys or tokens to the request." = "Endereço do JSON. O Toque não acrescenta chaves nem tokens ao pedido.";
+"Path" = "Caminho";
+"Keys and [index] separated by dots; empty shows the whole answer." = "Chaves e [índice] separados por pontos; vazio mostra a resposta inteira.";
+"Text shown; {value} is replaced by the value." = "Texto mostrado; {value} é trocado pelo valor.";
+"Decimals" = "Casas decimais";
+"Fixed number of decimals for a number; empty keeps it as it is." = "Número fixo de casas decimais; vazio deixa o número como veio.";
+"Theme file" = "Arquivo de tema";
+"A built-in theme (native, liquid-glass, midnight, palco…) or a file in the themes folder. The settings below win over it." = "Um tema embutido (native, liquid-glass, midnight, palco…) ou um arquivo da pasta de temas. Os ajustes abaixo valem mais que ele.";
+"Motion" = "Movimento";
+"How presses, sliders and groups move." = "Como se movem os toques, os controles deslizantes e os grupos.";
+"Material" = "Material";
+"What every button is made of." = "Do que todos os botões são feitos.";
+"Text color" = "Cor do texto";
+"Color of the titles." = "Cor dos títulos.";
+"Accent color" = "Cor de destaque";
+"Highlight under the finger and the slider value." = "O destaque sob o dedo e o valor dos controles deslizantes.";
+"Highlight" = "Destaque";
+"The part of the title in the marker highlight." = "A parte do título com o marca-texto.";
+"Dimmed part" = "Parte apagada";
+"The part of the title drawn dimmed." = "A parte do título desenhada mais apagada.";
 
 /* MARK: Action types (ItemCatalog.swift) */
 

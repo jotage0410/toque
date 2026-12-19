@@ -258,7 +258,8 @@ enum ItemType: Decodable {
         case dim
     }
 
-    enum ItemTypeRaw: String, Decodable {
+    /// CaseIterable so PresetDocumentTests can check that every type has a customizer catalog entry.
+    enum ItemTypeRaw: String, Decodable, CaseIterable {
         case staticButton
         case appleScriptTitledButton
         case shellScriptTitledButton

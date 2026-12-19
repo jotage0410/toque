@@ -160,6 +160,20 @@
 "option.left" = "向左";
 "option.right" = "向右";
 "option.center" = "居中";
+"option.selection" = "所选内容";
+"option.clipboard" = "剪贴板";
+"option.none" = "无";
+"option.replace" = "替换";
+"option.bar" = "触控栏";
+"option.standard" = "标准";
+"option.elastica" = "弹性";
+"option.palco" = "Palco";
+"option.solid" = "纯色";
+"option.native" = "原生";
+"option.liquidGlass" = "液态玻璃";
+"option.frosted" = "磨砂";
+"option.outline" = "轮廓";
+"option.flat" = "扁平";
 
 /* MARK: Item categories (ItemCatalog.swift) */
 
@@ -169,6 +183,8 @@
 "Widgets" = "小组件";
 "Custom Buttons" = "自定义按钮";
 "Groups & Gestures" = "分组与手势";
+"Integrations" = "集成";
+"Look" = "风格";
 
 /* MARK: Item types: names and summaries (ItemCatalog.swift) */
 
@@ -246,6 +262,23 @@
 "Closes an open group and returns to the main bar." = "关闭已打开的分组并返回主栏。";
 "Swipe Gesture" = "轻扫手势";
 "Runs a script on a multi-finger swipe over the Touch Bar." = "在触控栏上多指轻扫时运行脚本。";
+"Volume Cord" = "音量弦";
+"The volume as a taut string across the free middle of the bar; drag it sideways to change the volume." = "把音量变成横跨触控栏中间空白处的一根绷紧的弦；左右拖动即可调节音量。";
+"Claude Code" = "Claude Code";
+"Shows your most urgent Claude Code session: working, needs you or done. Tap brings it to the front; install the hooks from the menu first." = "显示最紧急的 Claude Code 会话：工作中、需要你或已完成。轻点可将其带到前台；请先从菜单安装钩子。";
+"Ask Claude" = "问 Claude";
+"Sends the selected text or the clipboard to Claude with your prompt, through the Claude Code CLI you already use." = "通过你已在使用的 Claude Code 命令行，把所选文本或剪贴板内容连同你的提示词发送给 Claude。";
+"Channel" = "频道";
+"Shows a channel file that any script or app can write; it updates within a second." = "显示任何脚本或应用都能写入的频道文件；一秒内即会更新。";
+"JSON from URL" = "URL 中的 JSON";
+"Shows one value from a JSON API, refreshed on a timer." = "显示 JSON API 中的一个值，并定时刷新。";
+"Codex Usage" = "Codex 用量";
+"Today's Codex usage with a companion that reacts; tap the bubble for more totals." = "今天的 Codex 用量，配有会做出反应的小伙伴；轻点气泡可查看更多统计。";
+"Codex Allowance" = "Codex 额度";
+"Shows how much of your Codex allowance is left and when it resets." = "显示 Codex 额度还剩多少以及何时重置。";
+"Not drawn: sets the look of the whole bar. Background colors the bar itself; every other theme key can go in the JSON." = "不会显示在触控栏上：设置整条触控栏的外观。“背景”为触控栏本身着色；其他主题键可写在 JSON 中。";
+"Palco Stage" = "Palco 舞台";
+"A name across the free middle of the bar, made for the Palco theme. The title is the name." = "横跨触控栏中间空白处的名字，专为 Palco 主题设计。标题就是这个名字。";
 
 /* MARK: Item settings: labels and help (ItemCatalog.swift) */
 
@@ -307,6 +340,36 @@
 "Hex color, e.g. #FF0000." = "十六进制颜色，例如 #FF0000。";
 "Icon (resized to 24x24): base64 data or a file path." = "图标（缩放至 24x24）：base64 数据或文件路径。";
 "Regular expression on the bundle identifier; the item is shown only in matching apps." = "匹配 Bundle ID 的正则表达式；该项目仅在匹配的应用中显示。";
+"Prompt" = "提示词";
+"Your instruction; {text} is replaced by the input, otherwise the input goes after it." = "你的指令；{text} 会被替换为输入内容，没有它时输入内容会接在指令后面。";
+"Input" = "输入";
+"Selection copies the selected text (the clipboard if nothing is selected); none sends the prompt alone." = "“所选内容”会拷贝所选文本（未选中时使用剪贴板）；“无”只发送提示词。";
+"Answer" = "回答";
+"Replace pastes over the selection; bar also shows it on the claude-answer channel." = "“替换”会粘贴覆盖所选内容；“触控栏”还会在 claude-answer 频道中显示回答。";
+"Model" = "模型";
+"Any model name claude --model accepts; empty uses your default." = "claude --model 接受的任意模型名称；留空则使用你的默认模型。";
+"Channel ID" = "频道 ID";
+"The file channels/<id>.json in the Toque folder; the title shows while it is empty." = "Toque 文件夹中的 channels/<id>.json 文件；文件为空时显示标题。";
+"Address of the JSON. Toque adds no keys or tokens to the request." = "JSON 的地址。Toque 不会在请求中添加任何密钥或令牌。";
+"Path" = "路径";
+"Keys and [index] separated by dots; empty shows the whole answer." = "用点分隔的键和 [索引]；留空则显示完整响应。";
+"Text shown; {value} is replaced by the value." = "显示的文字；{value} 会被替换为该值。";
+"Decimals" = "小数位数";
+"Fixed number of decimals for a number; empty keeps it as it is." = "数字固定显示的小数位数；留空则保持原样。";
+"Theme file" = "主题文件";
+"A built-in theme (native, liquid-glass, midnight, palco…) or a file in the themes folder. The settings below win over it." = "内置主题（native、liquid-glass、midnight、palco…）或主题文件夹中的文件。下面的设置优先于它。";
+"Motion" = "动效";
+"How presses, sliders and groups move." = "按下、滑块和分组的动效方式。";
+"Material" = "材质";
+"What every button is made of." = "所有按钮所用的材质。";
+"Text color" = "文字颜色";
+"Color of the titles." = "标题的颜色。";
+"Accent color" = "强调色";
+"Highlight under the finger and the slider value." = "手指下方的高亮以及滑块的数值部分。";
+"Highlight" = "高亮";
+"The part of the title in the marker highlight." = "标题中用荧光笔高亮的部分。";
+"Dimmed part" = "淡化部分";
+"The part of the title drawn dimmed." = "标题中淡化显示的部分。";
 
 /* MARK: Action types (ItemCatalog.swift) */
 
