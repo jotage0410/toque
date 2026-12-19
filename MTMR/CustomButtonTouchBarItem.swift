@@ -88,6 +88,194 @@ class CustomButtonTouchBarItem: NSCustomTouchBarItem, NSGestureRecognizerDelegat
         }
     }
 
+    /// Colour for the whole title, over the colours the item or its script set. Nil keeps them.
+    var textColor: NSColor? {
+        didSet {
+            button?.attributedTitle = styledTitle
+            if oldValue != textColor { previewChanges.send() }
+        }
+    }
+
+    /// Colour for template icons (SF Symbols, bundled icons). Nil keeps them white.
+    var iconColor: NSColor? {
+        didSet {
+            applyImage()
+            if oldValue != iconColor { previewChanges.send() }
+        }
+    }
+
+    /// Outline drawn around the button. Setting it, its width or a corner radius draws the button with
+    /// a layer instead of the system bezel, which cannot have either.
+    var borderColor: NSColor? {
+        didSet { if oldValue != borderColor { reinstallButton(); previewChanges.send() } }
+    }
+
+    var borderWidth: CGFloat? {
+        didSet { if oldValue != borderWidth { reinstallButton(); previewChanges.send() } }
+    }
+
+    var cornerRadius: CGFloat? {
+        didSet { if oldValue != cornerRadius { reinstallButton(); previewChanges.send() } }
+    }
+
+    var usesLayerStyle: Bool {
+        !TouchBarMotion.palco && (borderColor != nil || borderWidth != nil || cornerRadius != nil)
+    }
+
+    // MARK: Palco (Manda Boa, proposta G)
+
+    /// What the button is to the bar ("esc", "simbolo", "fechar", "mudo", "siri"): the mascot reacts to it.
+    var role: String? {
+        didSet { if TouchBarMotion.palco, role == "mudo" { watchMac() } }
+    }
+
+    /// A mango stamp stuck on crooked (the arrow and close in the palco theme): its colour. Set instead of a background.
+    var stampColor: NSColor? {
+        didSet { button?.needsDisplay = true }
+    }
+
+    /// Under the icon, a short line filled to this level (brightness, volume); nil draws none.
+    var level: (() -> CGFloat)? {
+        didSet { if level != nil { watchMac() } }
+    }
+
+    /// The yellow highlight: how much of it shows (0...1), and whether it is leaving to the right.
+    private var highlight: CGFloat = 0
+    private var highlightLeaving = false
+    private var highlightOn = false // latched: the mute button while muted
+    private var fingerDown = false
+    private var highlightTimer: Timer?
+    private var macObserver: NSObjectProtocol?
+
+    private func watchMac() {
+        guard macObserver == nil else { return }
+        macObserver = NotificationCenter.default.addObserver(forName: PalcoMac.mudou, object: nil, queue: .main) { [weak self] _ in
+            self?.macChanged()
+        }
+        macChanged()
+    }
+
+    private func macChanged() {
+        if role == "mudo" {
+            let on = PalcoMac.shared.mudo
+            if on != highlightOn {
+                highlightOn = on
+                if !fingerDown { moveHighlight(in: on) }
+            }
+        }
+        if level != nil { button?.needsDisplay = true }
+    }
+
+    /// The highlight comes in from the left under the finger (0.11 s) and, 0.12 s after it lets go, leaves to the
+    /// right (0.26 s), like a marker stroke; latched on, it stays.
+    private func moveHighlight(in coming: Bool) {
+        highlightTimer?.invalidate()
+        let from = highlight
+        let start = CACurrentMediaTime()
+        let delay: Double = coming ? 0 : 0.12
+        let duration: Double = coming ? 0.11 : 0.26
+        let curve = coming ? CurvaBezier(p1x: 0.2, p1y: 0.9, p2x: 0.3, p2y: 1) : CurvaBezier(p1x: 0.6, p1y: 0, p2x: 0.8, p2y: 0.3)
+        if coming { highlightLeaving = false }
+        let timer = Timer(timeInterval: 1.0 / 60, repeats: true) { [weak self] timer in
+            guard let self = self else { timer.invalidate(); return }
+            let t = CACurrentMediaTime() - start - delay
+            guard t >= 0 else { return }
+            if !coming { self.highlightLeaving = true }
+            let k = CGFloat(curve.y(t / duration))
+            self.highlight = coming ? from + (1 - from) * k : from * (1 - k)
+            if t >= duration {
+                self.highlight = coming ? 1 : 0
+                if !coming { self.highlightLeaving = false }
+                timer.invalidate()
+            }
+            self.applyImage()
+            self.button?.needsDisplay = true
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        highlightTimer = timer
+    }
+
+    /// Ink, or the dark green while the highlight is under the icon.
+    private var palcoIconColor: NSColor? {
+        guard TouchBarMotion.palco, stampColor == nil, highlight > 0.5 || fingerDown else { return nil }
+        return Palco.mata
+    }
+
+    /// Drawn before the button's own image and title: the stamp, the highlight and the level line.
+    func drawPalcoDecorations(in bounds: NSRect, flipped: Bool) {
+        // Rects are given from the top (y down) and turned for an unflipped view.
+        func rect(_ x: CGFloat, _ top: CGFloat, _ w: CGFloat, _ h: CGFloat) -> NSRect {
+            NSRect(x: x, y: flipped ? top : bounds.height - top - h, width: w, height: h)
+        }
+        func point(_ x: CGFloat, _ top: CGFloat) -> NSPoint { NSPoint(x: x, y: flipped ? top : bounds.height - top) }
+
+        if let stamp = stampColor {
+            let body = rect(3, 3, bounds.width - 6, bounds.height - 8)
+            let tilt: CGFloat = role == "fechar" ? 3 : -3
+            NSGraphicsContext.saveGraphicsState()
+            let turn = NSAffineTransform()
+            turn.translateX(by: body.midX, yBy: body.midY)
+            turn.rotate(byDegrees: flipped ? tilt : -tilt)
+            turn.translateX(by: -body.midX, yBy: -body.midY)
+            turn.concat()
+            if !fingerDown {
+                Palco.tinta.setFill()
+                NSBezierPath(roundedRect: body.offsetBy(dx: 2, dy: flipped ? 2 : -2), xRadius: 6, yRadius: 6).fill()
+            }
+            stamp.setFill()
+            NSBezierPath(roundedRect: fingerDown ? body.offsetBy(dx: 1, dy: flipped ? 2 : -2) : body, xRadius: 6, yRadius: 6).fill()
+            NSGraphicsContext.restoreGraphicsState()
+            return
+        }
+
+        if highlight > 0 {
+            let x0: CGFloat = 5, w = bounds.width - 10, top: CGFloat = 4, h = bounds.height - 8
+            let shape = NSBezierPath()
+            shape.move(to: point(x0, top + 0.13 * h))
+            shape.line(to: point(x0 + w, top))
+            shape.line(to: point(x0 + 0.985 * w, top + 0.86 * h))
+            shape.line(to: point(x0 + 0.01 * w, top + h))
+            shape.close()
+            NSGraphicsContext.saveGraphicsState()
+            let shown = highlightLeaving ? rect(x0 + (1 - highlight) * w, 0, highlight * w + 1, bounds.height) : rect(x0 - 1, 0, highlight * w + 1, bounds.height)
+            shown.clip()
+            Palco.amarelo.setFill()
+            shape.fill()
+            NSGraphicsContext.restoreGraphicsState()
+        }
+
+        if let level = level, !fingerDown {
+            let value = min(1, max(0, level()))
+            let line = rect(bounds.midX - 13, bounds.height - 4 - 2.5, 26, 2.5)
+            Palco.tinta.withAlphaComponent(0.2).setFill()
+            NSBezierPath(roundedRect: line, xRadius: 1.25, yRadius: 1.25).fill()
+            guard value > 0 else { return }
+            Palco.tinta.setFill()
+            NSBezierPath(roundedRect: NSRect(x: line.minX, y: line.minY, width: max(2.5, line.width * value), height: line.height), xRadius: 1.25, yRadius: 1.25).fill()
+        }
+    }
+
+    /// The title as drawn: `attributedTitle` with `textColor` over it. In the palco theme, in the landing's
+    /// Bricolage (800, 18 pt, tight), like the "esc" of the atelier.
+    var styledTitle: NSAttributedString {
+        let base = attributedTitle.touchBarTruncatingTitle
+        if TouchBarMotion.palco, base.length > 0 {
+            let styled = NSMutableAttributedString(attributedString: base)
+            let all = NSRange(location: 0, length: styled.length)
+            styled.addAttributes([
+                .font: Palco.bricolage(18),
+                .kern: -0.055 * 18,
+                .baselineOffset: 1,
+                .foregroundColor: palcoIconColor ?? textColor ?? Palco.tinta,
+            ], range: all)
+            return styled
+        }
+        guard let color = textColor, base.length > 0 else { return base }
+        let recolored = NSMutableAttributedString(attributedString: base)
+        recolored.addAttribute(.foregroundColor, value: color, range: NSRange(location: 0, length: recolored.length))
+        return recolored
+    }
+
     var title: String {
         get {
             return attributedTitle.string
@@ -109,7 +297,7 @@ class CustomButtonTouchBarItem: NSCustomTouchBarItem, NSGestureRecognizerDelegat
                 if image === placeholder { image = nil }
             }
             button?.imagePosition = attributedTitle.length > 0 ? .imageLeading : .imageOnly
-            button?.attributedTitle = attributedTitle.touchBarTruncatingTitle
+            button?.attributedTitle = styledTitle
             if previewChanges.observer != nil, !oldValue.isEqual(to: attributedTitle) { previewChanges.send() }
         }
     }
@@ -119,8 +307,53 @@ class CustomButtonTouchBarItem: NSCustomTouchBarItem, NSGestureRecognizerDelegat
             // Borderless (.inline) buttons draw template images grey and bordered ones white, and
             // contentTintColor does not change that on the Touch Bar (checked on an M1). Pre-tinting keeps
             // the outline icons white everywhere, e.g. on the borderless DnD / Dark Mode / Night Shift items.
-            button.image = image.map { $0.isTemplate ? IconLibrary.tinted($0, color: .white) : $0 }
+            applyImage()
             previewChanges.send()
+        }
+    }
+
+    private func applyImage() {
+        let color = palcoIconColor ?? iconColor ?? .white
+        button.image = image.map { $0.isTemplate ? IconLibrary.tinted($0, color: color) : $0 }
+    }
+
+    /// Elástica theme: while the finger is on a ring (a button drawn with a layer outline), the ring fills with
+    /// its outline colour and the icon and title take the bar colour. Released, the fill fades out.
+    func setPressedFill(_ pressed: Bool) {
+        if TouchBarMotion.palco {
+            fingerDown = pressed
+            if stampColor == nil, role != "simbolo" {
+                if pressed { moveHighlight(in: true) } else if !highlightOn { moveHighlight(in: false) }
+            }
+            applyImage()
+            button.attributedTitle = styledTitle
+            button.needsDisplay = true
+            return
+        }
+        guard usesLayerStyle, borderColor != nil, let layer = button.layer else { return }
+        let target = pressed ? borderColor?.cgColor : backgroundColor?.cgColor
+        let fade = CABasicAnimation(keyPath: "backgroundColor")
+        fade.fromValue = layer.presentation()?.backgroundColor ?? layer.backgroundColor
+        fade.toValue = target
+        fade.duration = pressed ? 0.04 : 0.28
+        fade.timingFunction = CAMediaTimingFunction(name: .easeOut)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        layer.backgroundColor = target
+        CATransaction.commit()
+        layer.add(fade, forKey: "mtmr.pressFill")
+
+        let tint = TouchBarMotion.pressedTint
+        if pressed {
+            button.image = image.map { $0.isTemplate ? IconLibrary.tinted($0, color: tint) : $0 }
+            if attributedTitle.length > 0 {
+                let title = NSMutableAttributedString(attributedString: styledTitle)
+                title.addAttribute(.foregroundColor, value: tint, range: NSRange(location: 0, length: title.length))
+                button.attributedTitle = title
+            }
+        } else {
+            applyImage()
+            button.attributedTitle = styledTitle
         }
     }
 
@@ -146,6 +379,7 @@ class CustomButtonTouchBarItem: NSCustomTouchBarItem, NSGestureRecognizerDelegat
         if mirror.controlSize != button.controlSize { mirror.controlSize = button.controlSize }
         if mirror.font != button.font { mirror.font = button.font }
         mirror.attributedTitle = button.attributedTitle
+        applyLayerStyle(on: mirror)
         mirror.imagePosition = button.imagePosition
         mirror.image = button.image
     }
@@ -168,6 +402,31 @@ class CustomButtonTouchBarItem: NSCustomTouchBarItem, NSGestureRecognizerDelegat
         button.imageScaling = .scaleNone
         button.imageHugsTitle = true
         button.contentTintColor = .white
+        applyLayerStyle(on: button)
+    }
+
+    /// Draws background, outline and corners with the button's layer (see `borderColor`).
+    private func applyLayerStyle(on button: NSButton) {
+        (button as? CustomHeightButton)?.horizontalPadding = usesLayerStyle ? 24 : 0
+        guard usesLayerStyle else {
+            if button.layer?.borderWidth ?? 0 > 0 || button.layer?.cornerRadius ?? 0 > 0 {
+                button.layer?.backgroundColor = nil
+                button.layer?.borderWidth = 0
+                button.layer?.cornerRadius = 0
+            }
+            return
+        }
+        button.isBordered = false
+        button.bezelStyle = .inline
+        button.bezelColor = nil
+        (button.cell as? NSButtonCell)?.backgroundColor = nil
+        button.wantsLayer = true
+        guard let layer = button.layer else { return }
+        layer.backgroundColor = backgroundColor?.cgColor
+        layer.cornerRadius = cornerRadius ?? 8
+        layer.borderWidth = borderWidth ?? (borderColor == nil ? 0 : 2)
+        layer.borderColor = borderColor?.cgColor
+        layer.masksToBounds = true
     }
 
     func gestureRecognizer(_ gestureRecognizer: NSGestureRecognizer, shouldRequireFailureOf otherGestureRecognizer: NSGestureRecognizer) -> Bool {
@@ -210,9 +469,25 @@ class CustomButtonTouchBarItem: NSCustomTouchBarItem, NSGestureRecognizerDelegat
 }
 
 class CustomHeightButton: NSButton {
+    /// Palco: drawn through draw(_:) so the stamp, the highlight and the level line go under the icon.
+    override var wantsUpdateLayer: Bool { TouchBarMotion.palco ? false : super.wantsUpdateLayer }
+
+    override func draw(_ dirtyRect: NSRect) {
+        if TouchBarMotion.palco, let item = (cell as? CustomButtonCell)?.parentItem {
+            item.drawPalcoDecorations(in: bounds, flipped: isFlipped)
+        }
+        super.draw(dirtyRect)
+    }
+
+    /// Extra width for buttons drawn with a layer: without the system bezel they lose its side margins.
+    var horizontalPadding: CGFloat = 0 {
+        didSet { if oldValue != horizontalPadding { invalidateIntrinsicContentSize() } }
+    }
+
     override var intrinsicContentSize: NSSize {
         var size = super.intrinsicContentSize
         size.height = TouchBarMetrics.height
+        if horizontalPadding > 0 { size.width = max(size.width + horizontalPadding, 44) }
         return size
     }
 }
@@ -225,13 +500,22 @@ class CustomButtonCell: NSButtonCell {
         self.parentItem = parentItem
     }
 
+    /// Palco: the icon of a button with a level line sits 2 pt higher, above the line.
+    override func drawImage(_ image: NSImage, withFrame frame: NSRect, in controlView: NSView) {
+        var frame = frame
+        if TouchBarMotion.palco, parentItem?.level != nil { frame.origin.y += controlView.isFlipped ? -2 : 2 }
+        super.drawImage(image, withFrame: frame, in: controlView)
+    }
+
     override func highlight(_ flag: Bool, withFrame cellFrame: NSRect, in controlView: NSView) {
+        if TouchBarMotion.palco { return } // the highlight and the jelly show the press
         super.highlight(flag, withFrame: cellFrame, in: controlView)
+        if parentItem?.usesLayerStyle == true { return } // the press animation (TouchBarMotion) shows it
         if !isBordered {
             if flag {
                 setAttributedTitle(attributedTitle, withColor: .lightGray)
             } else if let parentItem = self.parentItem {
-                attributedTitle = parentItem.attributedTitle.touchBarTruncatingTitle
+                attributedTitle = parentItem.styledTitle
             }
         }
     }
@@ -281,11 +565,18 @@ final class MultiClickGestureRecognizer: NSClickGestureRecognizer {
     
     override func touchesBegan(with event: NSEvent) {
         HapticFeedback.instance.tap(type: .click)
+        if let view = view { TouchBarMotion.press(view, down: true) }
         super.touchesBegan(with: event)
+    }
+
+    override func touchesCancelled(with event: NSEvent) {
+        if let view = view { TouchBarMotion.press(view, down: false) }
+        super.touchesCancelled(with: event)
     }
 
     override func touchesEnded(with event: NSEvent) {
         HapticFeedback.instance.tap(type: .back)
+        if let view = view { TouchBarMotion.press(view, down: false) }
         super.touchesEnded(with: event)
         _clickCount += 1
         
@@ -416,7 +707,7 @@ extension String {
     }
 }
 
-private extension NSAttributedString {
+extension NSAttributedString {
     /// Script output can supply its own paragraph styles, fonts, colors and explicit newlines.
     var touchBarTruncatingTitle: NSAttributedString {
         var result: NSMutableAttributedString?

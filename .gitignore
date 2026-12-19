@@ -71,3 +71,10 @@ fastlane/screenshots
 fastlane/test_output
 
 .vscode
+
+# builds locais (o Xcode grava fora da pasta, ver scripts/)
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+.DS_Store

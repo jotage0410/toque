@@ -35,15 +35,32 @@ final class GroupBarItem: NSPopoverTouchBarItem, NSTouchBarDelegate, NSGestureRe
     }
 
     override var collapsedRepresentationLabel: String {
-        didSet { iconButton?.view.setAccessibilityLabel(collapsedRepresentationLabel) }
+        didSet {
+            iconButton?.view.setAccessibilityLabel(collapsedRepresentationLabel)
+            if styleButton != nil, !showsIcon { iconButton?.title = collapsedRepresentationLabel }
+        }
     }
 
     private var iconButton: CustomButtonTouchBarItem?
+
+    /// Set when the preset styles the group (background, colours, outline): the group is then drawn as an MTMR
+    /// button in both styles, since the system's titled button ignores those. The closure styles that button.
+    private var styleButton: ((CustomButtonTouchBarItem) -> Void)?
+    private var styledWidth: CGFloat?
+
+    /// Draws the collapsed group as a styled MTMR button: its title and/or image, then `style` on top.
+    func applyStyle(width: CGFloat?, _ style: @escaping (CustomButtonTouchBarItem) -> Void) {
+        styleButton = style
+        styledWidth = width
+        updateCollapsedRepresentation()
+    }
 
     /// The open group, as one item laid out like the main bar (left, scrolling centre, right). One view spanning
     /// the whole bar is what lets a tap on the free space be noticed at all; separate items leave gaps that
     /// belong to no view.
     private var groupView: BasicView?
+    /// The open group's view, for the opening animation.
+    var contentView: NSView? { groupView?.view }
     private var groupViewIdentifier = NSTouchBarItem.Identifier("com.toxblh.mtmr.groupView.".appending(UUID().uuidString))
     private var itemViews: [NSView] = []
     private var emptySpaceTap: TouchTapRecognizer?
@@ -63,7 +80,7 @@ final class GroupBarItem: NSPopoverTouchBarItem, NSTouchBarDelegate, NSGestureRe
     /// For an icon group, replaces the system's titled button with an icon button that opens the group.
     /// Set last: `CustomButtonTouchBarItem` builds a new view whenever its image or border changes.
     private func updateCollapsedRepresentation() {
-        guard showsIcon else { return }
+        guard showsIcon || styleButton != nil else { return }
         let button: CustomButtonTouchBarItem
         if let existing = iconButton {
             button = existing
@@ -72,11 +89,33 @@ final class GroupBarItem: NSPopoverTouchBarItem, NSTouchBarDelegate, NSGestureRe
             button.actions.append(ItemAction(trigger: .singleTap) { [weak self] in self?.showPopover(nil) })
             iconButton = button
         }
-        button.isBordered = false
-        button.image = iconImage ?? IconLibrary.image(named: "folder", fallback: NSImage(named: NSImage.touchBarFolderTemplateName))
-        button.setWidth(value: 32)
+        if let style = styleButton {
+            // The plain icon group made the button borderless; a styled one draws its background.
+            button.isBordered = true
+            if !showsIcon { button.title = collapsedRepresentationLabel }
+            button.image = iconImage ?? (showsIcon ? IconLibrary.image(named: "folder", fallback: NSImage(named: NSImage.touchBarFolderTemplateName)) : nil)
+            style(button)
+            // Replaces the fixed widths set before (the icon group's 32 pt, an earlier preset width).
+            button.view.constraints.filter { $0.firstAttribute == .width && $0.secondItem == nil }.forEach { $0.isActive = false }
+            if let width = styledWidth ?? (showsIcon ? 64 : nil) {
+                button.setWidth(value: width)
+            }
+        } else {
+            button.isBordered = false
+            button.image = iconImage ?? IconLibrary.image(named: "folder", fallback: NSImage(named: NSImage.touchBarFolderTemplateName))
+            button.setWidth(value: 32)
+        }
         button.view.setAccessibilityLabel(collapsedRepresentationLabel)
         collapsedRepresentation = button.view
+    }
+
+    /// "volume" or "brilho" when the group holds the volume or brightness slider (the palco shows its level).
+    var levelKind: String? {
+        for definition in definitions {
+            if case .volume = definition.type { return "volume" }
+            if case .brightness = definition.type { return "brilho" }
+        }
+        return nil
     }
 
     func child(at index: Int) -> NSTouchBarItem? {
@@ -123,15 +162,24 @@ final class GroupBarItem: NSPopoverTouchBarItem, NSTouchBarDelegate, NSGestureRe
         let fitContent = area.view.widthAnchor.constraint(equalToConstant: contentWidth)
         fitContent.priority = .defaultHigh
         fitContent.isActive = true
-        let emptySpace = NSCustomTouchBarItem(identifier: NSTouchBarItem.Identifier("com.toxblh.mtmr.groupEmptySpace.".appending(UUID().uuidString)))
-        let emptyView = NSView()
-        emptyView.setContentHuggingPriority(NSLayoutConstraint.Priority(1), for: .horizontal)
-        emptyView.setContentCompressionResistancePriority(NSLayoutConstraint.Priority(1), for: .horizontal)
-        emptySpace.view = emptyView
+        // Free space on both sides of the centre items, equally wide, so they sit in the middle of the bar
+        // (they used to stick to the left, all the free space after them).
+        func makeEmptySpace() -> NSCustomTouchBarItem {
+            let item = NSCustomTouchBarItem(identifier: NSTouchBarItem.Identifier("com.toxblh.mtmr.groupEmptySpace.".appending(UUID().uuidString)))
+            let view = NSView()
+            view.setContentHuggingPriority(NSLayoutConstraint.Priority(1), for: .horizontal)
+            view.setContentCompressionResistancePriority(NSLayoutConstraint.Priority(1), for: .horizontal)
+            item.view = view
+            return item
+        }
+        let leadingSpace = makeEmptySpace()
+        let trailingSpace = makeEmptySpace()
 
         groupViewIdentifier = NSTouchBarItem.Identifier("com.toxblh.mtmr.groupView.".appending(UUID().uuidString))
-        let groupView = BasicView(identifier: groupViewIdentifier, items: left + [area, emptySpace] + right, swipeItems: [])
+        let groupView = BasicView(identifier: groupViewIdentifier, items: left + [leadingSpace, area, trailingSpace] + right, swipeItems: [])
+        trailingSpace.view.widthAnchor.constraint(equalTo: leadingSpace.view.widthAnchor).isActive = true
         groupView.legacyGesturesEnabled = AppSettings.multitouchGestures
+        TouchBarController.shared.theme.applyBarBackground(to: groupView.view)
         itemViews = (left + center + right).compactMap(\.view)
         installEmptySpaceTap(on: groupView.view)
         self.groupView = groupView

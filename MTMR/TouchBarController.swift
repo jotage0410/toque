@@ -78,6 +78,12 @@ extension ItemType {
             return "com.toxblh.mtmr.swipe."
         case .upnext(from: _, to: _, maxToShow: _, autoResize: _):
             return "com.connorgmeehan.mtmrup.next."
+        case .theme:
+            return "com.toxblh.mtmr.theme."
+        case .volumeCord:
+            return "com.toxblh.mtmr.volumeCord."
+        case .palco:
+            return "com.toxblh.mtmr.palco."
         }
     }
 }
@@ -110,6 +116,8 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
     var basicView: BasicView?
     var swipeItems: [SwipeItem] = []
     private var isTouchBarPresented = false
+    /// From the preset's "theme" item; the default theme changes nothing.
+    private(set) var theme = Theme()
 
     var blacklistAppIdentifiers: [String] = []
     var frontmostApplicationIdentifier: String? {
@@ -120,7 +128,8 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
         super.init()
         SupportedTypesHolder.sharedInstance.register(typename: "exitTouchbar") { [weak self] _ in
             makeIconButton("close", fallbackTitle: "exit",
-                           action: Action(trigger: .singleTap, value: .custom(closure: { self?.dismissTouchBar() })))
+                           action: Action(trigger: .singleTap, value: .custom(closure: { self?.exitTouchBar() })),
+                           parameters: [.role: .text("simbolo")])
         }
 
         SupportedTypesHolder.sharedInstance.register(typename: "close") { [weak self] _ in
@@ -129,7 +138,7 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
                                guard let `self` = self else { return }
                                self.reloadPreset(path: self.lastPresetPath)
                            })),
-                           parameters: [.width: .width(30)])
+                           parameters: [.width: .width(30), .role: .text("fechar")])
         }
 
         blacklistAppIdentifiers = AppSettings.blacklistedAppIds
@@ -223,10 +232,14 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
                 rightItems: rightItems,
                 swipeItems: swipeItems
             )
+        } else if centerItems.count == 1, let wide = centerItems.first, wide is VolumeCordBarItem || wide is PalcoBarItem {
+            // The cord and the palco span the whole free middle, so they replace the scroller instead of sitting inside it.
+            basicView = BasicView(identifier: basicViewIdentifier, items: leftItems + [wide] + rightItems, swipeItems: swipeItems)
         } else {
             basicView = BasicView(identifier: basicViewIdentifier, items: leftItems + [scrollArea] + rightItems, swipeItems: swipeItems)
         }
         basicView?.legacyGesturesEnabled = AppSettings.multitouchGestures
+        if let view = basicView?.view { theme.applyBarBackground(to: view) }
         return true
     }
 
@@ -315,7 +328,13 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
         let dateFormatter = DateFormatter()
         dateFormatter.dateFormat = "HH-mm-ss"
         let time = dateFormatter.string(from: Date())
+        theme = Theme(definition: jsonItems.first { if case .theme = $0.type { return true } else { return false } })
+        TouchBarMotion.palco = theme.motion == "palco"
+        Palco.tinta = theme.textColor ?? Palco.mata
+        TouchBarMotion.style = theme.motion == "elastica" || TouchBarMotion.palco ? .elastica : .standard
+        TouchBarMotion.pressedTint = TouchBarMotion.palco ? Palco.mata : theme.barBackground ?? .black
         for item in jsonItems {
+            if case .theme = item.type { continue }
             let identifierString = item.type.identifierBase.appending(time + "--" + UUID().uuidString)
             let identifier = NSTouchBarItem.Identifier(identifierString)
             sourceIdentifiers.append(identifier)
@@ -391,6 +410,10 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
     }
 
     @objc private func presentTouchBar() {
+        if !isTouchBarPresented, presentedGroups.isEmpty, TouchBarMotion.style == .elastica, let view = basicView?.view {
+            TouchBarMotion.enter(view, from: .left)
+            TouchBarMotion.announce("entrar", root: view)
+        }
         if AppSettings.showControlStripState {
             presentSystemModal(touchBar, systemTrayItemIdentifier: .controlStripItem)
         } else {
@@ -411,15 +434,32 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
         while let parent = chain.last?.parentGroup { chain.append(parent) }
         guard let root = chain.last, let index = root.sourcePath.first, rootItem(at: index) === root else { return }
         let previous = presentedGroups.last
+        if previous == nil { TouchBarMotion.announce("ida", root: basicView?.view) }
         presentedGroups = chain.reversed()
         group.install(on: touchBar)
         if previous !== group { previous?.releaseHardwareItems() }
-        presentTouchBar()
+        if let view = group.contentView { TouchBarMotion.enter(view, from: .right) }
+        // Swapping the identifiers is enough while the bar is up (closeGroup does the same). Presenting the
+        // system modal again on every group made the bar flash and stutter.
+        if isTouchBarPresented {
+            layoutChanges.send()
+        } else {
+            presentTouchBar()
+        }
     }
 
     private func releasePresentedGroup() {
         presentedGroups.last?.releaseHardwareItems()
         presentedGroups.removeAll()
+    }
+
+    /// The exit button: in the Elástica theme the symbol pulls the bar in first, then the system bar comes back.
+    private func exitTouchBar() {
+        guard TouchBarMotion.style == .elastica, presentedGroups.isEmpty, let root = basicView?.view else {
+            dismissTouchBar()
+            return
+        }
+        TouchBarMotion.pullIn(root) { [weak self] in self?.dismissTouchBar() }
     }
 
     @objc private func dismissTouchBar() {
@@ -444,6 +484,10 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
         touchBar.delegate = self
         touchBar.defaultItemIdentifiers = []
         touchBar.defaultItemIdentifiers = [basicViewIdentifier]
+        if let view = basicView?.view {
+            TouchBarMotion.enter(view, from: .left)
+            TouchBarMotion.announce("volta", root: view)
+        }
         layoutChanges.send()
     }
 
@@ -463,6 +507,12 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
     func createItem(forIdentifier identifier: NSTouchBarItem.Identifier, definition item: BarItemDefinition) -> NSTouchBarItem? {
         var barItem: NSTouchBarItem!
         switch item.type {
+        case .theme:
+            return nil
+        case .volumeCord:
+            barItem = VolumeCordBarItem(identifier: identifier)
+        case .palco:
+            barItem = PalcoBarItem(identifier: identifier)
         case let .staticButton(title: title):
             barItem = CustomButtonTouchBarItem(identifier: identifier, title: title)
         case let .appleScriptTitledButton(source: source, refreshInterval: interval, alternativeImages: alternativeImages):
@@ -563,6 +613,9 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
         if case let .background(color)? = item.additionalParameters[.background], let item = barItem as? CustomButtonTouchBarItem {
             item.backgroundColor = color
         }
+        if case let .text(role)? = item.additionalParameters[.role], let button = barItem as? CustomButtonTouchBarItem {
+            button.role = role
+        }
         if case let .width(value)? = item.additionalParameters[.width], let widthBarItem = barItem as? CanSetWidth {
             widthBarItem.setWidth(value: value)
         }
@@ -579,6 +632,7 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
                 item.title = value
             }
         }
+        ItemStyle(definition: item, theme: theme).apply(to: barItem)
         return barItem
     }
     
@@ -754,5 +808,570 @@ extension BarItemDefinition {
             return result
         }
         return .center
+    }
+}
+
+// MARK: - Styles
+
+/// The preset's `"type": "theme"` item. `background` colours the whole bar (also open groups); the other keys are
+/// defaults for every item that does not set its own: `buttonBackground`, `textColor`, `iconColor`, `borderColor`,
+/// `borderWidth`, `cornerRadius`, `trackColor`, `trackBackground`.
+struct Theme {
+    var barBackground: NSColor?
+    var buttonBackground: NSColor?
+    var textColor: NSColor?
+    var iconColor: NSColor?
+    var borderColor: NSColor?
+    var borderWidth: CGFloat?
+    var cornerRadius: CGFloat?
+    var trackColor: NSColor?
+    var trackBackground: NSColor?
+    /// "elastica": rings that squash like jelly, a ripple through the neighbours, groups that drop in.
+    var motion: String?
+
+    init() {}
+
+    init(definition: BarItemDefinition?) {
+        guard let definition = definition else { return }
+        barBackground = definition.background
+        buttonBackground = definition.color(.buttonBackground)
+        textColor = definition.color(.textColor)
+        iconColor = definition.color(.iconColor)
+        borderColor = definition.color(.borderColor)
+        borderWidth = definition.number(.borderWidth)
+        cornerRadius = definition.number(.cornerRadius)
+        trackColor = definition.color(.trackColor)
+        trackBackground = definition.color(.trackBackground)
+        if case let .text(value)? = definition.additionalParameters[.motion] { motion = value }
+    }
+
+    func applyBarBackground(to view: NSView) {
+        guard let color = barBackground else { return }
+        view.wantsLayer = true
+        view.layer?.backgroundColor = color.cgColor
+        if TouchBarMotion.palco, let layer = view.layer { Self.addGrid(to: layer, ink: textColor ?? Palco.mata) }
+    }
+
+    /// Palco: the landing's squared paper, a 10 pt grid of hairlines in the ink at 7.5% (5% at night), under
+    /// everything (zPosition -1), wide enough for the whole bar.
+    private static func addGrid(to layer: CALayer, ink: NSColor) {
+        layer.sublayers?.filter { $0.name == "mtmr.grade" }.forEach { $0.removeFromSuperlayer() }
+        let grid = CAShapeLayer()
+        grid.name = "mtmr.grade"
+        grid.zPosition = -1
+        let width: CGFloat = 2400
+        let height = TouchBarMetrics.height
+        let path = CGMutablePath()
+        var x: CGFloat = -1
+        while x < width { path.addRect(CGRect(x: x, y: 0, width: 1, height: height)); x += 10 }
+        // Rows 4 pt below the top and every 10 pt after, as on the landing (background-position -1px 4px).
+        let flipped = layer.contentsAreFlipped()
+        var y: CGFloat = 4
+        while y < height {
+            path.addRect(CGRect(x: 0, y: flipped ? y : height - y - 1, width: width, height: 1))
+            y += 10
+        }
+        grid.path = path
+        let dark = (ink.usingColorSpace(.sRGB)?.brightnessComponent ?? 0) > 0.6
+        grid.fillColor = ink.withAlphaComponent(dark ? 0.05 : 0.075).cgColor
+        grid.frame = CGRect(x: 0, y: 0, width: width, height: height)
+        grid.contentsScale = 2
+        grid.actions = ["position": NSNull(), "bounds": NSNull()]
+        layer.addSublayer(grid)
+    }
+}
+
+/// An item's own style keys, falling back to the theme.
+struct ItemStyle {
+    let ownBackground: NSColor?
+    let themeBackground: NSColor?
+    let explicitlyBorderless: Bool
+    let textColor: NSColor?
+    let iconColor: NSColor?
+    let borderColor: NSColor?
+    let borderWidth: CGFloat?
+    let cornerRadius: CGFloat?
+    let trackColor: NSColor?
+    let trackBackground: NSColor?
+    let knobBackground: NSColor?
+    let width: CGFloat?
+    let knobImage: NSImage?
+
+    init(definition item: BarItemDefinition, theme: Theme) {
+        ownBackground = item.background
+        themeBackground = theme.buttonBackground
+        if case let .bordered(bordered)? = item.additionalParameters[.bordered] {
+            explicitlyBorderless = !bordered
+        } else {
+            explicitlyBorderless = false
+        }
+        textColor = item.color(.textColor) ?? theme.textColor
+        iconColor = item.color(.iconColor) ?? theme.iconColor
+        borderColor = item.color(.borderColor) ?? theme.borderColor
+        borderWidth = item.number(.borderWidth) ?? theme.borderWidth
+        cornerRadius = item.number(.cornerRadius) ?? theme.cornerRadius
+        trackColor = item.color(.trackColor) ?? theme.trackColor
+        trackBackground = item.color(.trackBackground) ?? theme.trackBackground
+        // Behind the knob icon: a pill in the button colour, so the icon reads like the other buttons.
+        knobBackground = item.color(.buttonBackground) ?? theme.buttonBackground ?? theme.barBackground
+        if case let .width(value)? = item.additionalParameters[.width] { width = value } else { width = nil }
+        if case let .image(source)? = item.additionalParameters[.image] { knobImage = source.image } else { knobImage = nil }
+    }
+
+    /// Whether a group must be drawn as an MTMR button to show this style.
+    var stylesGroup: Bool {
+        ownBackground != nil || (themeBackground != nil && !explicitlyBorderless) || textColor != nil ||
+            iconColor != nil || borderColor != nil || borderWidth != nil || cornerRadius != nil
+    }
+
+    func apply(to barItem: NSTouchBarItem) {
+        if let button = barItem as? CustomButtonTouchBarItem {
+            apply(to: button)
+        } else if let group = barItem as? GroupBarItem, stylesGroup || TouchBarMotion.palco {
+            let level = group.levelKind
+            group.applyStyle(width: width) { button in
+                if self.explicitlyBorderless { button.isBordered = false }
+                if let color = self.ownBackground { button.backgroundColor = color }
+                self.apply(to: button)
+                // Palco: the brightness and volume groups show their level under the icon.
+                if TouchBarMotion.palco, let level = level {
+                    button.level = level == "volume"
+                        ? { PalcoMac.shared.mudo ? 0 : PalcoMac.shared.volume }
+                        : { PalcoMac.shared.brilho }
+                }
+            }
+        } else if let slider = (barItem as? SliderBarItem)?.sliderItem {
+            // Without a knob image the slider keeps the system cell, which has no colours to set.
+            if !(slider.cell is CustomSliderCell), trackColor != nil || trackBackground != nil || iconColor != nil || TouchBarMotion.palco {
+                slider.useCustomCell()
+            }
+            guard let cell = slider.cell as? CustomSliderCell else { return }
+            cell.showsSound = barItem is VolumeViewController
+            cell.trackColor = trackColor
+            cell.trackBackground = trackBackground
+            cell.knobBackground = knobBackground
+            if let color = iconColor {
+                cell.knobColor = color
+                if let knob = knobImage { cell.knobImage = knob }
+            }
+            slider.needsDisplay = true
+        }
+    }
+
+    func apply(to button: CustomButtonTouchBarItem) {
+        if TouchBarMotion.palco {
+            // Palco: no bezels and no rings, ink on paper; a button with its own background becomes a stamp.
+            if let color = button.backgroundColor ?? ownBackground {
+                button.stampColor = color
+                button.backgroundColor = nil
+            }
+            if button.isBordered { button.isBordered = false }
+            button.textColor = textColor ?? Palco.tinta
+            button.iconColor = iconColor ?? Palco.tinta
+            return
+        }
+        // The theme's button colour only goes to buttons that draw a background: borderless widgets
+        // (Do Not Disturb, Night Shift...) and "bordered": false stay borderless.
+        if ownBackground == nil, let color = themeBackground, button.isBordered, !explicitlyBorderless {
+            button.backgroundColor = color
+        }
+        if let color = textColor { button.textColor = color }
+        if let color = iconColor { button.iconColor = color }
+        guard button.isBordered || button.backgroundColor != nil else { return }
+        if let color = borderColor { button.borderColor = color }
+        if let value = borderWidth { button.borderWidth = value }
+        if let value = cornerRadius { button.cornerRadius = value }
+    }
+}
+
+/// Volume, brightness and keyboard brightness: items that are a CustomSlider.
+protocol SliderBarItem: AnyObject {
+    var sliderItem: CustomSlider! { get }
+}
+
+extension VolumeViewController: SliderBarItem {}
+extension BrightnessViewController: SliderBarItem {}
+extension KeyboardBrightnessViewController: SliderBarItem {}
+
+extension BarItemDefinition {
+    var background: NSColor? {
+        if case let .background(color)? = additionalParameters[.background] { return color }
+        return nil
+    }
+
+    func color(_ key: GeneralParameters.CodingKeys) -> NSColor? {
+        if case let .color(color)? = additionalParameters[key] { return color }
+        return nil
+    }
+
+    func number(_ key: GeneralParameters.CodingKeys) -> CGFloat? {
+        if case let .number(value)? = additionalParameters[key] { return value }
+        return nil
+    }
+}
+
+// MARK: - Motion
+
+/// Small animations for the bar: a button follows the finger, a group slides in. Short and springy, and
+/// fades only when the system asks for reduced motion.
+enum TouchBarMotion {
+    enum Side { case left, right }
+    enum Style { case standard, elastica }
+
+    /// From the theme's "motion" key.
+    static var style: Style = .standard
+    /// "motion": "palco" (Manda Boa, proposta G): the elástica motion on squared paper, a yellow highlight under the
+    /// finger instead of the filled ring, mango stamps, and the mascot in the middle (PalcoView).
+    static var palco = false
+    /// Bar changes for the palco: userInfo "modo" = entrar, volta, ida or sair ("x": the symbol, for sair).
+    static let palcoNotification = Notification.Name("com.toxblh.mtmr.palcoTroca")
+
+    static func announce(_ modo: String, root: NSView?, x: CGFloat? = nil) {
+        guard palco, let root = root else { return }
+        var info: [String: Any] = ["modo": modo]
+        if let x = x { info["x"] = x }
+        NotificationCenter.default.post(name: palcoNotification, object: root, userInfo: info)
+    }
+    /// Icon and title colour while a ring is filled by the finger (the bar colour, so it reads cut out).
+    static var pressedTint: NSColor = .black
+    /// The button under the finger last, for the exit animation (the symbol that pulls the bar in).
+    private static weak var lastPressed: NSView?
+
+    static var reduceMotion: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
+
+    /// Pressed: shrinks and dims quickly. Released: springs back, from wherever the press animation got to.
+    static func press(_ view: NSView, down: Bool) {
+        if down { lastPressed = view }
+        if style == .elastica {
+            tell(view, down: down)
+            jelly(view, down: down)
+            if down { ripple(from: view) }
+            return
+        }
+        view.wantsLayer = true
+        guard let layer = view.layer else { return }
+        let target = down && !reduceMotion ? scaled(0.92, in: view.bounds) : CATransform3DIdentity
+        let targetOpacity: Float = down ? 0.72 : 1
+        let currentTransform = layer.presentation()?.transform ?? layer.transform
+        let currentOpacity = layer.presentation()?.opacity ?? layer.opacity
+
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        layer.transform = target
+        layer.opacity = targetOpacity
+        CATransaction.commit()
+
+        let move: CABasicAnimation
+        if down {
+            move = CABasicAnimation(keyPath: "transform")
+            move.duration = 0.08
+            move.timingFunction = CAMediaTimingFunction(name: .easeOut)
+        } else {
+            let spring = CASpringAnimation(keyPath: "transform")
+            spring.stiffness = 520
+            spring.damping = 20
+            spring.duration = spring.settlingDuration
+            move = spring
+        }
+        move.fromValue = currentTransform
+        move.toValue = target
+        layer.add(move, forKey: "mtmr.press")
+
+        let fade = CABasicAnimation(keyPath: "opacity")
+        fade.fromValue = currentOpacity
+        fade.toValue = targetOpacity
+        fade.duration = down ? 0.08 : 0.22
+        fade.timingFunction = CAMediaTimingFunction(name: .easeOut)
+        layer.add(fade, forKey: "mtmr.pressFade")
+    }
+
+    /// The items of a bar (main bar or group) arrive from one side, one after another. The items move, not the
+    /// bar, so the theme's background stays put.
+    static func enter(_ container: NSView, from side: Side) {
+        if style == .elastica {
+            drop(container)
+            return
+        }
+        let views = (container as? NSStackView)?.arrangedSubviews ?? container.subviews
+        let ordered = side == .right ? views : views.reversed()
+        let distance: CGFloat = side == .right ? 36 : -36
+        let now = CACurrentMediaTime()
+        for (index, view) in ordered.enumerated() {
+            view.wantsLayer = true
+            guard let layer = view.layer else { continue }
+            let begin = now + Double(min(index, 8)) * 0.018
+
+            let fade = CABasicAnimation(keyPath: "opacity")
+            fade.fromValue = 0
+            fade.toValue = 1
+            fade.duration = 0.2
+            fade.beginTime = begin
+            fade.fillMode = .backwards
+            fade.timingFunction = CAMediaTimingFunction(name: .easeOut)
+            layer.add(fade, forKey: "mtmr.enterFade")
+
+            guard !reduceMotion else { continue }
+            let slide = CASpringAnimation(keyPath: "transform")
+            slide.stiffness = 340
+            slide.damping = 26
+            slide.fromValue = CATransform3DMakeTranslation(distance, 0, 0)
+            slide.toValue = CATransform3DIdentity
+            slide.duration = slide.settlingDuration
+            slide.beginTime = begin
+            slide.fillMode = .backwards
+            layer.add(slide, forKey: "mtmr.enterSlide")
+        }
+    }
+
+    // MARK: Elástica
+
+    static let elasticaNotification = Notification.Name("com.toxblh.mtmr.elasticaPress")
+
+    /// Pressed: the ring fills and squashes wider and flatter from its base. Released: it springs back with a wobble.
+    private static func jelly(_ view: NSView, down: Bool) {
+        view.wantsLayer = true
+        guard let layer = view.layer else { return }
+        ((view as? NSButton)?.cell as? CustomButtonCell)?.parentItem?.setPressedFill(down)
+        let target = down && !reduceMotion ? squashed(1.1, 0.8, lift: 0, in: view.bounds, layer: layer) : CATransform3DIdentity
+        let current = layer.presentation()?.transform ?? layer.transform
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        layer.transform = target
+        layer.opacity = 1
+        CATransaction.commit()
+
+        let move: CABasicAnimation
+        if down {
+            move = CABasicAnimation(keyPath: "transform")
+            move.duration = 0.07
+            move.timingFunction = CAMediaTimingFunction(controlPoints: 0.3, 0.7, 0.4, 1)
+        } else {
+            let spring = CASpringAnimation(keyPath: "transform")
+            spring.stiffness = 320
+            spring.damping = 11
+            spring.duration = spring.settlingDuration
+            move = spring
+        }
+        move.fromValue = current
+        move.toValue = target
+        layer.add(move, forKey: "mtmr.press")
+    }
+
+    /// Tells the cord and the palco that a button of their bar was pressed or let go: where ("x", in the bar),
+    /// "down", and the button's "role" when it has one.
+    private static func tell(_ view: NSView, down: Bool) {
+        guard let root = barRoot(of: view) else { return }
+        var info: [String: Any] = ["x": view.convert(NSPoint(x: view.bounds.midX, y: 0), to: root).x, "down": down]
+        if let role = ((view as? NSButton)?.cell as? CustomButtonCell)?.parentItem?.role { info["role"] = role }
+        NotificationCenter.default.post(name: elasticaNotification, object: root, userInfo: info)
+    }
+
+    /// A touch sends a wave through the other buttons of the bar: later and weaker the farther they are.
+    private static func ripple(from pressed: NSView) {
+        guard let root = barRoot(of: pressed) else { return }
+        let x0 = pressed.convert(NSPoint(x: pressed.bounds.midX, y: 0), to: root).x
+        guard !reduceMotion else { return }
+        let now = CACurrentMediaTime()
+        // The cord answers with its own vibration; a slider stays still (shaking it read as a glitch).
+        for view in movingItems(in: root) where view !== pressed && !(view is CordView) && !(view is NSSlider) {
+            let x = view.convert(NSPoint(x: view.bounds.midX, y: 0), to: root).x
+            let distance = abs(x - x0) / 72
+            guard distance <= 9 else { continue }
+            let a = 1 / (1 + 0.55 * distance)
+            view.wantsLayer = true
+            guard let layer = view.layer else { continue }
+            let b = view.bounds
+            let wave = CAKeyframeAnimation(keyPath: "transform")
+            wave.values = [
+                CATransform3DIdentity,
+                squashed(1 + 0.06 * a, 1 - 0.12 * a, lift: -2.6 * a, in: b, layer: layer),
+                squashed(1 - 0.03 * a, 1 + 0.05 * a, lift: 1.4 * a, in: b, layer: layer),
+                CATransform3DIdentity,
+            ].map { NSValue(caTransform3D: $0) }
+            wave.keyTimes = [0, 0.3, 0.62, 1]
+            wave.timingFunctions = Array(repeating: CAMediaTimingFunction(name: .easeOut), count: 3)
+            wave.duration = 0.46
+            wave.beginTime = now + Double(distance) * 0.042
+            layer.add(wave, forKey: "mtmr.wave")
+        }
+    }
+
+    /// A bar or group appears: its buttons fall from above and bounce on the floor, one after another.
+    private static func drop(_ container: NSView) {
+        let now = CACurrentMediaTime()
+        let ordered = movingItems(in: container).sorted {
+            $0.convert(NSPoint.zero, to: container).x < $1.convert(NSPoint.zero, to: container).x
+        }
+        for (index, view) in ordered.enumerated() {
+            view.wantsLayer = true
+            guard let layer = view.layer else { continue }
+            let begin = now + Double(min(index, 16)) * 0.04
+            if reduceMotion {
+                let fade = CABasicAnimation(keyPath: "opacity")
+                fade.fromValue = 0
+                fade.toValue = 1
+                fade.duration = 0.2
+                fade.beginTime = begin
+                fade.fillMode = .backwards
+                layer.add(fade, forKey: "mtmr.enterFade")
+                continue
+            }
+            let b = view.bounds
+            let fall = CAKeyframeAnimation(keyPath: "transform")
+            fall.values = [
+                squashed(1, 1, lift: 34, in: b, layer: layer),
+                CATransform3DIdentity,
+                squashed(1.14, 0.8, lift: 0, in: b, layer: layer),
+                squashed(0.95, 1.06, lift: 4, in: b, layer: layer),
+                squashed(1.03, 0.97, lift: 0, in: b, layer: layer),
+                CATransform3DIdentity,
+            ].map { NSValue(caTransform3D: $0) }
+            fall.keyTimes = [0, 0.52, 0.62, 0.78, 0.9, 1]
+            fall.timingFunctions = [
+                CAMediaTimingFunction(controlPoints: 0.55, 0, 1, 0.55),
+                CAMediaTimingFunction(controlPoints: 0.2, 0.6, 0.4, 1),
+                CAMediaTimingFunction(name: .easeInEaseOut),
+                CAMediaTimingFunction(name: .easeInEaseOut),
+                CAMediaTimingFunction(name: .easeInEaseOut),
+            ]
+            fall.duration = 0.62
+            fall.beginTime = begin
+            fall.fillMode = .backwards
+            layer.add(fall, forKey: "mtmr.enterSlide")
+        }
+    }
+
+    /// Exit: everything is pulled into the symbol like a rubber band let go, then the symbol swallows itself.
+    static func pullIn(_ root: NSView, completion: @escaping () -> Void) {
+        let items = movingItems(in: root)
+        guard !reduceMotion, let symbol = lastPressed, items.contains(where: { $0 === symbol }) else {
+            completion()
+            return
+        }
+        let xs = symbol.convert(NSPoint(x: symbol.bounds.midX, y: 0), to: root).x
+        let now = CACurrentMediaTime()
+        var layers: [CALayer] = []
+        // Palco: the mascot first runs to the symbol and jumps in (PalcoView), so the pull starts later and the
+        // symbol gulps twice: once for the mascot, once for the bar.
+        announce("sair", root: root, x: xs)
+        let pullDelay = palco ? 0.47 : 0
+        let total = palco ? 1.0 : 0.56
+        for view in items {
+            view.wantsLayer = true
+            guard let layer = view.layer else { continue }
+            layers.append(layer)
+            let b = view.bounds
+            let anim = CAKeyframeAnimation(keyPath: "transform")
+            if view === symbol, palco {
+                let rest = CATransform3DIdentity
+                anim.values = [
+                    rest, rest,
+                    squashed(1.28, 0.78, lift: 0, in: b, layer: layer),
+                    squashed(0.9, 1.1, lift: 0, in: b, layer: layer),
+                    rest, rest,
+                    squashed(1.2, 0.82, lift: 0, in: b, layer: layer),
+                    squashed(0.01, 0.01, lift: 0, in: b, layer: layer),
+                ].map { NSValue(caTransform3D: $0) }
+                anim.keyTimes = [0, 0.44, 0.49, 0.56, 0.63, 0.7, 0.82, 1]
+                anim.duration = 1.0
+                anim.beginTime = now
+            } else if view === symbol {
+                anim.values = [
+                    CATransform3DIdentity,
+                    squashed(1.25, 0.8, lift: 0, in: b, layer: layer),
+                    squashed(0.9, 1.1, lift: 0, in: b, layer: layer),
+                    squashed(0.01, 0.01, lift: 0, in: b, layer: layer),
+                ].map { NSValue(caTransform3D: $0) }
+                anim.keyTimes = [0, 0.4, 0.7, 1]
+                anim.duration = 0.3
+                anim.beginTime = now + 0.24
+            } else {
+                let x = view.convert(NSPoint(x: b.midX, y: 0), to: root).x
+                let distance = abs(x - xs) / 72
+                let toward: CGFloat = x > xs ? -1 : 1
+                var stretch = CATransform3DMakeTranslation(xs - x, 0, 0)
+                stretch = CATransform3DConcat(scaledAround(0.25, 1, in: b), stretch)
+                anim.values = [
+                    CATransform3DIdentity,
+                    CATransform3DConcat(scaledAround(0.92, 1, in: b), CATransform3DMakeTranslation(-6 * toward, 0, 0)),
+                    stretch,
+                ].map { NSValue(caTransform3D: $0) }
+                anim.keyTimes = [0, 0.28, 1]
+                anim.timingFunction = CAMediaTimingFunction(controlPoints: 0.6, 0, 0.9, 0.35)
+                anim.duration = 0.34
+                anim.beginTime = now + pullDelay + Double(distance) * 0.016
+                let fade = CABasicAnimation(keyPath: "opacity")
+                fade.fromValue = 1
+                fade.toValue = 0
+                fade.duration = 0.34
+                fade.beginTime = anim.beginTime
+                fade.fillMode = .forwards
+                fade.isRemovedOnCompletion = false
+                layer.add(fade, forKey: "mtmr.exitFade")
+            }
+            anim.fillMode = .both
+            anim.isRemovedOnCompletion = false
+            layer.add(anim, forKey: "mtmr.exit")
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + total) {
+            completion()
+            // Once the system bar is back, the items go back to normal for the next time the bar shows.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                layers.forEach {
+                    $0.removeAnimation(forKey: "mtmr.exit")
+                    $0.removeAnimation(forKey: "mtmr.exitFade")
+                }
+            }
+        }
+    }
+
+    /// The bar a view belongs to: its outermost stack view (the main bar or an open group).
+    private static func barRoot(of view: NSView) -> NSView? {
+        var root: NSView?
+        var current = view.superview
+        while let candidate = current {
+            if candidate is NSStackView { root = candidate }
+            current = candidate.superview
+        }
+        return root
+    }
+
+    /// The pieces that move on their own: buttons, sliders and the cord.
+    private static func movingItems(in root: NSView) -> [NSView] {
+        var result: [NSView] = []
+        func visit(_ view: NSView) {
+            for child in view.subviews where !child.isHidden {
+                if child is NSButton || child is NSSlider || child is CordView {
+                    result.append(child)
+                } else {
+                    visit(child)
+                }
+            }
+        }
+        visit(root)
+        return result
+    }
+
+    /// Scale from the bottom edge (the floor of the bar), then lift up by `lift` points (negative: down).
+    private static func squashed(_ sx: CGFloat, _ sy: CGFloat, lift: CGFloat, in bounds: NSRect, layer: CALayer) -> CATransform3D {
+        let flipped = layer.superlayer?.contentsAreFlipped() ?? false
+        let floorY = flipped ? bounds.maxY : bounds.minY
+        let up: CGFloat = flipped ? -1 : 1
+        var transform = CATransform3DMakeTranslation(bounds.midX, floorY + lift * up, 0)
+        transform = CATransform3DScale(transform, sx, sy, 1)
+        return CATransform3DTranslate(transform, -bounds.midX, -floorY, 0)
+    }
+
+    private static func scaledAround(_ sx: CGFloat, _ sy: CGFloat, in bounds: NSRect) -> CATransform3D {
+        var transform = CATransform3DMakeTranslation(bounds.midX, bounds.midY, 0)
+        transform = CATransform3DScale(transform, sx, sy, 1)
+        return CATransform3DTranslate(transform, -bounds.midX, -bounds.midY, 0)
+    }
+
+    /// A layer-backed view's anchor is its corner, so scaling around the centre needs the translations.
+    private static func scaled(_ factor: CGFloat, in bounds: NSRect) -> CATransform3D {
+        var transform = CATransform3DMakeTranslation(bounds.midX, bounds.midY, 0)
+        transform = CATransform3DScale(transform, factor, factor, 1)
+        return CATransform3DTranslate(transform, -bounds.midX, -bounds.midY, 0)
     }
 }

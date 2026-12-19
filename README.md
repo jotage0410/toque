@@ -568,6 +568,28 @@ Displays upcoming events from macOS Calendar.  Does not display current event.
  "url": "https://google.com",
 ```
 
+## Theme and styles
+
+A `theme` item (anywhere in the preset, it is not drawn) colours the whole bar and sets defaults for every item:
+
+```json
+{
+  "type": "theme",
+  "background": "#0C2B21",        // the bar itself, also inside open groups
+  "buttonBackground": "#F6F8F1",  // every button that has a background (borderless widgets stay borderless)
+  "textColor": "#0C2B21",
+  "iconColor": "#0C2B21",         // template icons: SF Symbols, bundled icons
+  "borderColor": "#FFE14A",
+  "borderWidth": 2,
+  "cornerRadius": 8,
+  "trackColor": "#FFE14A",        // sliders: the value part
+  "trackBackground": "#24503F"    // sliders: the rest
+}
+```
+
+Any item can set the same keys (`background` instead of `buttonBackground`) to override the theme. Groups accept
+them too, in both styles, and a slider's knob is drawn on a pill in the button colour.
+
 ## Additional parameters:
 
 - `width` restrict how much room a particular button will take

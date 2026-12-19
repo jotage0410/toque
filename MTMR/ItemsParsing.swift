@@ -108,7 +108,7 @@ class SupportedTypesHolder {
             ],
             legacyAction: .none,
             legacyLongAction: .none,
-            parameters: [.align: .align(.left)]
+            parameters: [.align: .align(.left), .role: .text("esc")]
         ) },
 
         "delete": { _ in makeIconButton("delete", fallbackTitle: "del", action: Action(trigger: .singleTap, value: .keyPress(keycode: 117))) },
@@ -125,7 +125,7 @@ class SupportedTypesHolder {
 
         "volumeUp": { _ in makeIconButton("volume-up", fallback: NSImage(named: NSImage.touchBarVolumeUpTemplateName), action: Action(trigger: .singleTap, value: .hidKey(keycode: NX_KEYTYPE_SOUND_UP))) },
 
-        "mute": { _ in makeIconButton("volume-mute", fallback: NSImage(named: NSImage.touchBarAudioOutputMuteTemplateName), action: Action(trigger: .singleTap, value: .hidKey(keycode: NX_KEYTYPE_MUTE))) },
+        "mute": { _ in makeIconButton("volume-mute", fallback: NSImage(named: NSImage.touchBarAudioOutputMuteTemplateName), action: Action(trigger: .singleTap, value: .hidKey(keycode: NX_KEYTYPE_MUTE)), parameters: [.role: .text("mudo")]) },
 
         "previous": { _ in makeIconButton("previous", fallback: NSImage(named: NSImage.touchBarRewindTemplateName), action: Action(trigger: .singleTap, value: .hidKey(keycode: NX_KEYTYPE_PREVIOUS))) },
 
@@ -198,6 +198,12 @@ enum ItemType: Decodable {
     case airpodsBattery(device: String)
     case swipe(direction: String, fingers: Int, minOffset: Float, sourceApple: SourceProtocol?, sourceBash: SourceProtocol?)
     case upnext(from: Double, to: Double, maxToShow: Int, autoResize: Bool)
+    /// Not drawn: sets the bar background and default colours/shape for every other item (see Theme).
+    case theme
+    /// The volume as a taut string across the free middle of the bar: drag it to change the volume.
+    case volumeCord
+    /// Manda Boa, proposta G: mandaboa.com and the mascot across the free middle of the bar.
+    case palco
 
     private enum CodingKeys: String, CodingKey {
         case type
@@ -266,6 +272,9 @@ enum ItemType: Decodable {
         case airpodsBattery
         case swipe
         case upnext
+        case theme
+        case volumeCord
+        case palco
     }
 
     init(from decoder: Decoder) throws {
@@ -404,6 +413,15 @@ enum ItemType: Decodable {
             // refreshInterval is decoded (type-checked) but not forwarded to .upnext(...) - pre-existing behaviour, kept as is.
             _ = try container.decodeIfPresent(Double.self, forKey: .refreshInterval)
             self = .upnext(from: from, to: to, maxToShow: maxToShow, autoResize: autoResize)
+
+        case .theme:
+            self = .theme
+
+        case .volumeCord:
+            self = .volumeCord
+
+        case .palco:
+            self = .palco
         }
     }
 }
@@ -635,6 +653,12 @@ enum GeneralParameter {
     case background(_: NSColor)
     case title(_: String)
     case matchAppId(_: String)
+    /// textColor, iconColor, borderColor, trackColor, trackBackground, buttonBackground.
+    case color(_: NSColor)
+    /// borderWidth, cornerRadius.
+    case number(_: CGFloat)
+    /// motion.
+    case text(_: String)
 }
 
 struct GeneralParameters: Decodable {
@@ -648,6 +672,20 @@ struct GeneralParameters: Decodable {
         case background
         case title
         case matchAppId
+        case textColor
+        case iconColor
+        case borderColor
+        case borderWidth
+        case cornerRadius
+        case trackColor
+        case trackBackground
+        case buttonBackground
+        case motion
+        /// What the button is to the bar ("esc", "simbolo", "fechar", "mudo", "siri"), for the palco mascot.
+        case role
+
+        static let colorKeys: [CodingKeys] = [.textColor, .iconColor, .borderColor, .trackColor, .trackBackground, .buttonBackground]
+        static let numberKeys: [CodingKeys] = [.borderWidth, .cornerRadius]
     }
 
     init(from decoder: Decoder) throws {
@@ -679,6 +717,26 @@ struct GeneralParameters: Decodable {
 
         if let matchAppId = try container.decodeIfPresent(String.self, forKey: .matchAppId) {
             result[.matchAppId] = .matchAppId(matchAppId)
+        }
+
+        for key in CodingKeys.colorKeys {
+            if let color = try container.decodeIfPresent(String.self, forKey: key)?.hexColor {
+                result[key] = .color(color)
+            }
+        }
+
+        for key in CodingKeys.numberKeys {
+            if let value = try container.decodeIfPresent(CGFloat.self, forKey: key) {
+                result[key] = .number(value)
+            }
+        }
+
+        if let motion = try container.decodeIfPresent(String.self, forKey: .motion) {
+            result[.motion] = .text(motion)
+        }
+
+        if let role = try container.decodeIfPresent(String.self, forKey: .role) {
+            result[.role] = .text(role)
         }
 
         parameters = result
@@ -792,7 +850,8 @@ extension Data {
     }
 
     var image: NSImage? {
-        return NSImage(data: self)?.resize(maxSize: NSSize(width: 24, height: 24))
+        // Palco: the symbol is 28 pt tall, as in the atelier (40 x 28 for its 240:168 drawing).
+        return NSImage(data: self)?.resize(maxSize: TouchBarMotion.palco ? NSSize(width: 40, height: 28) : NSSize(width: 24, height: 24))
     }
 }
 
