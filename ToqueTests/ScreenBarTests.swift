@@ -80,13 +80,13 @@ final class ScreenBarTests: XCTestCase {
     }
 
     func testPalcoNameFindsTheHighlightAndTheDimmedPart() {
-        let name = PalcoName(title: "mandaboa.com", highlight: "boa", dim: ".com")
-        XCTAssertEqual(name.highlight, 5 ..< 8)
-        XCTAssertEqual(name.dim, 8 ..< 12)
+        let name = PalcoName(title: "shiplog.dev", highlight: "log", dim: ".dev")
+        XCTAssertEqual(name.highlight, 4 ..< 7)
+        XCTAssertEqual(name.dim, 7 ..< 11)
     }
 
     func testPalcoNameLeavesOutPartsThatAreNotThere() {
-        let name = PalcoName(title: "toque", highlight: "boa", dim: ".com")
+        let name = PalcoName(title: "toque", highlight: "log", dim: ".dev")
         XCTAssertNil(name.highlight)
         XCTAssertNil(name.dim)
     }
@@ -101,14 +101,64 @@ final class ScreenBarTests: XCTestCase {
     }
 
     func testPalcoItemReadsTitleHighlightAndDim() throws {
-        let json = #"[{"type": "palco", "title": "mandaboa.com", "highlight": "boa", "dim": ".com"}, {"type": "palco"}]"#
+        let json = #"[{"type": "palco", "title": "shiplog.dev", "highlight": "log", "dim": ".dev"}, {"type": "palco"}]"#
         let items = try JSONDecoder().decode([BarItemDefinition].self, from: Data(json.utf8))
         guard case let .palco(title, highlight, dim) = items[0].type else { return XCTFail("not a palco item") }
-        XCTAssertEqual(title, "mandaboa.com")
-        XCTAssertEqual(highlight, "boa")
-        XCTAssertEqual(dim, ".com")
+        XCTAssertEqual(title, "shiplog.dev")
+        XCTAssertEqual(highlight, "log")
+        XCTAssertEqual(dim, ".dev")
         guard case let .palco(none, _, _) = items[1].type else { return XCTFail("not a palco item") }
         XCTAssertNil(none)
+    }
+
+    // MARK: Palco character
+
+    func testPalcoCharacterReadsPartsPivotsAndColors() throws {
+        let json = #"""
+        {"parts": {"body": {"ellipse": [38, 47, 108, 108]}, "arm": "M128 126c9 13 23 16 35 8",
+                   "sound": [{"rect": [222, 58, 20, 11, 5.5]}], "eye": [{"ellipse": [90, 80, 10, 10]}, {"ellipse": [110, 80, 10, 10]}]},
+         "pivots": {"arm": [128, 126]},
+         "colors": {"outline": "#0C2B21", "sound": ["#FF7A2F"]}}
+        """#
+        let dict = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])
+        let c = try XCTUnwrap(PalcoCharacter(json: dict))
+        XCTAssertEqual(c.corpo.boundingBox, CGRect(x: 38, y: 47, width: 108, height: 108))
+        XCTAssertEqual(c.braco.boundingBoxOfPath.maxX, 163, accuracy: 0.5)
+        XCTAssertEqual(c.s1.boundingBox, CGRect(x: 222, y: 58, width: 20, height: 11))
+        XCTAssertTrue(c.s2.isEmpty)
+        XCTAssertEqual(c.olho.boundingBox, CGRect(x: 90, y: 80, width: 30, height: 10))
+        XCTAssertTrue(c.rabo.isEmpty, "a part left out is not drawn")
+        XCTAssertEqual(c.oBraco, CGPoint(x: 128, y: 126))
+        XCTAssertEqual(c.oTodo, PalcoCharacter().oTodo, "a pivot left out keeps the default")
+        XCTAssertNotNil(c.contorno)
+        XCTAssertNotNil(c.sons[0])
+        XCTAssertNil(c.sons[1])
+        XCTAssertNil(c.corpoCor, "a colour left out comes from the theme")
+    }
+
+    func testBuiltInCharacterTakesItsColoursFromTheTheme() {
+        let saved = PalcoCharacter.current
+        defer { PalcoCharacter.current = saved }
+        PalcoCharacter.current = .toque
+        XCTAssertEqual(Boa.corpoCor, Palco.folha)
+        XCTAssertEqual(Boa.tenisCor, Palco.manga)
+        XCTAssertEqual(Boa.estrelaCor, Palco.papel)
+        XCTAssertEqual(Boa.contorno, Palco.tinta)
+        XCTAssertEqual(Boa.somCor(0), Palco.manga)
+        XCTAssertEqual(Boa.somCor(1), Palco.tinta)
+        _ = Boa()
+    }
+
+    func testPalcoCharacterNeedsParts() {
+        XCTAssertNil(PalcoCharacter(json: ["colors": ["body": "#FFFFFF"]]))
+    }
+
+    func testBuiltInCharacterFitsTheBox() {
+        let box = CGRect(x: 14, y: 28, width: 234, height: 168)
+        let c = PalcoCharacter.toque
+        for part in [c.corpo, c.corpoSombra, c.rabo, c.tenisFrente, c.tenisTras, c.braco, c.s1, c.s2, c.s3] {
+            XCTAssertTrue(box.contains(part.boundingBoxOfPath), "\(part.boundingBoxOfPath)")
+        }
     }
 
     // MARK: Elástica on light themes

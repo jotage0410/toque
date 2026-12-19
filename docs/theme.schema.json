@@ -55,7 +55,7 @@
     "effect": { "$ref": "#/definitions/effect" },
     "accentColor": { "$ref": "#/definitions/color", "description": "The highlight under the finger (palco) and the default slider value colour." },
     "stampColor": { "$ref": "#/definitions/color", "description": "Palco: buttons with their own background become stamps of this colour." },
-    "characterColor": { "$ref": "#/definitions/color", "description": "Palco: the mascot's body." },
+    "characterColor": { "$ref": "#/definitions/color", "description": "Palco: the body of the character." },
     "trackColor": { "$ref": "#/definitions/color", "description": "Sliders: the value part." },
     "trackBackground": { "$ref": "#/definitions/color", "description": "Sliders: the rest." },
     "pattern": { "enum": ["none", "grid", "dots", "lines"], "description": "Drawn behind the buttons." },

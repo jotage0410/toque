@@ -14,5 +14,5 @@ Third-party components:
 | Outline icon set from MTMR | MIT | `Resources/Icons`, `Toque/Assets.xcassets/Icons` |
 | [Bricolage Grotesque](https://fonts.google.com/specimen/Bricolage+Grotesque) (optional, used by the Palco theme) | SIL Open Font License 1.1 | not bundled: put the font file in `~/Library/Application Support/Toque/fonts/` |
 
-The Palco theme, its mascot and the Manda Boa name and logo are made for Manda Boa and are not covered by
-a trademark grant: forks may keep the theme code, but should ship their own artwork and name.
+The Toque name, the Press logo and the Toque key (the Palco character) are the project's artwork, under the same
+MIT License as the code. Forks are welcome to keep them or to ship their own name and artwork.

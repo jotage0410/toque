@@ -203,7 +203,7 @@ enum ItemType: Decodable {
     /// The volume as a taut string across the free middle of the bar: drag it to change the volume.
     case volumeCord
     /// A name and the mascot across the free middle of the bar: "title" (default "toque"), the part of it in
-    /// the marker highlight ("highlight") and a dimmed part ("dim"), as in mandaboa.com.
+    /// the marker highlight ("highlight") and a dimmed part ("dim"), as in shiplog.dev.
     case palco(title: String?, highlight: String?, dim: String?)
     /// Integrations (IntegrationBarItems.swift).
     case channel(id: String, placeholder: String)

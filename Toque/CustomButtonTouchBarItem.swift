@@ -183,7 +183,7 @@ class CustomButtonTouchBarItem: NSCustomTouchBarItem, NSGestureRecognizerDelegat
         return nil
     }
 
-    // MARK: Palco (Manda Boa, proposta G)
+    // MARK: Palco
 
     /// What the button is to the bar ("esc", "simbolo", "fechar", "mudo", "siri"): the mascot reacts to it.
     var role: String? {

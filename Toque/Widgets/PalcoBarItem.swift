@@ -2,10 +2,11 @@
 //  PalcoBarItem.swift
 //  Toque
 //
-//  Proposta G do Manda Boa ("Palco elástico"): um nome fixo no canto esquerdo do meio da barra ("title", com
-//  "highlight" grifado e "dim" apagado; "toque" sem grifo quando não há título) e o mascote, o megafone-bolha, solto no resto. Ele anda, olha em volta, pula, acena e dá pirueta; a cada 6,5 s vira
-//  para o nome e grita, e o grito passa pelas letras como uma onda de geleia. Reage aos toques, ao volume, ao mudo
-//  e ao brilho do Mac. Tudo em camadas do Core Animation, sem web.
+//  O tema Palco: um nome fixo no canto esquerdo do meio da barra ("title", com "highlight" grifado e "dim" apagado;
+//  "toque" sem grifo quando não há título) e o personagem (a tecla do Toque, ou o de palco/character.json) solto no
+//  resto. Ele anda, olha em volta, pula, acena e dá pirueta; a cada 6,5 s vira para o nome e grita, e o grito
+//  passa pelas letras como uma onda de geleia. Reage aos toques, ao volume, ao mudo e ao brilho do Mac. Tudo em
+//  camadas do Core Animation, sem web.
 //
 
 import AppKit
@@ -23,7 +24,8 @@ enum Palco {
     static var folha = folhaPadrao
     static let amareloPadrao = NSColor(srgbRed: 1, green: 225 / 255, blue: 74 / 255, alpha: 1)
     static let mangaPadrao = NSColor(srgbRed: 1, green: 122 / 255, blue: 47 / 255, alpha: 1)
-    static let folhaPadrao = NSColor(srgbRed: 30 / 255, green: 158 / 255, blue: 90 / 255, alpha: 1)
+    /// The body of the Toque key: the marker yellow.
+    static let folhaPadrao = NSColor(srgbRed: 1, green: 225 / 255, blue: 74 / 255, alpha: 1)
     /// The theme's font for titles drawn on the paper (the wordmark, esc, slider numbers) and its weight.
     static var fonte: String?
     static var pesoFonte: CGFloat = 800
@@ -36,6 +38,7 @@ enum Palco {
         amarelo = theme.accentColor ?? amareloPadrao
         manga = theme.stampColor ?? mangaPadrao
         folha = theme.characterColor ?? folhaPadrao
+        PalcoCharacter.reload()
         fonte = theme.font
         pesoFonte = theme.fontWeight ?? 800
     }
@@ -328,49 +331,178 @@ enum SVGPath {
     }
 }
 
+// MARK: - O personagem
+
+/// The Palco character: every part in a 234 × 168 box from (14, 28), y down, standing on y 190. The built-in one is
+/// the Toque key; a file at `~/Library/Application Support/Toque/palco/character.json` replaces it (docs/themes.md).
+/// A part left out is not drawn; a colour left out comes from the theme (ink, characterColor, stampColor).
+struct PalcoCharacter {
+    static let vazio: CGPath = CGMutablePath()
+
+    var pernaTras = vazio, tenisTras = vazio, rabo = vazio
+    var coneSombra = vazio, coneCorpo = vazio, coneBoca = vazio
+    var s1 = vazio, s2 = vazio, s3 = vazio
+    var corpoSombra = vazio, corpo = vazio, detalhe = vazio
+    var olho = vazio, olhoEstrela = vazio, olhoFechado = vazio
+    var boca = vazio, bocaGrito = vazio
+    var pernaFrente = vazio, tenisFrente = vazio, braco = vazio
+
+    // Pivots (transform-origin) of the parts that turn or scale.
+    var oTodo = CGPoint(x: 100, y: 190)
+    var oPernaFrente = CGPoint(x: 114, y: 146)
+    var oPernaTras = CGPoint(x: 88, y: 146)
+    var oBraco = CGPoint(x: 150, y: 116)
+    var oCone = CGPoint(x: 150, y: 95)
+    var oOlho = CGPoint(x: 99, y: 92)
+    var oBocaGrito = CGPoint(x: 99, y: 116)
+    var oSom = CGPoint(x: 164, y: 95)
+
+    var contorno: NSColor?
+    var corpoCor: NSColor?
+    var tenis: NSColor?
+    var sons: [NSColor?] = [nil, nil, nil]
+    var estrela: NSColor?
+
+    /// The Toque key: a keycap with two eyes, an antenna and sneakers; it shouts with its mouth.
+    static let toque: PalcoCharacter = {
+        var c = PalcoCharacter()
+        c.pernaTras = SVGPath.path("M88 146c-1 9-2 16-3 24")
+        c.tenisTras = SVGPath.path("M71 178c0-6 6-9 13-9s14 3 14 9-6 8-14 8-13-2-13-8Z")
+        c.rabo = SVGPath.path("M102 52c-2-6 0-11 6-14M110 36c0-.6.4-1 1-1s1 .4 1 1-.4 1-1 1-1-.4-1-1Z")
+        c.s1 = CGPath(roundedRect: CGRect(x: 164, y: 72, width: 18, height: 10), cornerWidth: 5, cornerHeight: 5, transform: nil)
+        c.s2 = CGPath(roundedRect: CGRect(x: 170, y: 90, width: 18, height: 10), cornerWidth: 5, cornerHeight: 5, transform: nil)
+        c.s3 = CGPath(roundedRect: CGRect(x: 164, y: 108, width: 18, height: 10), cornerWidth: 5, cornerHeight: 5, transform: nil)
+        c.corpoSombra = CGPath(roundedRect: CGRect(x: 55, y: 59, width: 102, height: 94), cornerWidth: 28, cornerHeight: 28, transform: nil)
+        c.corpo = CGPath(roundedRect: CGRect(x: 48, y: 52, width: 102, height: 94), cornerWidth: 28, cornerHeight: 28, transform: nil)
+        c.detalhe = CGPath(roundedRect: CGRect(x: 61, y: 62, width: 76, height: 62), cornerWidth: 18, cornerHeight: 18, transform: nil)
+        let olhos = CGMutablePath()
+        olhos.addEllipse(in: CGRect(x: 79.5, y: 83, width: 13, height: 18))
+        olhos.addEllipse(in: CGRect(x: 105.5, y: 83, width: 13, height: 18))
+        c.olho = olhos
+        c.olhoEstrela = SVGPath.path("M86 82c1.4 5 3.6 7.6 9 9-5.4 1.4-7.6 4-9 9-1.4-5-3.6-7.6-9-9 5.4-1.4 7.6-4 9-9Z"
+            + "M112 82c1.4 5 3.6 7.6 9 9-5.4 1.4-7.6 4-9 9-1.4-5-3.6-7.6-9-9 5.4-1.4 7.6-4 9-9Z")
+        c.olhoFechado = SVGPath.path("M79 94c4 5 10 5 14 0M105 94c4 5 10 5 14 0")
+        c.boca = SVGPath.path("M90 114c4 6 14 6 18 0")
+        c.bocaGrito = CGPath(ellipseIn: CGRect(x: 92, y: 107, width: 14, height: 17), transform: nil)
+        c.pernaFrente = SVGPath.path("M114 146c1 9 2 16 3 24")
+        c.tenisFrente = SVGPath.path("M106 178c0-6 6-9 14-9s14 3 14 9-6 8-14 8-14-2-14-8Z")
+        c.braco = SVGPath.path("M150 116c9 3 15 9 17 18")
+        return c
+    }()
+
+    /// The character for the bar: the user's file when there is one that reads, otherwise the Toque key.
+    static var current = toque
+
+    static var fileURL: URL {
+        URL(fileURLWithPath: NSString(string: "~/Library/Application Support/Toque/palco/character.json").expandingTildeInPath)
+    }
+
+    /// Reads palco/character.json again (called when a preset loads).
+    static func reload() {
+        current = load(from: fileURL) ?? toque
+    }
+
+    static func load(from url: URL) -> PalcoCharacter? {
+        guard let data = try? Data(contentsOf: url),
+              let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return nil }
+        return PalcoCharacter(json: json)
+    }
+
+    init() {}
+
+    /// `{"parts": {...}, "pivots": {...}, "colors": {...}}`: a part is SVG path data (M L H V C S Q Z), an
+    /// `{"ellipse": [x, y, w, h]}`, a `{"rect": [x, y, w, h, radius]}` or a list of those.
+    init?(json: [String: Any]) {
+        guard let parts = json["parts"] as? [String: Any] else { return nil }
+        func shape(_ value: Any?) -> CGPath {
+            switch value {
+            case let d as String:
+                return SVGPath.path(d)
+            case let list as [Any]:
+                let p = CGMutablePath()
+                list.forEach { p.addPath(shape($0)) }
+                return p
+            case let dict as [String: Any]:
+                func numbers(_ key: String) -> [CGFloat]? {
+                    (dict[key] as? [NSNumber]).map { $0.map { CGFloat(truncating: $0) } }
+                }
+                if let e = numbers("ellipse"), e.count == 4 {
+                    return CGPath(ellipseIn: CGRect(x: e[0], y: e[1], width: e[2], height: e[3]), transform: nil)
+                }
+                if let r = numbers("rect"), r.count >= 4 {
+                    let radius = min(r.count > 4 ? r[4] : 0, min(r[2], r[3]) / 2)
+                    return CGPath(roundedRect: CGRect(x: r[0], y: r[1], width: r[2], height: r[3]),
+                                  cornerWidth: radius, cornerHeight: radius, transform: nil)
+                }
+                return Self.vazio
+            default:
+                return Self.vazio
+            }
+        }
+        pernaTras = shape(parts["backLeg"])
+        tenisTras = shape(parts["backShoe"])
+        rabo = shape(parts["tail"])
+        coneSombra = shape(parts["propShadow"])
+        coneCorpo = shape(parts["prop"])
+        coneBoca = shape(parts["propMouth"])
+        let sound = parts["sound"] as? [Any] ?? []
+        s1 = shape(sound.count > 0 ? sound[0] : nil)
+        s2 = shape(sound.count > 1 ? sound[1] : nil)
+        s3 = shape(sound.count > 2 ? sound[2] : nil)
+        corpoSombra = shape(parts["bodyShadow"])
+        corpo = shape(parts["body"])
+        detalhe = shape(parts["detail"])
+        olho = shape(parts["eye"])
+        olhoEstrela = shape(parts["eyeStar"])
+        olhoFechado = shape(parts["eyeClosed"])
+        boca = shape(parts["mouth"])
+        bocaGrito = shape(parts["mouthOpen"])
+        pernaFrente = shape(parts["frontLeg"])
+        tenisFrente = shape(parts["frontShoe"])
+        braco = shape(parts["arm"])
+
+        let pivots = json["pivots"] as? [String: Any] ?? [:]
+        func pivot(_ key: String, _ fallback: CGPoint) -> CGPoint {
+            guard let xy = pivots[key] as? [NSNumber], xy.count == 2 else { return fallback }
+            return CGPoint(x: CGFloat(truncating: xy[0]), y: CGFloat(truncating: xy[1]))
+        }
+        let base = PalcoCharacter()
+        oTodo = pivot("whole", base.oTodo)
+        oPernaFrente = pivot("frontLeg", base.oPernaFrente)
+        oPernaTras = pivot("backLeg", base.oPernaTras)
+        oBraco = pivot("arm", base.oBraco)
+        oCone = pivot("prop", base.oCone)
+        oOlho = pivot("eye", base.oOlho)
+        oBocaGrito = pivot("mouthOpen", base.oBocaGrito)
+        oSom = pivot("sound", base.oSom)
+
+        let colors = json["colors"] as? [String: Any] ?? [:]
+        contorno = (colors["outline"] as? String)?.hexColor
+        corpoCor = (colors["body"] as? String)?.hexColor
+        tenis = (colors["shoes"] as? String)?.hexColor
+        estrela = (colors["eyeStar"] as? String)?.hexColor
+        let sons = colors["sound"] as? [String] ?? []
+        self.sons = (0 ..< 3).map { $0 < sons.count ? sons[$0].hexColor : nil }
+    }
+}
+
 // MARK: - O mascote
 
-/// O megafone-bolha da proposta D, a partir do SVG do ateliê (viewBox 14 28 234 168), com 23 pt de altura.
-/// Em camadas para andar e reagir na barra; desenhado direto (`desenhar`) no polegar dos sliders.
+/// O personagem do Palco (viewBox 14 28 234 168), com 23 pt de altura: a tecla do Toque, ou o desenho de
+/// palco/character.json. Em camadas para andar e reagir na barra; desenhado direto (`desenhar`) no polegar dos sliders.
 final class Boa {
     static let caixa = CGRect(x: 14, y: 28, width: 234, height: 168)
     static let altura: CGFloat = 23
     static let escala = altura / caixa.height
     static let largura: CGFloat = 32
 
-    enum D {
-        static let pernaTras = SVGPath.path("M78 148c-3 10-6 20-5 29")
-        static let tenisTras = SVGPath.path("M66 174c6-3 15-2 20 2l5 5c2 2 1 5-2 6-7 3-17 3-23 0-3-1-4-4-2-7l2-6Z")
-        static let rabo = SVGPath.path("M40 109c-12 5-17 16-11 28l4 6")
-        static let coneSombra = SVGPath.path("M131 78c21-8 43-22 62-33 10-6 18 0 20 12l6 72c1 12-7 19-17 13-22-13-46-21-71-25Z")
-        static let coneCorpo = SVGPath.path("M126 72c23-8 44-22 63-33 10-6 18 0 20 12l6 72c1 12-7 19-17 13-22-13-46-21-72-25Z")
-        static let coneBoca = CGPath(ellipseIn: CGRect(x: 193, y: 40, width: 22, height: 96), transform: nil)
-        static let s1 = som(222, 58), s2 = som(226, 83), s3 = som(222, 108)
-        static let corpoSombra = CGPath(ellipseIn: CGRect(x: 45, y: 54, width: 108, height: 108), transform: nil)
-        static let corpo = CGPath(ellipseIn: CGRect(x: 38, y: 47, width: 108, height: 108), transform: nil)
-        static let olho = CGPath(ellipseIn: CGRect(x: 95.5, y: 74.5, width: 17, height: 17), transform: nil)
-        static let olhoEstrela = SVGPath.path("M104 68c2 8 6 12 14 14-8 2-12 6-14 14-2-8-6-12-14-14 8-2 12-6 14-14Z")
-        static let olhoFechado = SVGPath.path("M95 83c5 6 12 6 18 0")
-        static let boca = SVGPath.path("M96 107c4 7 12 7 17 0")
-        static let bocaGrito = CGPath(ellipseIn: CGRect(x: 98, y: 101, width: 14, height: 18), transform: nil)
-        static let pernaFrente = SVGPath.path("M108 149c3 10 6 19 7 28")
-        static let tenisFrente = SVGPath.path("M108 174c7-3 16-2 21 2l5 5c2 2 1 5-2 6-7 3-18 3-24 0-3-1-4-4-2-7l2-6Z")
-        static let braco = SVGPath.path("M128 126c9 13 23 16 35 8")
-
-        static func som(_ x: CGFloat, _ y: CGFloat) -> CGPath {
-            CGPath(roundedRect: CGRect(x: x, y: y, width: 20, height: 11), cornerWidth: 5.5, cornerHeight: 5.5, transform: nil)
-        }
-
-        // Pontos de giro (transform-origin do ateliê).
-        static let oTodo = CGPoint(x: 100, y: 190)
-        static let oPernaFrente = CGPoint(x: 108, y: 150)
-        static let oPernaTras = CGPoint(x: 78, y: 150)
-        static let oBraco = CGPoint(x: 128, y: 126)
-        static let oCone = CGPoint(x: 128, y: 76)
-        static let oOlho = CGPoint(x: 104, y: 83)
-        static let oBocaGrito = CGPoint(x: 105, y: 110)
-        static let oSom = CGPoint(x: 222, y: 89)
-    }
+    /// The character being drawn: the Toque key, or the one in palco/character.json.
+    static var c: PalcoCharacter { PalcoCharacter.current }
+    static var contorno: NSColor { c.contorno ?? Palco.tinta }
+    static var corpoCor: NSColor { c.corpoCor ?? Palco.folha }
+    static var tenisCor: NSColor { c.tenis ?? Palco.manga }
+    static var estrelaCor: NSColor { c.estrela ?? Palco.papel }
+    static func somCor(_ i: Int) -> NSColor { c.sons[i] ?? (i == 1 ? Palco.tinta : Palco.manga) }
 
     enum Olho { case normal, sono, estrela }
 
@@ -381,20 +513,20 @@ final class Boa {
     let vira = CALayer()
     let pulo = CALayer()
     private let svg = CALayer()
-    private let todo = Boa.grupo(D.oTodo)
-    private let pernaTras = Boa.grupo(D.oPernaTras)
-    private let pernaFrente = Boa.grupo(D.oPernaFrente)
-    private let braco = Boa.grupo(D.oBraco)
-    private let cone = Boa.grupo(D.oCone)
-    private let som = Boa.grupo(D.oSom)
-    private let olhoGrupo = Boa.grupo(D.oOlho)
-    private let s1 = Boa.forma(D.s1, fill: Palco.manga)
-    private let s2 = Boa.forma(D.s2, fill: Palco.mata)
-    private let s3 = Boa.forma(D.s3, fill: Palco.manga)
-    private let olhoEstrela = Boa.forma(D.olhoEstrela, fill: Palco.papel, stroke: Palco.mata, largura: 5)
-    private let olhoFechado = Boa.traco(D.olhoFechado)
-    private let boca = Boa.traco(D.boca)
-    private let bocaGrito = Boa.grupo(D.oBocaGrito)
+    private let todo = Boa.grupo(Boa.c.oTodo)
+    private let pernaTras = Boa.grupo(Boa.c.oPernaTras)
+    private let pernaFrente = Boa.grupo(Boa.c.oPernaFrente)
+    private let braco = Boa.grupo(Boa.c.oBraco)
+    private let cone = Boa.grupo(Boa.c.oCone)
+    private let som = Boa.grupo(Boa.c.oSom)
+    private let olhoGrupo = Boa.grupo(Boa.c.oOlho)
+    private let s1 = Boa.forma(Boa.c.s1, fill: Boa.somCor(0))
+    private let s2 = Boa.forma(Boa.c.s2, fill: Boa.somCor(1))
+    private let s3 = Boa.forma(Boa.c.s3, fill: Boa.somCor(2))
+    private let olhoEstrela = Boa.forma(Boa.c.olhoEstrela, fill: Boa.estrelaCor, stroke: Boa.contorno, largura: 5)
+    private let olhoFechado = Boa.traco(Boa.c.olhoFechado)
+    private let boca = Boa.traco(Boa.c.boca)
+    private let bocaGrito = Boa.grupo(Boa.c.oBocaGrito)
 
     private(set) var esquerda = false
     private var sono = false
@@ -421,32 +553,33 @@ final class Boa {
         pulo.addSublayer(svg)
         svg.addSublayer(todo)
 
-        pernaTras.addSublayer(Self.traco(D.pernaTras))
-        pernaTras.addSublayer(Self.forma(D.tenisTras, fill: Palco.manga, stroke: Palco.mata, largura: 7))
+        pernaTras.addSublayer(Self.traco(Boa.c.pernaTras))
+        pernaTras.addSublayer(Self.forma(Boa.c.tenisTras, fill: Boa.tenisCor, stroke: Boa.contorno, largura: 7))
         todo.addSublayer(pernaTras)
-        todo.addSublayer(Self.traco(D.rabo))
-        cone.addSublayer(Self.forma(D.coneSombra, fill: Palco.mata))
-        cone.addSublayer(Self.forma(D.coneCorpo, fill: Palco.folha, stroke: Palco.mata, largura: 8))
-        cone.addSublayer(Self.forma(D.coneBoca, fill: Palco.mata))
+        todo.addSublayer(Self.traco(Boa.c.rabo))
+        cone.addSublayer(Self.forma(Boa.c.coneSombra, fill: Boa.contorno))
+        cone.addSublayer(Self.forma(Boa.c.coneCorpo, fill: Boa.corpoCor, stroke: Boa.contorno, largura: 8))
+        cone.addSublayer(Self.forma(Boa.c.coneBoca, fill: Boa.contorno))
         [s1, s2, s3].forEach { som.addSublayer($0) }
         cone.addSublayer(som)
         todo.addSublayer(cone)
-        todo.addSublayer(Self.forma(D.corpoSombra, fill: Palco.mata))
-        todo.addSublayer(Self.forma(D.corpo, fill: Palco.folha, stroke: Palco.mata, largura: 8))
-        olhoGrupo.addSublayer(Self.forma(D.olho, fill: Palco.mata))
+        todo.addSublayer(Self.forma(Boa.c.corpoSombra, fill: Boa.contorno))
+        todo.addSublayer(Self.forma(Boa.c.corpo, fill: Boa.corpoCor, stroke: Boa.contorno, largura: 8))
+        todo.addSublayer(Self.forma(Boa.c.detalhe, stroke: Boa.contorno.withAlphaComponent(0.2), largura: 5))
+        olhoGrupo.addSublayer(Self.forma(Boa.c.olho, fill: Boa.contorno))
         todo.addSublayer(olhoGrupo)
         olhoEstrela.opacity = 0
         olhoFechado.opacity = 0
         todo.addSublayer(olhoEstrela)
         todo.addSublayer(olhoFechado)
         todo.addSublayer(boca)
-        bocaGrito.addSublayer(Self.forma(D.bocaGrito, fill: Palco.mata))
+        bocaGrito.addSublayer(Self.forma(Boa.c.bocaGrito, fill: Boa.contorno))
         bocaGrito.opacity = 0
         todo.addSublayer(bocaGrito)
-        pernaFrente.addSublayer(Self.traco(D.pernaFrente))
-        pernaFrente.addSublayer(Self.forma(D.tenisFrente, fill: Palco.manga, stroke: Palco.mata, largura: 7))
+        pernaFrente.addSublayer(Self.traco(Boa.c.pernaFrente))
+        pernaFrente.addSublayer(Self.forma(Boa.c.tenisFrente, fill: Boa.tenisCor, stroke: Boa.contorno, largura: 7))
         todo.addSublayer(pernaFrente)
-        braco.addSublayer(Self.traco(D.braco))
+        braco.addSublayer(Self.traco(Boa.c.braco))
         todo.addSublayer(braco)
     }
 
@@ -475,7 +608,7 @@ final class Boa {
     }
 
     private static func traco(_ caminho: CGPath) -> CAShapeLayer {
-        forma(caminho, stroke: Palco.mata, largura: 9)
+        forma(caminho, stroke: Boa.contorno, largura: 9)
     }
 
     // MARK: Estados
@@ -494,7 +627,7 @@ final class Boa {
                                dur: sono ? 4.6 : 2.8, curva: CAMediaTimingFunction(name: .easeInEaseOut)).repetindo(), forKey: "todo")
     }
 
-    /// Volume nas marcas de som do megafone; mudo derruba o cone; volume alto abre a boca; brilho baixo fecha o
+    /// Volume nas marcas de som; mudo derruba o adereço (cone); volume alto abre a boca; brilho baixo fecha o
     /// olho e no máximo vira estrela.
     func estado(volume: CGFloat, mudo: Bool, brilho: CGFloat, mostraSom: Bool = true) {
         let nivel = volume < 0.04 ? 0 : volume < 0.4 ? 1 : volume < 0.75 ? 2 : 3
@@ -506,7 +639,7 @@ final class Boa {
         }
         CATransaction.commit()
         somVisivel = visiveis
-        s2.fillColor = Palco.tinta.cgColor
+        s2.fillColor = Boa.somCor(1).cgColor
 
         let alvoCone = Palco.tf(graus: mudo ? 26 : 0)
         if !CATransform3DEqualToTransform(cone.transform, alvoCone) {
@@ -605,7 +738,7 @@ final class Boa {
         vira.add(giro, forKey: "pirueta")
     }
 
-    /// As marcas de som saem do megafone (d-grito, 0,42 s).
+    /// As marcas de som saem do personagem (d-grito, 0,42 s).
     func gritar() {
         guard !Palco.reduzMovimento else { return }
         let ida = CATransform3DConcat(CATransform3DMakeTranslation(-10, 0, 0), CATransform3DMakeScale(0.4, 0.4, 1))
@@ -697,7 +830,7 @@ final class Boa {
 
     /// Desenha o mascote com `ctx` já nas coordenadas do viewBox, com y para baixo.
     static func desenhar(_ ctx: CGContext, pose: Pose) {
-        let mata = Palco.mata.cgColor
+        let mata = Boa.contorno.cgColor
         func traco(_ p: CGPath) {
             ctx.addPath(p)
             ctx.setStrokeColor(mata)
@@ -725,34 +858,38 @@ final class Boa {
             desenho()
             ctx.restoreGState()
         }
-        girar(D.oPernaTras, -pose.passo) {
-            traco(D.pernaTras)
-            preencher(D.tenisTras, Palco.manga, contorno: 7)
+        girar(Boa.c.oPernaTras, -pose.passo) {
+            traco(Boa.c.pernaTras)
+            preencher(Boa.c.tenisTras, Boa.tenisCor, contorno: 7)
         }
-        traco(D.rabo)
-        girar(D.oCone, pose.mudo ? 26 : 0) {
-            preencher(D.coneSombra, Palco.mata)
-            preencher(D.coneCorpo, Palco.folha, contorno: 8)
-            preencher(D.coneBoca, Palco.mata)
+        traco(Boa.c.rabo)
+        girar(Boa.c.oCone, pose.mudo ? 26 : 0) {
+            preencher(Boa.c.coneSombra, Boa.contorno)
+            preencher(Boa.c.coneCorpo, Boa.corpoCor, contorno: 8)
+            preencher(Boa.c.coneBoca, Boa.contorno)
             if !pose.mudo {
-                for (caminho, cor, ver) in zip3([D.s1, D.s2, D.s3], [Palco.manga, Palco.tinta, Palco.manga], pose.somVisivel) where ver {
+                for (caminho, cor, ver) in zip3([Boa.c.s1, Boa.c.s2, Boa.c.s3], [Boa.somCor(0), Boa.somCor(1), Boa.somCor(2)], pose.somVisivel) where ver {
                     preencher(caminho, cor)
                 }
             }
         }
-        preencher(D.corpoSombra, Palco.mata)
-        preencher(D.corpo, Palco.folha, contorno: 8)
+        preencher(Boa.c.corpoSombra, Boa.contorno)
+        preencher(Boa.c.corpo, Boa.corpoCor, contorno: 8)
+        ctx.addPath(Boa.c.detalhe)
+        ctx.setStrokeColor(Boa.contorno.withAlphaComponent(0.2).cgColor)
+        ctx.setLineWidth(5)
+        ctx.strokePath()
         switch pose.olho {
-        case .normal: preencher(D.olho, Palco.mata)
-        case .sono: traco(D.olhoFechado)
-        case .estrela: preencher(D.olhoEstrela, Palco.papel, contorno: 5)
+        case .normal: preencher(Boa.c.olho, Boa.contorno)
+        case .sono: traco(Boa.c.olhoFechado)
+        case .estrela: preencher(Boa.c.olhoEstrela, Boa.estrelaCor, contorno: 5)
         }
-        if pose.boca { preencher(D.bocaGrito, Palco.mata) } else { traco(D.boca) }
-        girar(D.oPernaFrente, pose.passo) {
-            traco(D.pernaFrente)
-            preencher(D.tenisFrente, Palco.manga, contorno: 7)
+        if pose.boca { preencher(Boa.c.bocaGrito, Boa.contorno) } else { traco(Boa.c.boca) }
+        girar(Boa.c.oPernaFrente, pose.passo) {
+            traco(Boa.c.pernaFrente)
+            preencher(Boa.c.tenisFrente, Boa.tenisCor, contorno: 7)
         }
-        traco(D.braco)
+        traco(Boa.c.braco)
     }
 
     private func sem(_ mudanca: () -> Void) {
@@ -790,7 +927,7 @@ final class PalcoBarItem: NSCustomTouchBarItem {
     }
 }
 
-/// The name on the Palco: `{"type": "palco", "title": "mandaboa.com", "highlight": "boa", "dim": ".com"}`.
+/// The name on the Palco: `{"type": "palco", "title": "shiplog.dev", "highlight": "log", "dim": ".dev"}`.
 /// The highlight is the first match of `highlight` in the title, the dimmed part the last match of `dim` that does
 /// not overlap it; a part that is not in the title is left out. Offsets count characters as they are drawn.
 struct PalcoName: Equatable {

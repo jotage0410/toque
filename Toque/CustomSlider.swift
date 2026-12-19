@@ -138,7 +138,7 @@ class CustomSliderCell: NSSliderCell {
 
     // MARK: Palco: the mascot walks on a highlighted rubber band
 
-    /// The volume slider shows the sound marks on the megaphone; the brightness one does not.
+    /// The volume slider shows the character's sound marks; the brightness one does not.
     var showsSound = true
     private var lastValue: CGFloat = -1
     private var movedAt: CFTimeInterval = 0

@@ -178,4 +178,5 @@ estão em [NOTICE.md](NOTICE.md).
 
 ## Licença
 
-[MIT](LICENSE). O mascote do Palco e o nome Manda Boa pertencem à Manda Boa; veja [NOTICE.md](NOTICE.md).
+[MIT](LICENSE), grátis e de código aberto, sem versão paga. Veja [NOTICE.md](NOTICE.md) para o projeto de origem
+e as partes de terceiros.

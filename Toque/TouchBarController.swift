@@ -1243,7 +1243,7 @@ enum TouchBarMotion {
 
     /// From the theme's "motion" key.
     static var style: Style = .standard
-    /// "motion": "palco" (Manda Boa, proposta G): the elástica motion on squared paper, a yellow highlight under the
+    /// "motion": "palco": the elástica motion on squared paper, a yellow highlight under the
     /// finger instead of the filled ring, mango stamps, and the mascot in the middle (PalcoView).
     static var palco = false
     /// Bar changes for the palco: userInfo "modo" = entrar, volta, ida or sair ("x": the symbol, for sair).

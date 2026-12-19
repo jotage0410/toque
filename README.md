@@ -177,4 +177,5 @@ contributors. Thank you for years of work on the best open Touch Bar app. Third-
 
 ## License
 
-[MIT](LICENSE). The Palco mascot and the Manda Boa name belong to Manda Boa; see [NOTICE.md](NOTICE.md).
+[MIT](LICENSE), free and open source, with no paid tier. See [NOTICE.md](NOTICE.md) for the upstream project and
+third-party parts.

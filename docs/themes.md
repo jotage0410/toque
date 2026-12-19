@@ -38,7 +38,7 @@ All keys are optional: what you leave out comes from the system look.
 | `font` | text | a family name (`"Avenir Next"`) or a font file (see below) |
 | `fontWeight` | 100–900 | weight, also for variable fonts |
 | `motion` | `standard` `elastica` `palco` | how things move (below) |
-| `stampColor`, `characterColor` | colour | Palco only: stamp buttons and the mascot |
+| `stampColor`, `characterColor` | colour | Palco only: stamp buttons and the body of the character |
 | `material` | `solid` `native` `liquidGlass` `frosted` `outline` `flat` | what every button is made of (below) |
 | `backgroundGradient`, `backgroundAngle` | colours, degrees | the bar as a gradient, replacing `background`; 90 runs top to bottom |
 | `buttonGradient`, `borderGradient` | colours | button fill and outline as gradients, top to bottom |
@@ -65,7 +65,50 @@ that needs it.
 - `palco` — Elástica on paper, with a marker highlight and the Palco stage (the `palco` item: name and
   mascot). The name is `"toque"` unless the item says otherwise:
   `{"type": "palco", "title": "acme.dev", "highlight": "acme", "dim": ".dev"}` puts `acme` in the marker
-  and dims `.dev`. The mascot reacts to the volume and brightness sliders and speaks `toque toast` messages.
+  and dims `.dev`. The mascot, the Toque key, reacts to the volume and brightness sliders and shouts
+  `toque toast` messages.
+
+#### Your own character
+
+The Toque key can be swapped for any character you draw. Put a file at
+`~/Library/Application Support/Toque/palco/character.json` and reload the preset: the stage and the slider
+knobs draw your character with the same animations (walk, jump, spin, wave, blink, shout).
+
+Draw in a 234 × 168 box that starts at (14, 28), with y going down and the feet on y 190. Each part is SVG
+path data (`M L H V C S Q Z`, upper or lower case), an `{"ellipse": [x, y, w, h]}`, a
+`{"rect": [x, y, w, h, radius]}` or a list of those. Leave a part out and it is not drawn; leave a colour out
+and it comes from the theme (`textColor` for the outline, `characterColor` for the body, `stampColor` for
+the shoes).
+
+```json
+{
+  "parts": {
+    "body": {"rect": [48, 52, 102, 94, 28]},
+    "bodyShadow": {"rect": [55, 59, 102, 94, 28]},
+    "eye": [{"ellipse": [79.5, 83, 13, 18]}, {"ellipse": [105.5, 83, 13, 18]}],
+    "mouth": "M90 114c4 6 14 6 18 0",
+    "mouthOpen": {"ellipse": [92, 107, 14, 17]},
+    "backLeg": "M88 146c-1 9-2 16-3 24", "frontLeg": "M114 146c1 9 2 16 3 24",
+    "arm": "M150 116c9 3 15 9 17 18",
+    "sound": [{"rect": [164, 72, 18, 10, 5]}, {"rect": [170, 90, 18, 10, 5]}, {"rect": [164, 108, 18, 10, 5]}]
+  },
+  "colors": {"body": "#7AD3FF"}
+}
+```
+
+| Part | Drawn | Moves |
+| --- | --- | --- |
+| `body`, `bodyShadow`, `detail` | filled with outline; shadow in the outline colour; detail as a faint line | breathes, squashes |
+| `eye`, `eyeClosed`, `eyeStar` | eyes; closed when the brightness is low, stars at full brightness | blinks around `eye` |
+| `mouth`, `mouthOpen` | smile; open when loud, talking or shouting | `mouthOpen` |
+| `backLeg`, `frontLeg`, `backShoe`, `frontShoe` | lines; filled shoes | walk around `backLeg`, `frontLeg` |
+| `arm`, `tail` | lines | `arm` waves |
+| `sound` (three parts) | the sound marks, one per volume level | shout around `sound` |
+| `prop`, `propShadow`, `propMouth` | an object it holds (a megaphone, a sign) | tips over on mute around `prop` |
+
+Pivots are optional: `"pivots": {"whole": [100, 190], "frontLeg": [114, 146], "backLeg": [88, 146],
+"arm": [150, 116], "prop": [150, 95], "eye": [99, 92], "mouthOpen": [99, 116], "sound": [164, 95]}`.
+Colours: `outline`, `body`, `shoes`, `eyeStar` and `sound` (a list of three).
 
 The system setting **Reduce Motion** turns off the squash, ripple and spring of presses and sliders, and the
 Palco mascot stops wandering and waving the name on its own (it still answers your touches). Low Power
