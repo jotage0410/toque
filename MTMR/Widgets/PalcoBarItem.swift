@@ -833,6 +833,7 @@ final class PalcoView: NSView {
         NotificationCenter.default.addObserver(self, selector: #selector(humor), name: PalcoMac.mudou, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(toque(_:)), name: TouchBarMotion.elasticaNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(troca(_:)), name: TouchBarMotion.palcoNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(aviso(_:)), name: Integrations.toastNotification, object: nil)
 
         let grito = Timer(timeInterval: Self.ciclo, repeats: true) { [weak self] _ in self?.cicloDoNome() }
         let brincar = Timer(timeInterval: 0.3, repeats: true) { [weak self] _ in self?.brincar() }
@@ -1038,6 +1039,86 @@ final class PalcoView: NSView {
         let depois = aoChegar
         aoChegar = nil
         depois?()
+    }
+
+    // MARK: Balão: o mascote fala (toque://toast, Claude terminou...)
+
+    private var balao: CALayer?
+
+    @objc private func aviso(_ nota: Notification) {
+        guard let texto = nota.userInfo?["text"] as? String, !texto.isEmpty else { return }
+        let segundos = nota.userInfo?["seconds"] as? Double ?? 4
+        DispatchQueue.main.async { [weak self] in self?.dizer(texto, por: segundos) }
+    }
+
+    /// Para, grita e mostra um balão ao lado (do lado com mais espaço), que some depois de `segundos`.
+    private func dizer(_ texto: String, por segundos: Double) {
+        guard naBarra else { return }
+        parar()
+        ultimoToque = Date()
+        balao?.removeFromSuperlayer()
+        let fonte = Palco.bricolage(12, peso: 700)
+        let atributos: [NSAttributedString.Key: Any] = [.font: fonte, .foregroundColor: Palco.mata]
+        var frase = texto.replacingOccurrences(of: "\n", with: " ")
+        let espacoDireita = bounds.width - (x + 20) - 6
+        let espacoEsquerda = x - 20 - 6
+        let paraDireita = espacoDireita >= min(espacoEsquerda, 160) || espacoDireita > espacoEsquerda
+        let limite = max(60, min(320, paraDireita ? espacoDireita : espacoEsquerda)) - 22
+        while (frase as NSString).size(withAttributes: atributos).width > limite, frase.count > 2 {
+            frase = String(frase.dropLast(2)) + "…"
+        }
+        let largura = ceil((frase as NSString).size(withAttributes: atributos).width) + 22
+        let altura: CGFloat = 21
+        let imagem = NSImage(size: NSSize(width: largura, height: altura), flipped: false) { _ in
+            let corpo = NSRect(x: paraDireita ? 6 : 1, y: 1.5, width: largura - 7, height: altura - 3)
+            let forma = NSBezierPath(roundedRect: corpo, xRadius: 8, yRadius: 8)
+            // O bico aponta para o mascote.
+            let bico = NSBezierPath()
+            if paraDireita {
+                bico.move(to: NSPoint(x: 7, y: altura / 2 + 3.5)); bico.line(to: NSPoint(x: 0.5, y: altura / 2 - 1)); bico.line(to: NSPoint(x: 7, y: altura / 2 - 3.5))
+            } else {
+                bico.move(to: NSPoint(x: largura - 7, y: altura / 2 + 3.5)); bico.line(to: NSPoint(x: largura - 0.5, y: altura / 2 - 1)); bico.line(to: NSPoint(x: largura - 7, y: altura / 2 - 3.5))
+            }
+            NSColor.white.setFill()
+            forma.fill()
+            bico.fill()
+            Palco.mata.setStroke()
+            forma.lineWidth = 1.5
+            forma.stroke()
+            bico.lineWidth = 1.5
+            bico.stroke()
+            NSColor.white.setFill()
+            NSRect(x: paraDireita ? 5.5 : largura - 8.5, y: altura / 2 - 2.6, width: 3, height: 5.2).fill()
+            let tamanho = (frase as NSString).size(withAttributes: atributos)
+            (frase as NSString).draw(at: NSPoint(x: corpo.minX + (corpo.width - tamanho.width) / 2, y: (altura - tamanho.height) / 2), withAttributes: atributos)
+            return true
+        }
+        let camada = CALayer()
+        camada.contents = imagem
+        camada.contentsScale = 2
+        camada.bounds = CGRect(x: 0, y: 0, width: largura, height: altura)
+        camada.anchorPoint = CGPoint(x: paraDireita ? 0 : 1, y: 0.5)
+        sem { camada.position = CGPoint(x: paraDireita ? x + 17 : x - 17, y: 14) }
+        palco.addSublayer(camada)
+        balao = camada
+        boa.olhar(esquerda: !paraDireita)
+        boa.gritar()
+        if !Palco.reduzMovimento {
+            camada.add(Palco.mola("transform.scale", de: 0.2, para: 1, rigidez: 420, amortecimento: 18), forKey: "entra")
+        }
+        depois(segundos) { [weak self, weak camada] in
+            guard let camada = camada else { return }
+            CATransaction.begin()
+            CATransaction.setCompletionBlock { camada.removeFromSuperlayer() }
+            let some = CABasicAnimation(keyPath: "opacity")
+            some.fromValue = 1
+            some.toValue = 0
+            some.duration = 0.25
+            camada.opacity = 0
+            camada.add(some, forKey: "sai")
+            CATransaction.commit()
+            if self?.balao === camada { self?.balao = nil }
+        }
     }
 
     /// Para onde estiver (um toque interrompe a caminhada) e conclui o que esperava a chegada.

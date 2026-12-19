@@ -1,0 +1,8 @@
+[
+  { "type": "theme", "use": "palco" },
+  { "type": "escape", "align": "left", "width": 64, "role": "esc" },
+  { "type": "palco", "align": "center" },
+  { "type": "claudeCode", "align": "right", "width": 200 },
+  { "type": "brightness", "align": "right", "width": 96 },
+  { "type": "volume", "align": "right", "width": 96 }
+]

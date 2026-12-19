@@ -52,6 +52,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         reloadOnDefaultConfigChanged()
 
+        // Integrations: channels/, the `toque` command line tool and the toque:// URL scheme.
+        Channels.shared.start()
+        IntegrationScripts.install()
+
         // Themes: examples and schema in themes/, reload when a theme file is saved, keep the menu current.
         ThemeLibrary.installExamples()
         ThemeWatcher.shared.watch(file: TouchBarController.shared.theme.sourceFile)
@@ -88,6 +92,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let item = NSMenuItem(title: NSLocalizedString("Language", bundle: L10n.bundle, comment: "Status menu: app language submenu"), action: nil, keyEquivalent: "")
         item.submenu = submenu
         return item
+    }
+
+    func application(_: NSApplication, open urls: [URL]) {
+        for url in urls { Integrations.handle(url) }
     }
 
     func applicationShouldTerminate(_: NSApplication) -> NSApplication.TerminateReply {
@@ -235,6 +243,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(withTitle: NSLocalizedString("Edit Preset File…", bundle: L10n.bundle, comment: "Status menu"), action: #selector(openPreferences(_:)), keyEquivalent: "")
         menu.addItem(withTitle: NSLocalizedString("Open preset", bundle: L10n.bundle, comment: "Status menu"), action: #selector(openPreset(_:)), keyEquivalent: "O")
         menu.addItem(themeMenuItem())
+        menu.addItem(claudeMenuItem())
         if Self.hasUpdateFeed {
             menu.addItem(withTitle: NSLocalizedString("Check for Updates...", bundle: L10n.bundle, comment: "Status menu"), action: #selector(SPUStandardUpdaterController.checkForUpdates(_:)), keyEquivalent: "").target = updaterController
         }

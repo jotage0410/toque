@@ -84,6 +84,14 @@ extension ItemType {
             return "com.toxblh.mtmr.volumeCord."
         case .palco:
             return "com.toxblh.mtmr.palco."
+        case .channel:
+            return "com.toxblh.mtmr.channel."
+        case .claudeCode:
+            return "com.toxblh.mtmr.claudeCode."
+        case .askClaude:
+            return "com.toxblh.mtmr.askClaude."
+        case .httpJson:
+            return "com.toxblh.mtmr.httpJson."
         }
     }
 }
@@ -516,6 +524,14 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
             barItem = VolumeCordBarItem(identifier: identifier)
         case .palco:
             barItem = PalcoBarItem(identifier: identifier)
+        case let .channel(id: id, placeholder: placeholder):
+            barItem = ChannelBarItem(identifier: identifier, channel: id, placeholder: placeholder)
+        case .claudeCode:
+            barItem = ClaudeCodeBarItem(identifier: identifier)
+        case let .askClaude(title: title, prompt: prompt, model: model, input: input, output: output):
+            barItem = AskClaudeBarItem(identifier: identifier, title: title, prompt: prompt, model: model, input: input, output: output)
+        case let .httpJson(url: url, path: path, format: format, decimals: decimals, refreshInterval: interval):
+            barItem = HTTPJSONBarItem(identifier: identifier, url: url, path: path, format: format, decimals: decimals, interval: interval)
         case let .staticButton(title: title):
             barItem = CustomButtonTouchBarItem(identifier: identifier, title: title)
         case let .appleScriptTitledButton(source: source, refreshInterval: interval, alternativeImages: alternativeImages):

@@ -40,7 +40,7 @@ class CustomButtonTouchBarItem: NSCustomTouchBarItem, NSGestureRecognizerDelegat
     }
     var finishViewConfiguration: ()->() = {}
     
-    private var button: NSButton!
+    private(set) var button: NSButton!
     private var longClick: LongPressGestureRecognizer!
     private var multiClick: MultiClickGestureRecognizer!
 

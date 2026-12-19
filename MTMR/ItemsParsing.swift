@@ -204,6 +204,11 @@ enum ItemType: Decodable {
     case volumeCord
     /// Manda Boa, proposta G: mandaboa.com and the mascot across the free middle of the bar.
     case palco
+    /// Integrations (IntegrationBarItems.swift).
+    case channel(id: String, placeholder: String)
+    case claudeCode
+    case askClaude(title: String, prompt: String, model: String?, input: String, output: String)
+    case httpJson(url: String, path: String, format: String, decimals: Int?, refreshInterval: Double)
 
     private enum CodingKeys: String, CodingKey {
         case type
@@ -240,6 +245,14 @@ enum ItemType: Decodable {
         case volumes
         case device
         case style
+        case id
+        case prompt
+        case model
+        case input
+        case output
+        case path
+        case format
+        case decimals
     }
 
     enum ItemTypeRaw: String, Decodable {
@@ -275,6 +288,10 @@ enum ItemType: Decodable {
         case theme
         case volumeCord
         case palco
+        case channel
+        case claudeCode
+        case askClaude
+        case httpJson
     }
 
     init(from decoder: Decoder) throws {
@@ -422,6 +439,30 @@ enum ItemType: Decodable {
 
         case .palco:
             self = .palco
+
+        case .channel:
+            let id = try container.decode(String.self, forKey: .id)
+            let placeholder = try container.decodeIfPresent(String.self, forKey: .title) ?? ""
+            self = .channel(id: id, placeholder: placeholder)
+
+        case .claudeCode:
+            self = .claudeCode
+
+        case .askClaude:
+            let title = try container.decodeIfPresent(String.self, forKey: .title) ?? "Claude"
+            let prompt = try container.decodeIfPresent(String.self, forKey: .prompt) ?? "Improve this text, keep its language: {text}"
+            let model = try container.decodeIfPresent(String.self, forKey: .model)
+            let input = try container.decodeIfPresent(String.self, forKey: .input) ?? "selection"
+            let output = try container.decodeIfPresent(String.self, forKey: .output) ?? "clipboard"
+            self = .askClaude(title: title, prompt: prompt, model: model, input: input, output: output)
+
+        case .httpJson:
+            let url = try container.decode(String.self, forKey: .url)
+            let path = try container.decodeIfPresent(String.self, forKey: .path) ?? ""
+            let format = try container.decodeIfPresent(String.self, forKey: .format) ?? "{value}"
+            let decimals = try container.decodeIfPresent(Int.self, forKey: .decimals)
+            let interval = try container.decodeIfPresent(Double.self, forKey: .refreshInterval) ?? 300
+            self = .httpJson(url: url, path: path, format: format, decimals: decimals, refreshInterval: interval)
         }
     }
 }
@@ -462,6 +503,8 @@ struct Action: Decodable {
         case appleScript
         case shellScript
         case openUrl
+        /// Runs a shortcut of the Shortcuts app by name: {"action": "shortcut", "shortcut": "Lights Off"}.
+        case shortcut
     }
     
     enum CodingKeys: String, CodingKey {
@@ -473,6 +516,7 @@ struct Action: Decodable {
         case executablePath
         case shellArguments
         case url
+        case shortcut
     }
     
     let trigger: Trigger
@@ -510,6 +554,10 @@ struct Action: Decodable {
         case .some(.openUrl):
             let url = try container.decode(String.self, forKey: .url)
             value = .openUrl(url: url)
+
+        case .some(.shortcut):
+            let name = try container.decode(String.self, forKey: .shortcut)
+            value = .shellScript(executable: "/usr/bin/shortcuts", parameters: ["run", name])
         case .none:
             value = .none
         }
@@ -539,6 +587,7 @@ enum LegacyActionType: Decodable {
         case executablePath
         case shellArguments
         case url
+        case shortcut
     }
 
     private enum ActionTypeRaw: String, Decodable {
@@ -548,6 +597,8 @@ enum LegacyActionType: Decodable {
         case appleScript
         case shellScript
         case openUrl
+        /// Runs a shortcut of the Shortcuts app by name: {"action": "shortcut", "shortcut": "Lights Off"}.
+        case shortcut
     }
 
     init(from decoder: Decoder) throws {
@@ -580,6 +631,10 @@ enum LegacyActionType: Decodable {
         case .some(.openUrl):
             let url = try container.decode(String.self, forKey: .url)
             self = .openUrl(url: url)
+
+        case .some(.shortcut):
+            let name = try container.decode(String.self, forKey: .shortcut)
+            self = .shellScript(executable: "/usr/bin/shortcuts", parameters: ["run", name])
 
         case .none:
             self = .none
