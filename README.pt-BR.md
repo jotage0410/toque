@@ -39,8 +39,14 @@ A Touch Bar é uma faixa de vidro que podia ser qualquer coisa e quase sempre mo
 O Toque deixa ela com a sua cara:
 
 - **Desenhe como uma página web, veja como um app nativo.** Um tema é um JSON pequeno: cores, fonte,
-  cantos, padrão de fundo, o jeito como as coisas se mexem. Salvou, a barra se redesenha na hora. Vêm vinte
-  temas na [galeria](docs/gallery.md), e *Theme → New Theme from Current…* faz uma cópia para você começar.
+  cantos, material, o jeito como as coisas se mexem. Salvou, a barra se redesenha na hora. São mais de
+  trinta temas na [galeria](docs/gallery.md), e *Theme → New Theme from Current…* faz uma cópia para você
+  começar.
+- **Materiais premium.** Vidro líquido com luz na borda de cima e contorno em gradiente, um visual Native
+  igual ao da Touch Bar da Apple, vidro fosco, contorno fino ou cor chapada, na barra toda ou num botão só.
+- **RGB com bom gosto.** Um arco-íris que corre em volta das teclas, ondas, aurora, respiração, estrelas,
+  uma onda saindo do dedo ou teclas que acendem ao toque. Desenhado na placa de vídeo (cerca de 1 % de
+  CPU), e descansa no Pouca Energia e com Reduzir movimento.
 - **Movimento com personalidade.** Toques que amassam como gelatina e sliders que esticam (Elástica), ou um
   palco onde um mascote anda pela barra e fala quando algo acontece (Palco).
 - **Claude Code debaixo dos dedos.** Veja se a sessão está pensando, rodando uma ferramenta, esperando
@@ -58,10 +64,11 @@ O Toque deixa ela com a sua cara:
   MTMR importada na primeira abertura. Em português, inglês e chinês simplificado.
 
 <p align="center">
-  <img src="docs/images/themes/halftone.png" alt="Tema Halftone" width="100%"><br>
-  <img src="docs/images/themes/velvet.png" alt="Tema Velvet" width="100%"><br>
-  <img src="docs/images/themes/blueprint.png" alt="Tema Blueprint" width="100%"><br>
-  <img src="docs/images/themes/mainframe.png" alt="Tema Mainframe" width="100%"><br>
+  <img src="docs/images/themes/native.png" alt="Tema Native, perto da Touch Bar da Apple" width="100%"><br>
+  <img src="docs/images/themes/liquid-glass.png" alt="Tema Liquid Glass" width="100%"><br>
+  <img src="docs/images/themes/liquid-glass-light.png" alt="Tema Liquid Glass Light" width="100%"><br>
+  <img src="docs/images/themes/minimal.png" alt="Tema Minimal" width="100%"><br>
+  <img src="docs/images/effects/rgb.gif" alt="Tema RGB: um arco-íris corre em volta de cada tecla" width="100%"><br>
   <sub>Capturas de uma Touch Bar de verdade. Mais na <a href="docs/gallery.md">galeria</a>.</sub>
 </p>
 
@@ -104,21 +111,18 @@ Um tema inteiro pode ser deste tamanho:
 ```json
 {
   "$schema": "../theme.schema.json",
-  "name": "Sunset",
-  "background": "#2B1B3D",
-  "buttonBackground": "#FF7A5926",
-  "textColor": "#FFE8D6",
-  "borderColor": "#FF7A59",
-  "cornerRadius": 12,
-  "pattern": "dots",
-  "font": "Avenir Next",
-  "motion": "elastica"
+  "name": "Dusk",
+  "material": "liquidGlass",
+  "backgroundGradient": ["#6B4A8E", "#2C2556", "#11131F"],
+  "backgroundAngle": 0,
+  "textColor": "#FFFFFF",
+  "cornerRadius": 10
 }
 ```
 
-![O tema Sunset numa Touch Bar de verdade](docs/images/sunset.png)
+![O tema Dusk numa Touch Bar de verdade](docs/images/themes/dusk.png)
 
-Salve como `themes/sunset.json`, escolha no menu **Theme** e continue editando: a barra acompanha cada
+Salve como `themes/dusk.json`, escolha no menu **Theme** e continue editando: a barra acompanha cada
 salvamento. Todas as chaves estão em [docs/themes.md](docs/themes.md), e o JSON schema dá autocompletar no
 seu editor. Barras de exemplo ficam em [examples/presets](examples/presets).
 

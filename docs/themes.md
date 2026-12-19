@@ -3,8 +3,8 @@
 A theme is a JSON file. Toque reads it, draws the bar with it, and **redraws the moment you save** — keep
 the file open in your editor and the Touch Bar beside it.
 
-![Sunset](images/sunset.png)
-![Midnight](images/midnight.png)
+![Liquid Glass](images/themes/liquid-glass.png)
+![Native](images/themes/native.png)
 
 ## Where themes live
 

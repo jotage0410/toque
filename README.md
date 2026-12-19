@@ -39,9 +39,15 @@ The Touch Bar was a strip of glass that could have been anything, and mostly sho
 Toque makes it yours:
 
 - **Design it like a web page, see it like a native app.** A theme is a small JSON file: colours, font,
-  corners, a background pattern, the way things move. Save the file and the bar redraws on the spot.
-  Twenty themes ship in the [gallery](docs/gallery.md), and *Theme → New Theme from Current…* gives you a
+  corners, a material, the way things move. Save the file and the bar redraws on the spot. More than
+  thirty themes ship in the [gallery](docs/gallery.md), and *Theme → New Theme from Current…* gives you a
   copy to start from.
+- **Premium materials.** Liquid Glass with a light along the top edge and a gradient rim, a Native look
+  that matches Apple's own Touch Bar, frosted glass, hairline outlines or flat colour, for the whole bar
+  or a single button.
+- **RGB, done with taste.** A spectrum that runs around the keys, waves, aurora, breathing, starlight,
+  a ripple from your finger or keys that light up as you touch them. Drawn on the GPU (about 1 % CPU),
+  and they rest on Low Power Mode and with Reduce Motion.
 - **Motion with personality.** Presses that squash like jelly and sliders that stretch (Elástica), or a
   stage where a mascot walks the bar and speaks up when something happens (Palco).
 - **Claude Code under your fingers.** See whether a session is thinking, running a tool, waiting for you
@@ -58,10 +64,11 @@ Toque makes it yours:
   first launch. In English, Português and 简体中文.
 
 <p align="center">
-  <img src="docs/images/themes/halftone.png" alt="Halftone theme" width="100%"><br>
-  <img src="docs/images/themes/velvet.png" alt="Velvet theme" width="100%"><br>
-  <img src="docs/images/themes/blueprint.png" alt="Blueprint theme" width="100%"><br>
-  <img src="docs/images/themes/mainframe.png" alt="Mainframe theme" width="100%"><br>
+  <img src="docs/images/themes/native.png" alt="Native theme, close to Apple's own Touch Bar" width="100%"><br>
+  <img src="docs/images/themes/liquid-glass.png" alt="Liquid Glass theme" width="100%"><br>
+  <img src="docs/images/themes/liquid-glass-light.png" alt="Liquid Glass Light theme" width="100%"><br>
+  <img src="docs/images/themes/minimal.png" alt="Minimal theme" width="100%"><br>
+  <img src="docs/images/effects/rgb.gif" alt="RGB theme: a spectrum runs around every key" width="100%"><br>
   <sub>Real captures from a Touch Bar. More in the <a href="docs/gallery.md">gallery</a>.</sub>
 </p>
 
@@ -105,21 +112,18 @@ A whole theme can be this small:
 ```json
 {
   "$schema": "../theme.schema.json",
-  "name": "Sunset",
-  "background": "#2B1B3D",
-  "buttonBackground": "#FF7A5926",
-  "textColor": "#FFE8D6",
-  "borderColor": "#FF7A59",
-  "cornerRadius": 12,
-  "pattern": "dots",
-  "font": "Avenir Next",
-  "motion": "elastica"
+  "name": "Dusk",
+  "material": "liquidGlass",
+  "backgroundGradient": ["#6B4A8E", "#2C2556", "#11131F"],
+  "backgroundAngle": 0,
+  "textColor": "#FFFFFF",
+  "cornerRadius": 10
 }
 ```
 
-![The Sunset theme on a real Touch Bar](docs/images/sunset.png)
+![The Dusk theme on a real Touch Bar](docs/images/themes/dusk.png)
 
-Save it as `themes/sunset.json`, pick it in the **Theme** menu and keep editing: the bar follows every
+Save it as `themes/dusk.json`, pick it in the **Theme** menu and keep editing: the bar follows every
 save. Every key is in [docs/themes.md](docs/themes.md), and the JSON schema gives your editor
 autocompletion. Example bars live in [examples/presets](examples/presets).
 
