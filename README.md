@@ -1,56 +1,93 @@
-# Toque
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="Resources/Brand/logo-dark.svg">
+    <img src="Resources/Brand/logo.svg" alt="Toque" width="280">
+  </picture>
+</p>
 
-**A Touch Bar you can design.** Toque turns the Touch Bar of your MacBook Pro into a bar of your own:
-themes you write in a few lines of JSON and see change the moment you save, buttons that run anything,
-and live integrations — Claude Code, your CI, any script or JSON API — right under your fingers.
+<h3 align="center">A Touch Bar you can design.</h3>
 
-[Português](README.pt-BR.md) · [Themes](docs/themes.md) · [Integrations](docs/integrations.md) ·
-[Widgets](docs/widgets.md) · [Changelog](CHANGELOG.md)
+<p align="center">
+  Themes you write in a few lines of JSON and watch change as you save. Buttons that run anything.<br>
+  Claude Code, your CI and any script or API, right under your fingers. Free and open source.
+</p>
 
-![The Palco theme on a real Touch Bar: the mascot walks the bar and speaks up when something happens](docs/images/palco-toast.png)
+<p align="center">
+  <a href="https://github.com/jotage0410/toque/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/jotage0410/toque/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-0E0F13"></a>
+  <img alt="macOS 12 or later" src="https://img.shields.io/badge/macOS-12%2B-0E0F13">
+  <img alt="Apple silicon and Intel" src="https://img.shields.io/badge/Apple%20silicon%20%2B%20Intel-universal-0E0F13">
+</p>
 
-![A developer bar: Claude Code needs you, CI is green, an answer from Claude, and Ask Claude buttons](docs/images/claude-dev.png)
+<p align="center">
+  <a href="https://jotage0410.github.io/toque/"><b>Website</b></a> ·
+  <a href="docs/gallery.md"><b>Theme gallery</b></a> ·
+  <a href="docs/themes.md">Themes</a> ·
+  <a href="docs/integrations.md">Integrations</a> ·
+  <a href="docs/widgets.md">Widgets</a> ·
+  <a href="ROADMAP.md">Roadmap</a> ·
+  <a href="README.pt-BR.md">Português</a>
+</p>
 
-## What you get
+<p align="center">
+  <img src="docs/images/hero.gif" alt="A real Touch Bar switching between Toque themes, then the Palco theme with its mascot announcing that the build passed" width="100%">
+</p>
 
-- **Themes as files, live.** A theme is a JSON file in `themes/`. Change a colour, a font, a pattern or the
-  motion and the bar redraws as soon as you save. Seven themes ship with the app; *Theme → New Theme from
-  Current…* copies the one you use so you can start from it.
-- **Motion with personality.** Springy presses and sliders (Elástica), or a mascot that walks the bar,
-  reacts to volume and brightness and speaks up when something happens (Palco).
-- **Claude Code on the bar.** See at a glance whether a session is thinking, using a tool, waiting for you
-  or done. The bar blinks and taps your finger when Claude needs you; one tap brings its terminal forward.
-- **Ask Claude from anywhere.** A button sends the selected text to Claude with your prompt ("fix the
-  grammar", "translate", "explain") and puts the answer back in place.
-- **Channels: anything can talk to the bar.** `toque set deploy "live" --icon checkmark.circle.fill`
-  from a script, a cron job or a `toque://` link, and the bar shows it.
-- **Any JSON, any shortcut.** Show a value from any API (`httpJson`) and run any Shortcuts shortcut from a
-  button.
-- Everything from MTMR is still here: 35+ widgets (media, battery, AirPods, weather, calendar, Pomodoro,
-  network, eject, Sidecar…), gestures, groups and the visual Customizer.
+## Why Toque
 
-| Claude is thinking | Using a tool | Needs you | Done |
+The Touch Bar was a strip of glass that could have been anything, and mostly showed the same buttons.
+Toque makes it yours:
+
+- **Design it like a web page, see it like a native app.** A theme is a small JSON file: colours, font,
+  corners, a background pattern, the way things move. Save the file and the bar redraws on the spot.
+  Twenty themes ship in the [gallery](docs/gallery.md), and *Theme → New Theme from Current…* gives you a
+  copy to start from.
+- **Motion with personality.** Presses that squash like jelly and sliders that stretch (Elástica), or a
+  stage where a mascot walks the bar and speaks up when something happens (Palco).
+- **Claude Code under your fingers.** See whether a session is thinking, running a tool, waiting for you
+  or done. When Claude needs you, the bar blinks and taps your finger; one tap brings its terminal
+  forward. Ask Claude buttons fix, translate or explain the selected text in any app.
+- **Anything can talk to the bar.** `toque set deploy "live" --icon checkmark.circle.fill` from a script, a
+  cron job or a `toque://` link, and it shows up. Pull a value from any JSON API, run any Shortcut.
+- **No Touch Bar? It lives on your screen.** Press ⌃⌥⌘T and the same bar floats above the Dock, on any
+  Mac, with your theme and your buttons.
+- **Starts in a minute.** A welcome window asks for the one permission it needs, offers a starting bar
+  (Essential, Developer, Media) and a theme, and keeps a backup of whatever you had.
+- **Everything MTMR did, still here.** 35+ widgets (media, battery, AirPods, weather, calendar, Pomodoro,
+  network, eject, Sidecar…), gestures, groups, the visual Customizer, and your MTMR preset imported on
+  first launch. In English, Português and 简体中文.
+
+<p align="center">
+  <img src="docs/images/themes/halftone.png" alt="Halftone theme" width="100%"><br>
+  <img src="docs/images/themes/velvet.png" alt="Velvet theme" width="100%"><br>
+  <img src="docs/images/themes/blueprint.png" alt="Blueprint theme" width="100%"><br>
+  <img src="docs/images/themes/mainframe.png" alt="Mainframe theme" width="100%"><br>
+  <sub>Real captures from a Touch Bar. More in the <a href="docs/gallery.md">gallery</a>.</sub>
+</p>
+
+| Claude is thinking | Running a tool | Needs you | Done |
 | --- | --- | --- | --- |
-| ![Thinking](docs/images/claude-thinking.png) | ![Using a tool](docs/images/claude-tool.png) | ![Needs you](docs/images/claude-needs-you.png) | ![Done](docs/images/claude-done.png) |
+| ![Thinking](docs/images/claude-thinking.png) | ![Running a tool](docs/images/claude-tool.png) | ![Needs you](docs/images/claude-needs-you.png) | ![Done](docs/images/claude-done.png) |
 
 ## Install
 
-Toque is young: for now you build it yourself. Signed and notarized builds come with the first release.
+Toque is young: build it from source for now. Signed, notarized downloads and `brew install --cask toque`
+arrive with the first release (see [releasing](docs/releasing.md)).
 
 ```bash
 git clone https://github.com/jotage0410/toque.git
 cd toque
-xcodebuild -project Toque.xcodeproj -scheme Toque -configuration Release \
-  -derivedDataPath build CODE_SIGN_IDENTITY="-" build
-open build/Build/Products/Release/Toque.app
+./build.sh run
 ```
 
-Move `Toque.app` to `/Applications` and allow it in **System Settings → Privacy & Security →
-Accessibility**; it needs that to send keys such as Esc and the media keys. If you used MTMR, quit it
-first: Toque imports your MTMR preset, fonts and images on its first launch.
+`./build.sh run` builds a debug copy and opens it (`./build.sh help` lists the other commands, such as
+`release` and `dmg`). Move
+`Toque.app` to `/Applications` to keep it. The welcome window walks you through the Accessibility
+permission, which Toque needs to send keys such as Esc and the media keys. If you used MTMR, quit it
+first: Toque brings your preset, fonts and images along.
 
-Requirements: a MacBook Pro with a Touch Bar and macOS 12 or later. Developed and tested on macOS 27 with
-an M2.
+Requirements: macOS 12 or later. A MacBook Pro with a Touch Bar, or any Mac with the bar on screen.
+Developed and tested on macOS 27 with an M2.
 
 ## Make it yours
 
@@ -58,7 +95,7 @@ Everything lives in `~/Library/Application Support/Toque/`:
 
 | File | What it is |
 | --- | --- |
-| `items.json` | your bar: which items, where, how wide (*Open preset* in the menu opens it) |
+| `items.json` | your bar: which items, where, how wide (*Open preset* in the menu) |
 | `themes/*.json` | your themes; `themes/examples/` has the built-in ones to copy from |
 | `channels/*.json` | values that scripts and apps put on the bar |
 | `bin/toque` | the command line tool |
@@ -83,10 +120,8 @@ A whole theme can be this small:
 ![The Sunset theme on a real Touch Bar](docs/images/sunset.png)
 
 Save it as `themes/sunset.json`, pick it in the **Theme** menu and keep editing: the bar follows every
-save. All keys are in [docs/themes.md](docs/themes.md), and the schema gives your editor autocompletion.
-
-Example bars are in [examples/presets](examples/presets): a developer bar with Claude Code and CI, a status
-board, and Palco.
+save. Every key is in [docs/themes.md](docs/themes.md), and the JSON schema gives your editor
+autocompletion. Example bars live in [examples/presets](examples/presets).
 
 ## Integrations in one minute
 
@@ -102,25 +137,40 @@ toque toast "Coffee time"
 open -g "toque://theme?use=midnight"
 ```
 
-`toque` is in `~/Library/Application Support/Toque/bin/`; add that folder to your `PATH` or call it by its
-full path.
+`toque` lives in `~/Library/Application Support/Toque/bin/`; add it to your `PATH` or call it by its full
+path.
 
-Claude Code: add `{"type": "claudeCode"}` to your bar and choose **Claude Code → Install Hooks in Claude
-Code…** in the menu. Ask Claude buttons need the [Claude Code CLI](https://docs.claude.com/en/docs/claude-code)
-signed in (run `claude`, then `/login`). Details in [docs/integrations.md](docs/integrations.md).
+**Claude Code:** add `{"type": "claudeCode"}` to your bar and choose **Claude Code → Install Hooks in
+Claude Code…** in the menu. It only reports status: Toque never answers or approves anything for Claude.
+**Ask Claude** buttons use the [Claude Code CLI](https://docs.claude.com/en/docs/claude-code) you already
+have, with no tools and no saved session, so there is no API key to manage. Details in
+[docs/integrations.md](docs/integrations.md).
+
+## Documentation
+
+| | |
+| --- | --- |
+| [Themes](docs/themes.md) · [Gallery](docs/gallery.md) | every theme key, fonts, motion, sharing a theme |
+| [Integrations](docs/integrations.md) | channels, `toque`, `toque://`, Claude Code, Ask Claude, JSON, Shortcuts, the bar on screen |
+| [Widgets](docs/widgets.md) | every item type, parameter and action |
+| [FAQ](docs/faq.md) | permissions, MTMR, no Touch Bar, troubleshooting |
+| [Architecture](docs/ARCHITECTURE.md) | how the code is laid out and where to change what |
+| [Releasing](docs/releasing.md) | signing, notarization, Sparkle and Homebrew |
 
 ## Contributing
 
-Bug reports, themes and widgets are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Please read the
+Bug reports, themes and widgets are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[roadmap](ROADMAP.md). A new theme is a single JSON file and a capture; the
+[theme submission](.github/ISSUE_TEMPLATE/theme_submission.yml) form takes it from there. Please read the
 [Code of Conduct](CODE_OF_CONDUCT.md), and report security problems privately as described in
-[SECURITY.md](SECURITY.md).
+[SECURITY.md](SECURITY.md). How decisions are made: [GOVERNANCE.md](GOVERNANCE.md).
 
 ## Credits
 
 Toque is a fork of [MTMR — My TouchBar My Rules](https://github.com/Toxblh/MTMR) by Anton Palgunov and its
-contributors. Thank you for years of work on the best open Touch Bar app. See [NOTICE.md](NOTICE.md).
+contributors. Thank you for years of work on the best open Touch Bar app. Third-party notices are in
+[NOTICE.md](NOTICE.md).
 
 ## License
 
-[MIT](LICENSE). The Palco mascot and the Manda Boa name and logo belong to Manda Boa; see
-[NOTICE.md](NOTICE.md).
+[MIT](LICENSE). The Palco mascot and the Manda Boa name belong to Manda Boa; see [NOTICE.md](NOTICE.md).
