@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Toque: a Touch Bar you can design</title>
+  <meta name="description" content="Toque is a free, open-source app for the MacBook Pro Touch Bar. Write themes in a few lines of JSON, run anything from a button and see Claude Code at a glance.">
+  <link rel="canonical" href="https://jotage0410.github.io/toque/">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ECEDEF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1B1C1F" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="assets/favicon.png" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Toque">
+  <meta property="og:title" content="Toque: a Touch Bar you can design">
+  <meta property="og:description" content="Themes in a few lines of JSON, buttons that run anything, and Claude Code under your fingers. Free and open source.">
+  <meta property="og:url" content="https://jotage0410.github.io/toque/">
+  <meta property="og:image" content="https://jotage0410.github.io/toque/assets/social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Toque on a MacBook Pro Touch Bar">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Toque: a Touch Bar you can design">
+  <meta name="twitter:description" content="Themes in a few lines of JSON, buttons that run anything, and Claude Code under your fingers. Free and open source.">
+  <meta name="twitter:image" content="https://jotage0410.github.io/toque/assets/social-preview.png">
+
+  <link rel="stylesheet" href="styles.css">
+  <script src="main.js" defer></script>
+</head>
+<body>
+<!--
+  Toque website. Plain HTML, CSS and a little JavaScript: no build step.
+  Publish this folder as it is (GitHub Pages). Icons are from Lucide (ISC), see assets/LICENSE-lucide.txt.
+  Fonts are the visitor's system fonts.
+-->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="logo" viewBox="0 0 664.82 128"><path fill="currentColor" d="M8.13 66.18L44.9 66.18C53.66 66.18 60.71 67.59 66.86 70.28C71.71 72.41 75.68 75.07 81.23 79.6C81.98 80.21 85.17 82.86 86.02 83.56C86.83 84.21 87.55 84.79 88.26 85.35C102.51 96.48 122.5 96.48 136.75 85.35C137.45 84.79 138.18 84.21 138.98 83.56C139.84 82.86 143.03 80.21 143.77 79.6C149.32 75.07 153.29 72.41 158.15 70.28C164.3 67.59 171.35 66.18 180.11 66.18L216.87 66.18C220.54 66.18 223.52 63.2 223.52 59.53C223.52 55.87 220.54 52.89 216.87 52.89L180.11 52.89C169.55 52.89 160.69 54.68 152.82 58.11C146.65 60.82 141.77 64.09 135.37 69.32C134.57 69.97 131.39 72.61 130.59 73.26C129.85 73.86 129.19 74.39 128.57 74.88C119.13 82.25 105.88 82.25 96.44 74.88C95.81 74.39 95.16 73.86 94.42 73.26C93.62 72.61 90.43 69.97 89.64 69.32C83.23 64.09 78.36 60.82 72.18 58.11C64.32 54.68 55.46 52.89 44.9 52.89L8.13 52.89C4.46 52.89 1.49 55.87 1.49 59.53C1.49 63.2 4.46 66.18 8.13 66.18Z"/><path fill="#FF6224" d="M132.43 54.32C132.43 65.32 123.51 74.24 112.5 74.24C101.5 74.24 92.58 65.32 92.58 54.32C92.58 43.31 101.5 34.39 112.5 34.39C123.51 34.39 132.43 43.31 132.43 54.32Z"/><path fill="currentColor" d="M283.05 7.81L283.05 72.56C283.05 85.92 293.88 96.74 307.24 96.74L313.19 96.74C316.68 96.74 319.52 93.91 319.52 90.42C319.52 86.93 316.68 84.09 313.19 84.09L307.24 84.09C300.87 84.09 295.7 78.93 295.7 72.56L295.7 7.81C295.7 4.32 292.87 1.49 289.38 1.49C285.88 1.49 283.05 4.32 283.05 7.81ZM273 34.98L313.19 34.98C316.68 34.98 319.52 32.14 319.52 28.65C319.52 25.16 316.68 22.33 313.19 22.33L273 22.33C269.51 22.33 266.68 25.16 266.68 28.65C266.68 32.14 269.51 34.98 273 34.98ZM389.47 59.53C389.47 73.92 377.81 85.58 363.42 85.58C349.04 85.58 337.38 73.92 337.38 59.53C337.38 45.15 349.04 33.49 363.42 33.49C377.81 33.49 389.47 45.15 389.47 59.53ZM402.12 59.53C402.12 38.16 384.8 20.84 363.42 20.84C342.05 20.84 324.73 38.16 324.73 59.53C324.73 80.91 342.05 98.23 363.42 98.23C384.8 98.23 402.12 80.91 402.12 59.53ZM476.54 59.53C476.54 73.92 464.88 85.58 450.49 85.58C436.11 85.58 424.45 73.92 424.45 59.53C424.45 45.15 436.11 33.49 450.49 33.49C464.88 33.49 476.54 45.15 476.54 59.53ZM489.19 59.53C489.19 38.16 471.87 20.84 450.49 20.84C429.12 20.84 411.8 38.16 411.8 59.53C411.8 80.91 429.12 98.23 450.49 98.23C471.87 98.23 489.19 80.91 489.19 59.53ZM476.54 28.65L476.54 120.19C476.54 123.68 479.37 126.51 482.87 126.51C486.36 126.51 489.19 123.68 489.19 120.19L489.19 28.65C489.19 25.16 486.36 22.33 482.87 22.33C479.37 22.33 476.54 25.16 476.54 28.65ZM501.84 28.65L501.84 61.77C501.84 81.91 518.17 98.23 538.31 98.23C558.45 98.23 574.77 81.91 574.77 61.77L574.77 28.65C574.77 25.16 571.94 22.33 568.45 22.33C564.95 22.33 562.12 25.16 562.12 28.65L562.12 61.77C562.12 74.92 551.46 85.58 538.31 85.58C525.15 85.58 514.49 74.92 514.49 61.77L514.49 28.65C514.49 25.16 511.66 22.33 508.17 22.33C504.67 22.33 501.84 25.16 501.84 28.65ZM562.12 61.77L562.12 90.42C562.12 93.91 564.95 96.74 568.45 96.74C571.94 96.74 574.77 93.91 574.77 90.42L574.77 61.77C574.77 58.27 571.94 55.44 568.45 55.44C564.95 55.44 562.12 58.27 562.12 61.77ZM592.26 65.86L657 65.86C660.5 65.86 663.33 63.03 663.33 59.53C663.33 41.26 650.55 25.48 632.68 21.68C614.81 17.88 596.71 27.1 589.28 43.8C581.85 60.49 587.1 80.1 601.89 90.84C616.67 101.58 636.95 100.52 650.53 88.29C653.12 85.96 653.33 81.96 650.99 79.36C648.66 76.76 644.66 76.55 642.06 78.89C632.92 87.12 619.27 87.84 609.32 80.61C599.37 73.38 595.84 60.18 600.84 48.94C605.84 37.71 618.02 31.5 630.05 34.06C642.08 36.61 650.68 47.24 650.68 59.53L657 53.21L592.26 53.21C588.77 53.21 585.93 56.04 585.93 59.53C585.93 63.03 588.77 65.86 592.26 65.86Z"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/></symbol>
+    <symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-volume-2" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></symbol>
+    <symbol id="i-spell-check" viewBox="0 0 24 24"><path d="m6 16 6-12 6 12"/><path d="M8 12h8"/><path d="m16 20 2 2 4-4"/></symbol>
+    <symbol id="i-message-circle-question-mark" viewBox="0 0 24 24"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="i-braces" viewBox="0 0 24 24"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+    <symbol id="i-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4"/><path d="M12 16V8"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap nav-row">
+    <a class="brand" href="#top" aria-label="Toque, back to top">
+      <svg class="logo" viewBox="0 0 664.82 128" aria-hidden="true"><use href="#logo"/></svg>
+    </a>
+    <nav aria-label="Sections">
+      <ul class="nav-links">
+        <li><a href="#themes">Themes</a></li>
+        <li><a href="#claude">Claude Code</a></li>
+        <li><a href="#integrations">Integrations</a></li>
+        <li><a href="#install">Install</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn-ghost btn-sm nav-gh" href="https://github.com/jotage0410/toque">
+      <svg class="ic" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span>
+    </a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- Hero -->
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <h1 id="hero-title" class="hero-title">A Touch Bar you can design.</h1>
+      <div class="hero-side">
+        <p class="hero-lede">Themes in a few lines of JSON, buttons that run anything, and Claude Code under your fingers. Free and open source.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#install">Get Toque</a>
+          <a class="btn btn-ghost" href="https://github.com/jotage0410/toque">
+            <svg class="ic" aria-hidden="true"><use href="#i-github"/></svg>Source on GitHub
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="deck-scroller" data-deck-scroller>
+      <div class="deck" role="group" aria-label="A MacBook Pro keyboard with Toque running on its Touch Bar">
+        <div class="deck-case">
+          <div class="keys">
+            <div class="tbar-slot">
+              <div class="tbar tbar-media" data-hero-bar>
+                <video class="tbar-video" muted loop playsinline preload="metadata" poster="assets/hero-poster.png"
+                       aria-label="Toque on a real Touch Bar, switching between the Halftone, Poster, Porcelain and Palco themes">
+                  <source src="assets/hero.mp4" type="video/mp4">
+                </video>
+                <img class="tbar-img" src="assets/hero-poster.png" width="2008" height="60" hidden
+                     alt="Toque on a real Touch Bar with the Halftone theme: esc, a passing build, Claude, search, dark mode, play and two sliders">
+              </div>
+            </div>
+            <span class="touch-id" aria-hidden="true"></span>
+
+            <span class="k" aria-hidden="true"><b>~</b><b>`</b></span>
+            <span class="k" aria-hidden="true"><b>!</b><b>1</b></span>
+            <span class="k" aria-hidden="true"><b>@</b><b>2</b></span>
+            <span class="k" aria-hidden="true"><b>#</b><b>3</b></span>
+            <span class="k" aria-hidden="true"><b>$</b><b>4</b></span>
+            <span class="k" aria-hidden="true"><b>%</b><b>5</b></span>
+            <span class="k" aria-hidden="true"><b>^</b><b>6</b></span>
+            <span class="k" aria-hidden="true"><b>&amp;</b><b>7</b></span>
+            <span class="k" aria-hidden="true"><b>*</b><b>8</b></span>
+            <span class="k" aria-hidden="true"><b>(</b><b>9</b></span>
+            <span class="k" aria-hidden="true"><b>)</b><b>0</b></span>
+            <span class="k" aria-hidden="true"><b>_</b><b>-</b></span>
+            <span class="k" aria-hidden="true"><b>+</b><b>=</b></span>
+            <span class="k k-mod k-right k-15" aria-hidden="true"><b>delete</b></span>
+
+            <span class="k k-mod k-15" aria-hidden="true"><b>tab</b></span>
+            <span class="k k-1" aria-hidden="true"><b>Q</b></span>
+            <span class="k k-1" aria-hidden="true"><b>W</b></span>
+            <span class="k k-1" aria-hidden="true"><b>E</b></span>
+            <span class="k k-1" aria-hidden="true"><b>R</b></span>
+            <span class="k k-1" aria-hidden="true"><b>T</b></span>
+            <span class="k k-1" aria-hidden="true"><b>Y</b></span>
+            <span class="k k-1" aria-hidden="true"><b>U</b></span>
+            <span class="k k-1" aria-hidden="true"><b>I</b></span>
+            <span class="k k-1" aria-hidden="true"><b>O</b></span>
+            <span class="k k-1" aria-hidden="true"><b>P</b></span>
+            <span class="k" aria-hidden="true"><b>{</b><b>[</b></span>
+            <span class="k" aria-hidden="true"><b>}</b><b>]</b></span>
+            <span class="k" aria-hidden="true"><b>|</b><b>\</b></span>
+
+            <span class="k k-mod k-175" aria-hidden="true"><b>caps lock</b></span>
+            <span class="k k-1" aria-hidden="true"><b>A</b></span>
+            <span class="k k-1" aria-hidden="true"><b>S</b></span>
+            <span class="k k-1" aria-hidden="true"><b>D</b></span>
+            <span class="k k-1" aria-hidden="true"><b>F</b></span>
+            <span class="k k-1" aria-hidden="true"><b>G</b></span>
+            <span class="k k-1" aria-hidden="true"><b>H</b></span>
+            <span class="k k-1" aria-hidden="true"><b>J</b></span>
+            <span class="k k-1" aria-hidden="true"><b>K</b></span>
+            <span class="k k-1" aria-hidden="true"><b>L</b></span>
+            <span class="k" aria-hidden="true"><b>:</b><b>;</b></span>
+            <span class="k" aria-hidden="true"><b>"</b><b>'</b></span>
+            <span class="k k-mod k-right k-175" aria-hidden="true"><b>return</b></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live themes -->
+  <section class="section themes" id="themes" aria-labelledby="themes-title">
+    <div class="wrap">
+      <h2 id="themes-title" class="h2">Change a line. The bar follows.</h2>
+      <p class="lede">Pick a theme or edit its JSON below. On your Mac, Toque redraws the real bar the moment you save the file.</p>
+
+      <fieldset class="chips" data-theme-chips>
+        <legend class="sr-only">Theme</legend>
+      </fieldset>
+
+      <div class="slice-scroller">
+        <div class="slice">
+          <div class="tb-frame">
+            <div class="tb" id="tb" role="img" aria-label="Touch Bar preview">
+              <div class="tb-pat" aria-hidden="true"></div>
+              <div class="tb-row" aria-hidden="true">
+                <span class="tb-btn" style="--w:64"><span class="tb-hl"></span><span class="tb-t">esc</span></span>
+                <span class="tb-btn" style="--w:220"><span class="tb-hl"></span><svg class="tb-ic"><use href="#i-sparkle"/></svg><span class="tb-t">Claude</span></span>
+                <span class="tb-btn tb-ch" style="--w:130"><span class="tb-hl"></span><svg class="tb-ic"><use href="#i-circle-check"/></svg><span class="tb-t">CI main</span></span>
+                <span class="tb-space"></span>
+                <span class="tb-btn tb-slider" style="--v:.62">
+                  <span class="tb-hl"></span>
+                  <svg class="tb-ic sl-ic"><use href="#i-volume-2"/></svg>
+                  <span class="sl-track"><span class="sl-fill"></span><span class="sl-dot sl-dot-a"></span><span class="sl-dot sl-dot-b"></span>
+                    <span class="sl-knob"><svg class="tb-ic"><use href="#i-volume-2"/></svg></span>
+                    <span class="sl-pill">62</span>
+                  </span>
+                </span>
+                <span class="tb-btn" style="--w:96"><span class="tb-hl"></span><svg class="tb-ic"><use href="#i-spell-check"/></svg><span class="tb-t">Fix</span></span>
+                <span class="tb-btn" style="--w:96"><span class="tb-hl"></span><svg class="tb-ic"><use href="#i-message-circle-question-mark"/></svg><span class="tb-t">Explain</span></span>
+                <span class="tb-btn" style="--w:72"><span class="tb-hl"></span><span class="tb-t">Focus</span></span>
+              </div>
+            </div>
+          </div>
+          <span class="touch-id" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <div class="studio">
+        <div class="editor" data-editor>
+          <div class="editor-bar">
+            <span class="editor-file"><svg class="ic" aria-hidden="true"><use href="#i-braces"/></svg><span data-editor-file>themes/sunset.json</span></span>
+            <span class="editor-actions">
+              <button class="tool" type="button" data-reset><svg class="ic" aria-hidden="true"><use href="#i-rotate-ccw"/></svg><span>Reset</span></button>
+              <button class="tool" type="button" data-copy-editor><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button>
+            </span>
+          </div>
+          <div class="editor-body">
+            <pre class="editor-hl" aria-hidden="true"><code data-editor-hl></code></pre>
+            <label class="sr-only" for="theme-json">Theme JSON. Edit it to change the preview.</label>
+            <textarea id="theme-json" class="editor-input" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-describedby="editor-status" data-editor-input></textarea>
+          </div>
+          <p class="editor-status" id="editor-status" role="status" data-editor-status>Valid JSON. The preview is up to date.</p>
+        </div>
+
+        <aside class="studio-notes" aria-label="About this theme">
+          <h3 class="h4" data-motion-name>Elástica motion</h3>
+          <p data-motion-text>Press a button on the bar.</p>
+          <p class="note-try">Try changing <code>"cornerRadius"</code> to <code>4</code>, or <code>"background"</code> to any colour you like.</p>
+          <p class="note-small">Seven themes ship with the app, and the file is the whole theme. Every key is in <a href="https://github.com/jotage0410/toque/blob/main/docs/themes.md">the theme reference</a>.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Claude Code -->
+  <section class="section claude" id="claude" aria-labelledby="claude-title">
+    <div class="wrap">
+      <h2 id="claude-title" class="h2">See what Claude is doing without leaving your work.</h2>
+      <p class="lede">Toque follows every Claude Code session through its hooks and shows the most urgent one. Tap it to bring that terminal forward.</p>
+
+      <div class="claude-grid">
+        <ol class="states">
+          <li class="state">
+            <img src="assets/claude-thinking.png" width="520" height="60" loading="lazy" alt="The Claude item on a real Touch Bar, breathing while Claude thinks">
+            <div><h3 class="h4">Thinking</h3><p>The item breathes while Claude works on your prompt.</p></div>
+          </li>
+          <li class="state">
+            <img src="assets/claude-tool.png" width="520" height="60" loading="lazy" alt="The Claude item showing the tool Claude is running">
+            <div><h3 class="h4">Using a tool</h3><p>Bash, Edit, Read: you see the name as it runs.</p></div>
+          </li>
+          <li class="state">
+            <img src="assets/claude-needs-you.png" width="520" height="60" loading="lazy" alt="The Claude item in amber: a permission or a question is waiting">
+            <div><h3 class="h4">Needs you</h3><p>Amber. It blinks and taps your finger when a question or a permission waits.</p></div>
+          </li>
+          <li class="state">
+            <img src="assets/claude-done.png" width="520" height="60" loading="lazy" alt="The Claude item in green after Claude finished">
+            <div><h3 class="h4">Done</h3><p>Green for a minute after Claude stops.</p></div>
+          </li>
+        </ol>
+
+        <div class="claude-setup">
+          <h3 class="h3">Two steps to set it up</h3>
+          <p>Add the item to <code>items.json</code>:</p>
+          <figure class="code">
+            <figcaption><span>items.json</span><button class="tool" type="button" data-copy><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button></figcaption>
+            <pre><code data-lang="json">{ "type": "claudeCode", "align": "left", "width": 240 }</code></pre>
+          </figure>
+          <p>Then choose <span class="menu-path">Claude Code <span aria-hidden="true">›</span><span class="sr-only">then</span> Install Hooks in Claude Code…</span> in the menu bar. Toque asks first and saves a backup of your settings.</p>
+
+          <h3 class="h3 ask-title">Ask Claude from any app</h3>
+          <p>Select text, tap a button, and Claude's answer replaces it. It runs the Claude Code CLI you already use, so Toque needs no API key.</p>
+          <figure class="code">
+            <figcaption><span>items.json</span><button class="tool" type="button" data-copy><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button></figcaption>
+            <pre><code data-lang="json">{
+  "type": "askClaude", "title": "Fix", "width": 96,
+  "image": { "systemName": "text.badge.checkmark" },
+  "prompt": "Fix spelling and grammar. Keep the tone: {text}",
+  "input": "selection", "output": "replace", "model": "haiku"
+}</code></pre>
+          </figure>
+        </div>
+      </div>
+
+      <figure class="wide-capture">
+        <img src="assets/claude-dev.png" width="2008" height="60" loading="lazy" alt="A developer bar on a real Touch Bar: Claude needs you, CI is green, an answer from Claude, and Ask Claude buttons">
+        <figcaption>A developer bar on a real Touch Bar: Claude needs you, CI passed, an answer from Claude, and three Ask Claude buttons.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Integrations -->
+  <section class="section integrations" id="integrations" aria-labelledby="int-title">
+    <div class="wrap">
+      <h2 id="int-title" class="h2">Anything on your Mac can talk to the bar.</h2>
+      <p class="lede">A channel is a small JSON file. Write it from a script, a cron job, a link or a Shortcut, and the bar shows it within a second.</p>
+
+      <div class="bento">
+        <article class="cell cell-cli">
+          <div class="cell-head"><svg class="ic" aria-hidden="true"><use href="#i-terminal"/></svg><h3 class="h4">The <code>toque</code> command</h3></div>
+          <p>Put a status on the bar from any script. States breathe, blink or bounce, and expire when you say so.</p>
+          <figure class="code">
+            <figcaption><span>Terminal</span><button class="tool" type="button" data-copy><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button></figcaption>
+            <pre><code data-lang="sh"># add {"type": "channel", "id": "deploy"} to items.json
+toque set deploy "deploying…" --icon arrow.up.circle --state busy
+toque set deploy "live" --icon checkmark.circle.fill \
+  --color "#3CCB7F" --state done --expires 60
+toque toast "Coffee time"</code></pre>
+          </figure>
+          <div class="try">
+            <div class="mini-slice">
+              <div class="tb-frame">
+                <div class="tb tb-mini" data-mini role="img" aria-label="Touch Bar preview: the deploy channel, empty">
+                  <div class="tb-pat" aria-hidden="true"></div>
+                  <div class="tb-row" aria-hidden="true">
+                    <span class="tb-btn" style="--w:64"><span class="tb-t">esc</span></span>
+                    <span class="tb-btn mini-ch" style="--w:170" data-state="idle"><svg class="tb-ic"><use href="#i-circle-arrow-up"/></svg><span class="tb-t">deploy</span></span>
+                    <span class="tb-btn tb-ch" style="--w:130"><svg class="tb-ic"><use href="#i-circle-check"/></svg><span class="tb-t">CI main</span></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="try-actions" role="group" aria-labelledby="try-label">
+              <span id="try-label" class="try-label">Run a line:</span>
+              <button class="run" type="button" data-run="busy" aria-pressed="false">set deploy "deploying…"</button>
+              <button class="run" type="button" data-run="done" aria-pressed="false">set deploy "live"</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="cell cell-url">
+          <div class="cell-head"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><h3 class="h4"><code>toque://</code> links</h3></div>
+          <p>For Shortcuts, Raycast, Alfred or a bookmark. <code>-g</code> keeps your app in front.</p>
+          <figure class="code">
+            <figcaption><span>Terminal</span><button class="tool" type="button" data-copy><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button></figcaption>
+            <pre><code data-lang="sh">open -g "toque://theme?use=midnight"
+open -g "toque://toast?text=Standup&amp;seconds=4"</code></pre>
+          </figure>
+        </article>
+
+        <article class="cell cell-json">
+          <div class="cell-head"><svg class="ic" aria-hidden="true"><use href="#i-braces"/></svg><h3 class="h4">Any JSON API</h3></div>
+          <p>Pick a value from any URL and refresh it on a timer. No tokens are added to the request.</p>
+          <figure class="code">
+            <figcaption><span>items.json</span><button class="tool" type="button" data-copy><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button></figcaption>
+            <pre><code data-lang="json">{
+  "type": "httpJson",
+  "url": "https://api.github.com/repos/Toxblh/MTMR",
+  "path": "stargazers_count", "format": "★ {value}",
+  "refreshInterval": 600, "width": 120
+}</code></pre>
+          </figure>
+        </article>
+
+        <article class="cell cell-sc">
+          <div class="cell-head"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg><h3 class="h4">Shortcuts</h3></div>
+          <p>Any button can run a shortcut from the Shortcuts app, on a tap or a long press.</p>
+          <figure class="code">
+            <figcaption><span>items.json</span><button class="tool" type="button" data-copy><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button></figcaption>
+            <pre><code data-lang="json">{ "type": "staticButton", "title": "Focus",
+  "action": "shortcut", "shortcut": "Focus On" }</code></pre>
+          </figure>
+        </article>
+      </div>
+      <p class="more"><a class="link" href="https://github.com/jotage0410/toque/blob/main/docs/integrations.md">Read the integrations guide<svg class="ic" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></p>
+    </div>
+  </section>
+
+  <!-- Gallery -->
+  <section class="section gallery" id="gallery" aria-labelledby="gallery-title">
+    <div class="wrap">
+      <h2 id="gallery-title" class="h2">Start from someone's bar.</h2>
+      <p class="lede">Twenty themes, each captured on a real Touch Bar. Seven are built in and the rest are files you copy once. Change one and share yours with a pull request.</p>
+
+      <ul class="rack">
+        <li class="rack-row">
+          <div class="rack-text"><h3 class="h4">Halftone</h3><p>Two-ink print: fluorescent pink and blue on paper, over a halftone dot screen.</p></div>
+          <img src="assets/theme-halftone.png" width="2008" height="60" loading="lazy" alt="The Halftone theme on a real Touch Bar">
+        </li>
+        <li class="rack-row">
+          <div class="rack-text"><h3 class="h4">Velvet</h3><p>Opera house: burgundy velvet, gold piping and Bodoni titles.</p></div>
+          <img src="assets/theme-velvet.png" width="2008" height="60" loading="lazy" alt="The Velvet theme on a real Touch Bar">
+        </li>
+        <li class="rack-row">
+          <div class="rack-text"><h3 class="h4">Blueprint</h3><p>Drafting table: white linework on cyanotype blue, over a fine grid.</p></div>
+          <img src="assets/theme-blueprint.png" width="2008" height="60" loading="lazy" alt="The Blueprint theme on a real Touch Bar">
+        </li>
+        <li class="rack-row">
+          <div class="rack-text"><h3 class="h4">Poster</h3><p>Loud and flat: lemon yellow, white cards, thick black outlines.</p></div>
+          <img src="assets/theme-poster.png" width="2008" height="60" loading="lazy" alt="The Poster theme on a real Touch Bar">
+        </li>
+      </ul>
+      <p class="more"><a class="link" href="https://github.com/jotage0410/toque/blob/main/docs/gallery.md">Open the gallery<svg class="ic" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></p>
+    </div>
+  </section>
+
+  <!-- Install -->
+  <section class="section install" id="install" aria-labelledby="install-title">
+    <div class="wrap">
+      <h2 id="install-title" class="h2">Install</h2>
+      <p class="lede">Toque is young: for now you build it from source. Signed and notarized builds come with the first release.</p>
+
+      <div class="install-grid">
+        <div class="install-main">
+          <h3 class="h3">Build from source</h3>
+          <figure class="code">
+            <figcaption><span>Terminal</span><button class="tool" type="button" data-copy><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button></figcaption>
+            <pre><code data-lang="sh">git clone https://github.com/jotage0410/toque.git
+cd toque
+xcodebuild -project Toque.xcodeproj -scheme Toque -configuration Release \
+  -derivedDataPath build CODE_SIGN_IDENTITY="-" build
+open build/Build/Products/Release/Toque.app</code></pre>
+          </figure>
+          <p>Move <code>Toque.app</code> to Applications and allow it in <span class="menu-path">System Settings <span aria-hidden="true">›</span><span class="sr-only">then</span> Privacy &amp; Security <span aria-hidden="true">›</span><span class="sr-only">then</span> Accessibility</span>. If you used MTMR, quit it first: Toque imports your preset, fonts and images on its first launch.</p>
+          <p class="req">Needs a MacBook Pro with a Touch Bar and macOS 12 or later. Developed and tested on macOS 27.</p>
+        </div>
+
+        <div class="install-soon">
+          <div class="soon">
+            <div class="soon-head"><h3 class="h4">Download the app</h3><span class="pill">Coming soon</span></div>
+            <p>A signed, notarized app with automatic updates.</p>
+            <button class="btn btn-ghost btn-sm" type="button" disabled><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Download</button>
+          </div>
+          <div class="soon">
+            <div class="soon-head"><h3 class="h4">Homebrew</h3><span class="pill">Coming soon</span></div>
+            <p>One line, once the signed build is out.</p>
+            <pre class="soon-code"><code>brew install --cask toque</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section faq" id="faq" aria-labelledby="faq-title">
+    <div class="wrap faq-grid">
+      <h2 id="faq-title" class="h2">Questions</h2>
+      <div class="faq-list">
+        <details>
+          <summary>Which Macs does it run on?<svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+          <p>MacBook Pro models with a Touch Bar, on macOS 12 or later. It is developed and tested on macOS 27 with an M2.</p>
+        </details>
+        <details>
+          <summary>I use MTMR. What happens to my bar?<svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+          <p>Toque is a fork of MTMR and reads the same preset format. Quit MTMR, open Toque, and it imports your preset, fonts and images on its first launch.</p>
+        </details>
+        <details>
+          <summary>Why does it ask for Accessibility?<svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+          <p>To send keys such as Esc and the media keys, and to copy and paste the selection for Ask Claude buttons. Without it those buttons do nothing.</p>
+        </details>
+        <details>
+          <summary>Is a theme from someone else safe?<svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+          <p>A theme holds colours, a font, a pattern and a motion style. It cannot run commands: buttons and scripts live in your own <code>items.json</code>.</p>
+        </details>
+        <details>
+          <summary>Does Ask Claude need an API key?<svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+          <p>No. It runs the Claude Code CLI you already use, with no tools and no saved session, so it uses your Claude login. Sign in once with <code>claude</code> and <code>/login</code>.</p>
+        </details>
+        <details>
+          <summary>Is it free?<svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+          <p>Yes. Toque is MIT licensed: use it, change it and share it.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="#top" aria-label="Toque, back to top">
+        <svg class="logo" viewBox="0 0 664.82 128" aria-hidden="true"><use href="#logo"/></svg>
+      </a>
+      <p>Released under the <a href="https://github.com/jotage0410/toque/blob/main/LICENSE">MIT License</a>. Toque is a fork of <a href="https://github.com/Toxblh/MTMR">MTMR</a> by Anton Palgunov and its contributors. Thank you for years of work on the best open Touch Bar app.</p>
+      <p class="fine">The Palco mascot and the Manda Boa name and logo belong to Manda Boa. Icons by <a href="https://lucide.dev">Lucide</a> (ISC).</p>
+    </div>
+    <nav class="footer-links" aria-label="Project">
+      <ul>
+        <li><a href="https://github.com/jotage0410/toque">GitHub</a></li>
+        <li><a href="https://github.com/jotage0410/toque/blob/main/docs/themes.md">Themes</a></li>
+        <li><a href="https://github.com/jotage0410/toque/blob/main/docs/integrations.md">Integrations</a></li>
+        <li><a href="https://github.com/jotage0410/toque/blob/main/docs/widgets.md">Widgets</a></li>
+        <li><a href="https://github.com/jotage0410/toque/blob/main/CHANGELOG.md">Changelog</a></li>
+        <li><a href="https://github.com/jotage0410/toque/blob/main/CONTRIBUTING.md">Contributing</a></li>
+        <li><a href="https://github.com/jotage0410/toque/blob/main/SECURITY.md">Security</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
