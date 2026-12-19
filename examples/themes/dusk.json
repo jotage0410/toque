@@ -1,0 +1,23 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jotage0410/toque/main/docs/theme.schema.json",
+  "name": "Dusk",
+  "description": "Milky frosted glass over a violet dusk: soft, almost opaque, with very little shine.",
+  "author": "Toque",
+  "material": "frosted",
+  "background": "#2E3448",
+  "backgroundGradient": ["#4A4E73", "#22293B"],
+  "backgroundAngle": 90,
+  "buttonBackground": "#565B78",
+  "buttonGradient": ["#FFFFFF47", "#FFFFFF2E"],
+  "textColor": "#FFFFFF",
+  "iconColor": "#FFFFFF",
+  "borderGradient": ["#FFFFFF4D", "#FFFFFF1A"],
+  "borderWidth": 1,
+  "cornerRadius": 10,
+  "highlight": 0.25,
+  "shadow": 0.15,
+  "accentColor": "#FFFFFF",
+  "trackColor": "#FFFFFF",
+  "trackBackground": "#FFFFFF33",
+  "motion": "standard"
+}

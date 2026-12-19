@@ -1,0 +1,15 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jotage0410/toque/main/docs/theme.schema.json",
+  "name": "Petrol",
+  "description": "Deep petrol teal, pale mint type and a clear aqua on the sliders.",
+  "author": "Toque",
+  "background": "#0A1F24",
+  "buttonBackground": "#12323A",
+  "textColor": "#DDF1F0",
+  "iconColor": "#DDF1F0",
+  "cornerRadius": 8,
+  "accentColor": "#4FD1C5",
+  "trackColor": "#4FD1C5",
+  "trackBackground": "#1D434C",
+  "motion": "standard"
+}

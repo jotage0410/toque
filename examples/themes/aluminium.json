@@ -1,0 +1,17 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jotage0410/toque/main/docs/theme.schema.json",
+  "name": "Aluminium",
+  "description": "Bead-blasted silver: pale keys on an aluminium bar and dark ink, like a Magic Keyboard.",
+  "author": "Toque",
+  "background": "#BFC3C9",
+  "buttonBackground": "#EDEEF0",
+  "textColor": "#1C1C1E",
+  "iconColor": "#2C2C2E",
+  "borderColor": "#0000001A",
+  "borderWidth": 0.5,
+  "cornerRadius": 7,
+  "accentColor": "#1C1C1E",
+  "trackColor": "#1C1C1E",
+  "trackBackground": "#9EA3AB",
+  "motion": "standard"
+}

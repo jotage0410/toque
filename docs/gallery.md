@@ -1,10 +1,14 @@
 # Theme gallery
 
-Twenty themes, each one a real Touch Bar capture: the same preset every time, only the theme changes.
-Seven are built into the app; the rest are files in [`examples/themes`](../examples/themes) that you copy
-once. Every font is one that ships with macOS, so there is nothing to install.
+Thirty-four themes in six families. Every picture is a real Touch Bar capture of the same bar, so only the
+theme changes. Fourteen themes are built into the app; the other twenty are files in
+[`examples/themes`](../examples/themes) that you copy once. Every font ships with macOS, so there is
+nothing to install.
 
 ![Toque switching themes on a real Touch Bar, then the Palco mascot announcing a passing build](images/hero.gif)
+
+Looking for whole bars (buttons and a theme together) for coding, design, music or meetings? See the
+[ready-made bars](templates.md).
 
 ## Using a theme
 
@@ -14,50 +18,296 @@ Built-in themes work right away. For the others, copy the files to your themes f
 cp examples/themes/*.json ~/Library/Application\ Support/Toque/themes/
 ```
 
-Then pick one in the menu bar (**Theme → Halftone**), or from anywhere:
+Then pick one in the menu bar (**Theme → Graphite**), or from anywhere:
 
 ```bash
-toque theme halftone                      # the toque command
-open -g "toque://theme?use=halftone"      # Shortcuts, Raycast, a bookmark
+toque theme graphite                      # the toque command
+open -g "toque://theme?use=graphite"      # Shortcuts, Raycast, a bookmark
 toque theme preset                        # back to the theme written in items.json
 ```
 
-To make a preset carry its theme, put `{ "type": "theme", "use": "halftone" }` in `items.json`. Every key is
+To make a preset carry its theme, put `{ "type": "theme", "use": "graphite" }` in `items.json`. Every key is
 explained in [themes.md](themes.md).
 
-## The themes
+The glass and RGB themes use `material`, gradients and `effect`. A Toque without those keys ignores them and
+draws the theme's plain colours, so every file here still looks finished on it.
 
-### Halftone
+## Premium
 
-![Halftone](images/themes/halftone.png)
+Materials, not decoration: glass, graphite, porcelain, aluminium and fine paper.
 
-Two-ink print: fluorescent pink and blue on paper, over a halftone dot screen.
+### Liquid Glass
 
-Futura · `toque theme halftone` · [halftone.json](../examples/themes/halftone.json)
+<!-- capture: images/themes/liquid-glass.png -->
 
-### Velvet
+Clear glass keys over a deep blue gradient: a light line along the top edge, an outline that fades out
+towards the bottom, a soft shadow.
 
-![Velvet](images/themes/velvet.png)
+Built in · `toque theme liquid-glass`
 
-Opera house: burgundy velvet, gold piping and Bodoni titles.
+### Liquid Glass Light
 
-Bodoni 72 · `toque theme velvet` · [velvet.json](../examples/themes/velvet.json)
+<!-- capture: images/themes/liquid-glass-light.png -->
 
-### Blueprint
+The same glass on a pale silver bar, with dark ink.
 
-![Blueprint](images/themes/blueprint.png)
+Built in · `toque theme liquid-glass-light`
 
-Drafting table: white linework on cyanotype blue, over a fine grid.
+### Frost
 
-Avenir Next Condensed · `toque theme blueprint` · [blueprint.json](../examples/themes/blueprint.json)
+<!-- capture: images/themes/frost.png -->
 
-### Poster
+Milky frosted keys on graphite, softer and more opaque than glass, with a faint light line.
 
-![Poster](images/themes/poster.png)
+Built in · `toque theme frost`
 
-Loud and flat: lemon yellow, white cards, thick black outlines and condensed heavy type.
+### Dusk
 
-Futura · `toque theme poster` · [poster.json](../examples/themes/poster.json)
+<!-- capture: images/themes/dusk.png -->
+
+Milky frosted glass over a violet dusk: soft, almost opaque, with very little shine.
+
+Frosted material · `toque theme dusk` · [dusk.json](../examples/themes/dusk.json)
+
+### Graphite
+
+![Graphite](images/themes/graphite.png)
+
+Graphite keys on near-black with a hairline edge: dark, crisp, not a drop of colour.
+
+`toque theme graphite` · [graphite.json](../examples/themes/graphite.json)
+
+### Porcelain
+
+![Porcelain](images/themes/porcelain.png)
+
+Bright and quiet: white tiles on warm grey, hairline edges and a single blue.
+
+`toque theme porcelain` · [porcelain.json](../examples/themes/porcelain.json)
+
+### Aluminium
+
+![Aluminium](images/themes/aluminium.png)
+
+Bead-blasted silver: pale keys on an aluminium bar and dark ink, like a Magic Keyboard.
+
+`toque theme aluminium` · [aluminium.json](../examples/themes/aluminium.json)
+
+### Vellum
+
+![Vellum](images/themes/vellum.png)
+
+Fine paper: ivory cards on cream stock, warm black ink set in New York.
+
+New York · `toque theme vellum` · [vellum.json](../examples/themes/vellum.json)
+
+## Close to the original
+
+Apple's own Touch Bar, and three ways to take it further.
+
+### Native
+
+<!-- capture: images/themes/native.png -->
+
+As close to Apple's own Touch Bar as it gets: the system's graphite keys on black, white symbols and text,
+no outline, no pattern, no motion.
+
+Built in · `toque theme native`
+
+### Classic
+
+![Classic](images/themes/classic.png)
+
+The system look: dark bar, rounded grey buttons, no motion.
+
+Built in · `toque theme classic`
+
+### Native Night
+
+![Native Night](images/themes/native-night.png)
+
+Apple's bar for a dark room: the same keys and glyphs, turned down until they stop glowing.
+
+`toque theme native-night` · [native-night.json](../examples/themes/native-night.json)
+
+### Capsule
+
+![Capsule](images/themes/capsule.png)
+
+Apple's graphite keys rounded into capsules and set in SF Pro Rounded, the way iPhone draws its controls.
+
+SF Pro Rounded · `toque theme capsule` · [capsule.json](../examples/themes/capsule.json)
+
+### Native Glass
+
+<!-- capture: images/themes/native-glass.png -->
+
+Apple's black bar with Liquid Glass keys: clear, lit along the top edge, nothing added.
+
+Liquid Glass material · `toque theme native-glass` · [native-glass.json](../examples/themes/native-glass.json)
+
+## Minimal
+
+Less on the bar: no keys, one hairline, or contrast and nothing else.
+
+### Minimal
+
+<!-- capture: images/themes/minimal.png -->
+
+No keys and no outlines: thin white symbols and light text on black, nothing else.
+
+Built in · `toque theme minimal`
+
+### Minimal Light
+
+<!-- capture: images/themes/minimal-light.png -->
+
+Minimal for a bright room: no keys and no outlines, thin black symbols and text on white.
+
+`toque theme minimal-light` · [minimal-light.json](../examples/themes/minimal-light.json)
+
+### Hairline
+
+![Hairline](images/themes/hairline.png)
+
+A single hairline around each key, white on black, and nothing else.
+
+`toque theme hairline` · [hairline.json](../examples/themes/hairline.json)
+
+### Beacon
+
+![Beacon](images/themes/beacon.png)
+
+High contrast for any light: white on true black, firm outlines and a yellow you cannot miss. Text and
+icons are at 21:1.
+
+`toque theme beacon` · [beacon.json](../examples/themes/beacon.json)
+
+## Colour
+
+One strong colour each, kept sober: a single hue for the keys, light type, one accent on the sliders.
+
+### Klein
+
+![Klein](images/themes/klein.png)
+
+One saturated ultramarine and white type, nothing else.
+
+`toque theme klein` · [klein.json](../examples/themes/klein.json)
+
+### Oxide
+
+![Oxide](images/themes/oxide.png)
+
+Iron oxide: rust-brown keys on burnt umber, cream type and one copper accent on the sliders.
+
+`toque theme oxide` · [oxide.json](../examples/themes/oxide.json)
+
+### Petrol
+
+![Petrol](images/themes/petrol.png)
+
+Deep petrol teal, pale mint type and a clear aqua on the sliders.
+
+`toque theme petrol` · [petrol.json](../examples/themes/petrol.json)
+
+### Midnight
+
+![Midnight](images/themes/midnight.png)
+
+Deep blue glass with a thin outline and a cyan highlight.
+
+Built in · `toque theme midnight`
+
+## RGB and motion
+
+Light that moves. The effects are drawn on the GPU, stop when the bar is hidden, and hold still with
+**Reduce Motion** or in Low Power Mode. Each theme below shows one effect; `effect` in
+[themes.md](themes.md) lists them all and how to recolour them.
+
+### RGB
+
+<!-- capture: images/themes/rgb.png -->
+
+Black keys outlined in moving rainbow light, like a gaming keyboard.
+
+Built in · Spectrum effect · `toque theme rgb`
+
+### Aurora
+
+<!-- capture: images/themes/aurora.png -->
+
+Northern lights drifting slowly behind clear glass keys.
+
+Built in · Aurora effect · `toque theme aurora`
+
+### Synthwave
+
+<!-- capture: images/themes/synthwave.png -->
+
+Neon dusk: magenta, orange and cyan bands roll slowly under the keys.
+
+Wave effect · `toque theme synthwave` · [synthwave.json](../examples/themes/synthwave.json)
+
+### LED Strip
+
+<!-- capture: images/themes/led-strip.png -->
+
+A beam of light runs around every key, like LED tape behind a desk.
+
+Chase effect · `toque theme led-strip` · [led-strip.json](../examples/themes/led-strip.json)
+
+### Starlight
+
+<!-- capture: images/themes/starlight.png -->
+
+A clear night: pinpoints of light come and go behind navy keys.
+
+Starlight effect · `toque theme starlight` · [starlight.json](../examples/themes/starlight.json)
+
+### Pulse
+
+<!-- capture: images/themes/pulse.png -->
+
+One blue breathing slowly in the outlines, like a sleep light.
+
+Breathing effect · `toque theme pulse` · [pulse.json](../examples/themes/pulse.json)
+
+### Keystrike
+
+<!-- capture: images/themes/keystrike.png -->
+
+Every key you touch lights up in the next colour of the spectrum, then fades out.
+
+Reactive effect · `toque theme keystrike` · [keystrike.json](../examples/themes/keystrike.json)
+
+### Ripple
+
+<!-- capture: images/themes/ripple.png -->
+
+Still until you touch it, then a ring of light spreads out from your finger.
+
+Ripple effect · `toque theme ripple` · [ripple.json](../examples/themes/ripple.json)
+
+### Neon
+
+![Neon](images/themes/neon.png)
+
+Black bar, hot pink outlines and jelly motion.
+
+Built in · Elástica motion · `toque theme neon`
+
+### Elástica
+
+![Elástica](images/themes/elastica.png)
+
+Jelly buttons: they squash under the finger, a ripple runs through the neighbours, groups drop in and bounce.
+
+Built in · Elástica motion · `toque theme elastica`
+
+## Palco
+
+Squared paper, a marker highlight and a mascot that lives on the bar.
 
 ### Palco
 
@@ -70,86 +320,6 @@ Squared paper, a marker highlight under the finger, mango stamps and a mascot li
 
 Built in · Palco motion · `toque theme palco`
 
-### Cassette
-
-![Cassette](images/themes/cassette.png)
-
-A 1978 tape deck: walnut, cream labels set on a typewriter, an orange needle.
-
-American Typewriter · `toque theme cassette` · [cassette.json](../examples/themes/cassette.json)
-
-### Mainframe
-
-![Mainframe](images/themes/mainframe.png)
-
-Green phosphor on black glass: monospaced, square, with faint scanlines.
-
-Menlo · `toque theme mainframe` · [mainframe.json](../examples/themes/mainframe.json)
-
-### Sunset
-
-![Sunset](images/themes/sunset.png)
-
-Warm violet with a coral outline and soft dots.
-
-Avenir Next · Elástica motion · `toque theme sunset` · [sunset.json](../examples/themes/sunset.json)
-
-### Neon
-
-![Neon](images/themes/neon.png)
-
-Black bar, hot pink outlines and jelly motion.
-
-Built in · Elástica motion · `toque theme neon`
-
-### Porcelain
-
-![Porcelain](images/themes/porcelain.png)
-
-Bright and quiet: white tiles on warm grey, hairline edges and a single blue.
-
-Avenir Next · `toque theme porcelain` · [porcelain.json](../examples/themes/porcelain.json)
-
-### Lilac
-
-![Lilac](images/themes/lilac.png)
-
-Soft lavender: white pebbles on a pale violet bar, round and gentle.
-
-Avenir Next · `toque theme lilac` · [lilac.json](../examples/themes/lilac.json)
-
-### Terracotta
-
-![Terracotta](images/themes/terracotta.png)
-
-Sun-baked clay: terracotta tiles on a sand bar, olive sliders, Optima lettering.
-
-Optima · `toque theme terracotta` · [terracotta.json](../examples/themes/terracotta.json)
-
-### Broadsheet
-
-![Broadsheet](images/themes/broadsheet.png)
-
-Newsprint: black serif ink on cream paper, square rules and one red mark.
-
-Charter · `toque theme broadsheet` · [broadsheet.json](../examples/themes/broadsheet.json)
-
-### Midnight
-
-![Midnight](images/themes/midnight.png)
-
-Deep blue glass with a thin outline and a cyan highlight.
-
-Built in · `toque theme midnight`
-
-### Elástica
-
-![Elástica](images/themes/elastica.png)
-
-Jelly buttons: they squash under the finger, a ripple runs through the neighbours, groups drop in and bounce.
-
-Built in · Elástica motion · `toque theme elastica`
-
 ### Palco Night
 
 ![Palco Night](images/themes/palco-night.png)
@@ -157,23 +327,6 @@ Built in · Elástica motion · `toque theme elastica`
 Palco after dark: ink paper, light lines, the same marker and mascot.
 
 Built in · Palco motion · `toque theme palco-night`
-
-### Graphite
-
-![Graphite](images/themes/graphite.png)
-
-Pure greyscale: hollow outlines on charcoal, silver icons, not a drop of colour.
-
-DIN Alternate · Elástica motion · `toque theme graphite` · [graphite.json](../examples/themes/graphite.json)
-
-### Beacon
-
-![Beacon](images/themes/beacon.png)
-
-High contrast for any light: white on true black, thick outlines and a yellow you cannot miss. Text and
-icons are at 21:1, the sliders at 14:1.
-
-Avenir Next · `toque theme beacon` · [beacon.json](../examples/themes/beacon.json)
 
 ### Paper
 
@@ -183,20 +336,16 @@ Plain light paper with dark ink and the Palco highlight; the mascot only rides t
 
 Built in · Palco motion · `toque theme paper`
 
-### Classic
-
-![Classic](images/themes/classic.png)
-
-The system look: dark bar, rounded grey buttons, no motion.
-
-Built in · `toque theme classic`
-
 ## Adding your theme
 
 Open a pull request with your file in [`examples/themes`](../examples/themes) and a capture in
 `docs/images/themes/`, taken with the preset below so it sits well next to the others. Keep `name`, a
 one-line `description` and your `author` in the file, and use a font that ships with macOS (or say where
 to get it and under which licence).
+
+What keeps a theme looking expensive: one accent colour at most, type and icons in the same colour,
+outlines thinner than 1 pt (`0.5` is a true hairline on the Touch Bar), and an opaque `buttonBackground`
+when the bar has sliders.
 
 <details>
 <summary>The gallery preset and how the captures are made</summary>

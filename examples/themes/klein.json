@@ -1,0 +1,15 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jotage0410/toque/main/docs/theme.schema.json",
+  "name": "Klein",
+  "description": "One saturated ultramarine and white type, nothing else.",
+  "author": "Toque",
+  "background": "#1A2C9E",
+  "buttonBackground": "#2D43B8",
+  "textColor": "#FFFFFF",
+  "iconColor": "#FFFFFF",
+  "cornerRadius": 8,
+  "accentColor": "#FFFFFF",
+  "trackColor": "#FFFFFF",
+  "trackBackground": "#4659C4",
+  "motion": "standard"
+}

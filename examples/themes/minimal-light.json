@@ -1,0 +1,17 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jotage0410/toque/main/docs/theme.schema.json",
+  "name": "Minimal Light",
+  "description": "Minimal for a bright room: no keys and no outlines, thin black symbols and text on white.",
+  "author": "Toque",
+  "material": "flat",
+  "background": "#F5F5F7",
+  "buttonBackground": "#F5F5F7",
+  "textColor": "#1D1D1F",
+  "iconColor": "#1D1D1F",
+  "accentColor": "#1D1D1F",
+  "trackColor": "#1D1D1F",
+  "trackBackground": "#1D1D1F1F",
+  "font": "system",
+  "fontWeight": 300,
+  "motion": "standard"
+}

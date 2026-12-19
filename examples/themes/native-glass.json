@@ -1,0 +1,23 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jotage0410/toque/main/docs/theme.schema.json",
+  "name": "Native Glass",
+  "description": "Apple's black bar with Liquid Glass keys: clear, lit along the top edge, nothing added.",
+  "author": "Toque",
+  "material": "liquidGlass",
+  "background": "#000000",
+  "backgroundGradient": ["#141416", "#000000"],
+  "backgroundAngle": 90,
+  "buttonBackground": "#2C2C2E",
+  "buttonGradient": ["#FFFFFF2B", "#FFFFFF0D"],
+  "textColor": "#FFFFFF",
+  "iconColor": "#FFFFFF",
+  "borderGradient": ["#FFFFFF5C", "#FFFFFF0A"],
+  "borderWidth": 1,
+  "cornerRadius": 8,
+  "highlight": 0.5,
+  "shadow": 0,
+  "accentColor": "#FFFFFF",
+  "trackColor": "#FFFFFF",
+  "trackBackground": "#FFFFFF2E",
+  "motion": "standard"
+}

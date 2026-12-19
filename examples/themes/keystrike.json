@@ -1,0 +1,16 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jotage0410/toque/main/docs/theme.schema.json",
+  "name": "Keystrike",
+  "description": "Every key you touch lights up in the next colour of the spectrum, then fades out.",
+  "author": "Toque",
+  "background": "#000000",
+  "buttonBackground": "#141416",
+  "textColor": "#FFFFFF",
+  "iconColor": "#FFFFFF",
+  "cornerRadius": 6,
+  "accentColor": "#FFFFFF",
+  "trackColor": "#FFFFFF",
+  "trackBackground": "#2C2C2E",
+  "motion": "standard",
+  "effect": { "type": "reactive", "speed": 1.0, "intensity": 0.85, "target": "buttons" }
+}

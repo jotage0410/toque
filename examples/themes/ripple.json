@@ -1,0 +1,16 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jotage0410/toque/main/docs/theme.schema.json",
+  "name": "Ripple",
+  "description": "Still until you touch it, then a ring of light spreads out from your finger.",
+  "author": "Toque",
+  "background": "#05080C",
+  "buttonBackground": "#10161D",
+  "textColor": "#E6F4FF",
+  "iconColor": "#E6F4FF",
+  "cornerRadius": 10,
+  "accentColor": "#64D2FF",
+  "trackColor": "#64D2FF",
+  "trackBackground": "#1E2833",
+  "motion": "standard",
+  "effect": { "type": "ripple", "colors": ["#64D2FF"], "speed": 1.0, "intensity": 0.7, "target": "background" }
+}

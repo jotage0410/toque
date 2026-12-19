@@ -1,0 +1,18 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jotage0410/toque/main/docs/theme.schema.json",
+  "name": "LED Strip",
+  "description": "A beam of light runs around every key, like LED tape behind a desk.",
+  "author": "Toque",
+  "background": "#000000",
+  "buttonBackground": "#0B0B0D",
+  "textColor": "#F2F2F7",
+  "iconColor": "#F2F2F7",
+  "borderColor": "#1C1C1E",
+  "borderWidth": 1.5,
+  "cornerRadius": 6,
+  "accentColor": "#00E0FF",
+  "trackColor": "#00E0FF",
+  "trackBackground": "#1C1C1E",
+  "motion": "standard",
+  "effect": { "type": "chase", "colors": ["#00E0FF", "#B04CFF"], "speed": 1.0, "intensity": 1.0, "target": "borders" }
+}

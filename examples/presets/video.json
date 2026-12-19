@@ -1,0 +1,14 @@
+[
+  { "type": "theme", "use": "native-night" },
+  { "type": "escape", "align": "left", "width": 64 },
+  { "type": "channel", "id": "stream", "title": "offline", "align": "left", "width": 150 },
+  { "type": "staticButton", "title": "Camera", "align": "center", "width": 84, "action": "keyCombo", "keycode": 18, "modifiers": ["control", "option", "command"] },
+  { "type": "staticButton", "title": "Screen", "align": "center", "width": 84, "action": "keyCombo", "keycode": 19, "modifiers": ["control", "option", "command"] },
+  { "type": "staticButton", "title": "Break", "align": "center", "width": 84, "action": "keyCombo", "keycode": 20, "modifiers": ["control", "option", "command"] },
+  { "type": "staticButton", "title": "", "align": "right", "width": 52, "image": { "systemName": "backward.fill" }, "action": "keyPress", "keycode": 38, "matchAppId": "FinalCut|PremierePro|DaVinciResolve" },
+  { "type": "staticButton", "title": "", "align": "right", "width": 52, "image": { "systemName": "pause.fill" }, "action": "keyPress", "keycode": 40, "matchAppId": "FinalCut|PremierePro|DaVinciResolve" },
+  { "type": "staticButton", "title": "", "align": "right", "width": 52, "image": { "systemName": "forward.fill" }, "action": "keyPress", "keycode": 37, "matchAppId": "FinalCut|PremierePro|DaVinciResolve" },
+  { "type": "staticButton", "title": "In", "align": "right", "width": 52, "action": "keyPress", "keycode": 34, "matchAppId": "FinalCut|PremierePro|DaVinciResolve" },
+  { "type": "staticButton", "title": "Out", "align": "right", "width": 52, "action": "keyPress", "keycode": 31, "matchAppId": "FinalCut|PremierePro|DaVinciResolve" },
+  { "type": "staticButton", "title": "", "align": "right", "width": 52, "image": { "systemName": "record.circle" }, "action": "keyCombo", "keycode": 23, "modifiers": ["command", "shift"] }
+]

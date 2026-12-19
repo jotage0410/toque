@@ -1,0 +1,18 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jotage0410/toque/main/docs/theme.schema.json",
+  "name": "Starlight",
+  "description": "A clear night: pinpoints of light come and go behind navy keys.",
+  "author": "Toque",
+  "background": "#070B1E",
+  "backgroundGradient": ["#0C1230", "#03050D"],
+  "backgroundAngle": 90,
+  "buttonBackground": "#141B3D",
+  "textColor": "#EEF1FF",
+  "iconColor": "#EEF1FF",
+  "cornerRadius": 8,
+  "accentColor": "#EEF1FF",
+  "trackColor": "#EEF1FF",
+  "trackBackground": "#262E57",
+  "motion": "standard",
+  "effect": { "type": "starlight", "colors": ["#FFFFFF", "#C7D7FF", "#FFE7B3"], "speed": 0.7, "intensity": 0.8, "target": "background" }
+}

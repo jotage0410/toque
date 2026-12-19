@@ -1,0 +1,17 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jotage0410/toque/main/docs/theme.schema.json",
+  "name": "Capsule",
+  "description": "Apple's graphite keys rounded into capsules and set in SF Pro Rounded, the way iPhone draws its controls.",
+  "author": "Toque",
+  "background": "#000000",
+  "buttonBackground": "#363636",
+  "textColor": "#FFFFFF",
+  "iconColor": "#FFFFFF",
+  "cornerRadius": 15,
+  "accentColor": "#FFFFFF",
+  "trackColor": "#FFFFFF",
+  "trackBackground": "#4E4E4E",
+  "font": "/System/Library/Fonts/SFNSRounded.ttf",
+  "fontWeight": 500,
+  "motion": "standard"
+}

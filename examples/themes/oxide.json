@@ -1,0 +1,15 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jotage0410/toque/main/docs/theme.schema.json",
+  "name": "Oxide",
+  "description": "Iron oxide: rust-brown keys on burnt umber, cream type and one copper accent on the sliders.",
+  "author": "Toque",
+  "background": "#24160F",
+  "buttonBackground": "#3A251B",
+  "textColor": "#F4E6D8",
+  "iconColor": "#F4E6D8",
+  "cornerRadius": 8,
+  "accentColor": "#E8784D",
+  "trackColor": "#E8784D",
+  "trackBackground": "#4E3426",
+  "motion": "standard"
+}

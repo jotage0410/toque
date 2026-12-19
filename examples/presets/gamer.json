@@ -1,0 +1,12 @@
+[
+  { "type": "theme", "use": "rgb" },
+  { "type": "escape", "align": "left", "width": 64 },
+  { "type": "cpu", "align": "left", "width": 96, "refreshInterval": 3 },
+  { "type": "network", "align": "left", "width": 140, "flip": true },
+  { "type": "staticButton", "title": "Discord", "align": "center", "width": 96, "action": "shellScript", "executablePath": "/usr/bin/open", "shellArguments": ["-a", "Discord"] },
+  { "type": "staticButton", "title": "", "align": "center", "width": 56, "image": { "systemName": "camera.viewfinder" }, "action": "keyCombo", "keycode": 21, "modifiers": ["command", "shift"] },
+  { "type": "staticButton", "title": "", "align": "center", "width": 56, "image": { "systemName": "record.circle" }, "action": "keyCombo", "keycode": 23, "modifiers": ["command", "shift"] },
+  { "type": "mute", "align": "right", "width": 56, "image": { "systemName": "speaker.slash.fill" } },
+  { "type": "volume", "align": "right", "width": 160, "image": { "systemName": "speaker.wave.2.fill" } },
+  { "type": "timeButton", "align": "right", "formatTemplate": "HH:mm", "bordered": false }
+]

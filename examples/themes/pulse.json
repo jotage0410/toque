@@ -1,0 +1,18 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jotage0410/toque/main/docs/theme.schema.json",
+  "name": "Pulse",
+  "description": "One blue breathing slowly in the outlines, like a sleep light.",
+  "author": "Toque",
+  "background": "#000000",
+  "buttonBackground": "#111113",
+  "textColor": "#FFFFFF",
+  "iconColor": "#FFFFFF",
+  "borderColor": "#0A84FF66",
+  "borderWidth": 1.5,
+  "cornerRadius": 8,
+  "accentColor": "#0A84FF",
+  "trackColor": "#0A84FF",
+  "trackBackground": "#2C2C2E",
+  "motion": "standard",
+  "effect": { "type": "breathing", "colors": ["#0A84FF"], "speed": 0.5, "intensity": 0.9, "target": "borders" }
+}

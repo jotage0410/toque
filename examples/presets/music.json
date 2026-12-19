@@ -1,0 +1,10 @@
+[
+  { "type": "theme", "use": "oxide" },
+  { "type": "escape", "align": "left", "width": 64 },
+  { "type": "music", "align": "left", "width": 300, "bordered": false },
+  { "type": "previous", "align": "right", "width": 56, "image": { "systemName": "backward.fill" } },
+  { "type": "play", "align": "right", "width": 56, "image": { "systemName": "playpause.fill" } },
+  { "type": "next", "align": "right", "width": 56, "image": { "systemName": "forward.fill" } },
+  { "type": "mute", "align": "right", "width": 56, "image": { "systemName": "speaker.slash.fill" } },
+  { "type": "volume", "align": "right", "width": 180, "image": { "systemName": "speaker.wave.2.fill" } }
+]

@@ -1,0 +1,9 @@
+[
+  { "type": "theme", "use": "minimal" },
+  { "type": "escape", "align": "left", "width": 64 },
+  { "type": "play", "align": "right", "width": 56, "image": { "systemName": "playpause.fill" } },
+  { "type": "brightness", "align": "right", "width": 150, "image": { "systemName": "sun.max.fill" } },
+  { "type": "volume", "align": "right", "width": 150, "image": { "systemName": "speaker.wave.2.fill" } },
+  { "type": "battery", "align": "right", "bordered": false },
+  { "type": "timeButton", "align": "right", "formatTemplate": "EEE HH:mm", "bordered": false }
+]

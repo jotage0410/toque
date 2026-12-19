@@ -1,0 +1,19 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jotage0410/toque/main/docs/theme.schema.json",
+  "name": "Vellum",
+  "description": "Fine paper: ivory cards on cream stock, warm black ink set in New York.",
+  "author": "Toque",
+  "background": "#F2EEE5",
+  "buttonBackground": "#FAF8F3",
+  "textColor": "#2A2622",
+  "iconColor": "#2A2622",
+  "borderColor": "#2A262229",
+  "borderWidth": 0.5,
+  "cornerRadius": 4,
+  "accentColor": "#2A2622",
+  "trackColor": "#2A2622",
+  "trackBackground": "#D9D2C3",
+  "font": "/System/Library/Fonts/NewYork.ttf",
+  "fontWeight": 500,
+  "motion": "standard"
+}

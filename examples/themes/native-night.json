@@ -1,0 +1,15 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jotage0410/toque/main/docs/theme.schema.json",
+  "name": "Native Night",
+  "description": "Apple's bar for a dark room: the same keys and glyphs, turned down until they stop glowing.",
+  "author": "Toque",
+  "background": "#000000",
+  "buttonBackground": "#1C1C1E",
+  "textColor": "#AEAEB2",
+  "iconColor": "#AEAEB2",
+  "cornerRadius": 6,
+  "accentColor": "#8E8E93",
+  "trackColor": "#8E8E93",
+  "trackBackground": "#2C2C2E",
+  "motion": "standard"
+}

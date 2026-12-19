@@ -7,14 +7,11 @@
   "buttonBackground": "#FFFFFF",
   "textColor": "#1D1D1F",
   "iconColor": "#1D1D1F",
-  "borderColor": "#D6D3CC",
-  "borderWidth": 1,
-  "cornerRadius": 10,
+  "borderColor": "#00000014",
+  "borderWidth": 0.5,
+  "cornerRadius": 8,
   "accentColor": "#2F5BEA",
   "trackColor": "#2F5BEA",
   "trackBackground": "#D6D3CC",
-  "pattern": "none",
-  "font": "Avenir Next",
-  "fontWeight": 500,
   "motion": "standard"
 }

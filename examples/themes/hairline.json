@@ -1,0 +1,17 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jotage0410/toque/main/docs/theme.schema.json",
+  "name": "Hairline",
+  "description": "A single hairline around each key, white on black, and nothing else.",
+  "author": "Toque",
+  "background": "#000000",
+  "buttonBackground": "#000000",
+  "textColor": "#FFFFFF",
+  "iconColor": "#FFFFFF",
+  "borderColor": "#FFFFFF47",
+  "borderWidth": 0.5,
+  "cornerRadius": 8,
+  "accentColor": "#FFFFFF",
+  "trackColor": "#FFFFFF",
+  "trackBackground": "#FFFFFF33",
+  "motion": "standard"
+}

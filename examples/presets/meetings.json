@@ -1,0 +1,13 @@
+[
+  { "type": "theme", "use": "capsule" },
+  { "type": "escape", "align": "left", "width": 64 },
+  { "type": "staticButton", "title": "Mute", "align": "left", "width": 100, "image": { "systemName": "mic.slash.fill" }, "action": "keyCombo", "keycode": 0, "modifiers": ["command", "shift"], "matchAppId": "us\\.zoom\\.xos" },
+  { "type": "staticButton", "title": "Video", "align": "left", "width": 100, "image": { "systemName": "video.slash.fill" }, "action": "keyCombo", "keycode": 9, "modifiers": ["command", "shift"], "matchAppId": "us\\.zoom\\.xos" },
+  { "type": "staticButton", "title": "Share", "align": "left", "width": 100, "image": { "systemName": "rectangle.on.rectangle" }, "action": "keyCombo", "keycode": 1, "modifiers": ["command", "shift"], "matchAppId": "us\\.zoom\\.xos" },
+  { "type": "staticButton", "title": "", "align": "left", "width": 56, "image": { "systemName": "bubble.left" }, "action": "keyCombo", "keycode": 4, "modifiers": ["command", "shift"], "matchAppId": "us\\.zoom\\.xos" },
+  { "type": "staticButton", "title": "", "align": "left", "width": 56, "image": { "systemName": "person.2" }, "action": "keyCombo", "keycode": 32, "modifiers": ["command"], "matchAppId": "us\\.zoom\\.xos" },
+  { "type": "staticButton", "title": "", "align": "left", "width": 56, "image": { "systemName": "square.grid.2x2" }, "action": "keyCombo", "keycode": 13, "modifiers": ["command", "shift"], "matchAppId": "us\\.zoom\\.xos" },
+  { "type": "dnd", "align": "right", "width": 44 },
+  { "type": "volume", "align": "right", "width": 150, "image": { "systemName": "speaker.wave.2.fill" } },
+  { "type": "timeButton", "align": "right", "formatTemplate": "HH:mm", "bordered": false }
+]

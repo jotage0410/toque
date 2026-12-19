@@ -1,8 +1,8 @@
 [
   { "type": "theme", "use": "paper" },
   { "type": "escape", "align": "left", "width": 64 },
-  { "type": "channel", "id": "deploy", "title": "deploy", "align": "left", "width": 180 },
-  { "type": "channel", "id": "build", "title": "build", "align": "left", "width": 180 },
+  { "type": "channel", "id": "deploy", "title": "deploy", "align": "left", "width": 190 },
+  { "type": "channel", "id": "build", "title": "build", "align": "left", "width": 190 },
   { "type": "httpJson", "align": "right", "width": 130, "url": "https://api.github.com/repos/Toxblh/MTMR", "path": "stargazers_count", "format": "★ {value}", "refreshInterval": 900 },
-  { "type": "httpJson", "align": "right", "width": 120, "url": "https://api.coinbase.com/v2/prices/BTC-USD/spot", "path": "data.amount", "format": "BTC {value}", "decimals": 0, "refreshInterval": 300 }
+  { "type": "httpJson", "align": "right", "width": 140, "url": "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd", "path": "bitcoin.usd", "format": "BTC {value}", "decimals": 0, "refreshInterval": 300 }
 ]
