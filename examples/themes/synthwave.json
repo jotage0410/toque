@@ -1,21 +1,19 @@
 {
   "$schema": "https://raw.githubusercontent.com/jotage0410/toque/main/docs/theme.schema.json",
   "name": "Synthwave",
-  "description": "Neon dusk: magenta, orange and cyan bands roll slowly under the keys.",
+  "description": "Neon dusk: dark violet keys with pink edges, and magenta, orange and cyan bands rolling behind them.",
   "author": "Toque",
-  "background": "#1E0A38",
-  "backgroundGradient": ["#2B0F4C", "#120626"],
-  "backgroundAngle": 90,
-  "buttonBackground": "#2A1450",
-  "buttonGradient": ["#FFFFFF1F", "#FFFFFF08"],
+  "background": "#140726",
+  "buttonBackground": "#22103D",
+  "buttonOpacity": 0.72,
   "textColor": "#FFE3F3",
   "iconColor": "#FFE3F3",
-  "borderColor": "#FF3EA580",
+  "borderColor": "#FF3EA566",
   "borderWidth": 1,
   "cornerRadius": 6,
   "accentColor": "#FF3EA5",
   "trackColor": "#FF3EA5",
   "trackBackground": "#3A1C63",
   "motion": "standard",
-  "effect": { "type": "wave", "colors": ["#FF3EA5", "#FF8A3D", "#7B2CFF", "#00D1FF"], "speed": 0.8, "intensity": 0.45, "target": "background" }
+  "effect": { "type": "wave", "colors": ["#FF3EA5", "#FF8A3D", "#7B2CFF", "#00D1FF"], "speed": 0.8, "intensity": 0.5, "target": "background" }
 }

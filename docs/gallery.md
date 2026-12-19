@@ -38,7 +38,7 @@ Materials, not decoration: glass, graphite, porcelain, aluminium and fine paper.
 
 ### Liquid Glass
 
-<!-- capture: images/themes/liquid-glass.png -->
+![Liquid Glass](images/themes/liquid-glass.png)
 
 Clear glass keys over a deep blue gradient: a light line along the top edge, an outline that fades out
 towards the bottom, a soft shadow.
@@ -47,7 +47,7 @@ Built in · `toque theme liquid-glass`
 
 ### Liquid Glass Light
 
-<!-- capture: images/themes/liquid-glass-light.png -->
+![Liquid Glass Light](images/themes/liquid-glass-light.png)
 
 The same glass on a pale silver bar, with dark ink.
 
@@ -55,7 +55,7 @@ Built in · `toque theme liquid-glass-light`
 
 ### Frost
 
-<!-- capture: images/themes/frost.png -->
+![Frost](images/themes/frost.png)
 
 Milky frosted keys on graphite, softer and more opaque than glass, with a faint light line.
 
@@ -63,11 +63,11 @@ Built in · `toque theme frost`
 
 ### Dusk
 
-<!-- capture: images/themes/dusk.png -->
+![Dusk](images/themes/dusk.png)
 
-Milky frosted glass over a violet dusk: soft, almost opaque, with very little shine.
+Liquid Glass over a violet dusk that fades into night across the bar.
 
-Frosted material · `toque theme dusk` · [dusk.json](../examples/themes/dusk.json)
+Liquid Glass material · `toque theme dusk` · [dusk.json](../examples/themes/dusk.json)
 
 ### Graphite
 
@@ -107,7 +107,7 @@ Apple's own Touch Bar, and three ways to take it further.
 
 ### Native
 
-<!-- capture: images/themes/native.png -->
+![Native](images/themes/native.png)
 
 As close to Apple's own Touch Bar as it gets: the system's graphite keys on black, white symbols and text,
 no outline, no pattern, no motion.
@@ -140,7 +140,7 @@ SF Pro Rounded · `toque theme capsule` · [capsule.json](../examples/themes/cap
 
 ### Native Glass
 
-<!-- capture: images/themes/native-glass.png -->
+![Native Glass](images/themes/native-glass.png)
 
 Apple's black bar with Liquid Glass keys: clear, lit along the top edge, nothing added.
 
@@ -152,7 +152,7 @@ Less on the bar: no keys, one hairline, or contrast and nothing else.
 
 ### Minimal
 
-<!-- capture: images/themes/minimal.png -->
+![Minimal](images/themes/minimal.png)
 
 No keys and no outlines: thin white symbols and light text on black, nothing else.
 
@@ -160,7 +160,7 @@ Built in · `toque theme minimal`
 
 ### Minimal Light
 
-<!-- capture: images/themes/minimal-light.png -->
+![Minimal Light](images/themes/minimal-light.png)
 
 Minimal for a bright room: no keys and no outlines, thin black symbols and text on white.
 
@@ -223,11 +223,18 @@ Built in · `toque theme midnight`
 
 Light that moves. The effects are drawn on the GPU, stop when the bar is hidden, and hold still with
 **Reduce Motion** or in Low Power Mode. Each theme below shows one effect; `effect` in
-[themes.md](themes.md) lists them all and how to recolour them.
+[themes.md](themes.md) lists them all and how to recolour them. The pictures below are stills; here are three
+of them moving:
+
+![RGB: rainbow light sliding round the outlines](images/effects/rgb.gif)
+
+![Aurora: soft clouds of colour drifting behind glass keys](images/effects/aurora.gif)
+
+![LED Strip: a beam running round each key](images/effects/led-strip.gif)
 
 ### RGB
 
-<!-- capture: images/themes/rgb.png -->
+![RGB](images/themes/rgb.png)
 
 Black keys outlined in moving rainbow light, like a gaming keyboard.
 
@@ -235,7 +242,7 @@ Built in · Spectrum effect · `toque theme rgb`
 
 ### Aurora
 
-<!-- capture: images/themes/aurora.png -->
+![Aurora](images/themes/aurora.png)
 
 Northern lights drifting slowly behind clear glass keys.
 
@@ -243,23 +250,23 @@ Built in · Aurora effect · `toque theme aurora`
 
 ### Synthwave
 
-<!-- capture: images/themes/synthwave.png -->
+![Synthwave](images/themes/synthwave.png)
 
-Neon dusk: magenta, orange and cyan bands roll slowly under the keys.
+Neon dusk: smoked violet keys with pink edges, and magenta, orange and cyan bands rolling slowly behind them.
 
 Wave effect · `toque theme synthwave` · [synthwave.json](../examples/themes/synthwave.json)
 
 ### LED Strip
 
-<!-- capture: images/themes/led-strip.png -->
+![LED Strip](images/themes/led-strip.png)
 
-A beam of light runs around every key, like LED tape behind a desk.
+Hollow keys with a beam of light running round each one, like LED tape behind a desk.
 
 Chase effect · `toque theme led-strip` · [led-strip.json](../examples/themes/led-strip.json)
 
 ### Starlight
 
-<!-- capture: images/themes/starlight.png -->
+![Starlight](images/themes/starlight.png)
 
 A clear night: pinpoints of light come and go behind navy keys.
 
@@ -267,7 +274,7 @@ Starlight effect · `toque theme starlight` · [starlight.json](../examples/them
 
 ### Pulse
 
-<!-- capture: images/themes/pulse.png -->
+![Pulse](images/themes/pulse.png)
 
 One blue breathing slowly in the outlines, like a sleep light.
 
@@ -275,17 +282,18 @@ Breathing effect · `toque theme pulse` · [pulse.json](../examples/themes/pulse
 
 ### Keystrike
 
-<!-- capture: images/themes/keystrike.png -->
+![Keystrike](images/themes/keystrike.png)
 
-Every key you touch lights up in the next colour of the spectrum, then fades out.
+Every key you touch lights up in the next colour of the spectrum, then fades out. The picture shows it at
+rest.
 
 Reactive effect · `toque theme keystrike` · [keystrike.json](../examples/themes/keystrike.json)
 
 ### Ripple
 
-<!-- capture: images/themes/ripple.png -->
+![Ripple](images/themes/ripple.png)
 
-Still until you touch it, then a ring of light spreads out from your finger.
+Still until you touch it, then a ring of light spreads out from your finger. The picture shows it at rest.
 
 Ripple effect · `toque theme ripple` · [ripple.json](../examples/themes/ripple.json)
 
