@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Toque: a Touch Bar you can design</title>
-  <meta name="description" content="Toque is a free, open-source app for the MacBook Pro Touch Bar. Write themes in a few lines of JSON, run anything from a button and see Claude Code at a glance.">
+  <meta name="description" content="Toque is a free, open-source app for the MacBook Pro Touch Bar. Themes in a few lines of JSON, from Apple's own keys to liquid glass and RGB light, buttons that run anything and Claude Code at a glance.">
   <link rel="canonical" href="https://jotage0410.github.io/toque/">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#ECEDEF" media="(prefers-color-scheme: light)">
@@ -15,7 +15,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Toque">
   <meta property="og:title" content="Toque: a Touch Bar you can design">
-  <meta property="og:description" content="Themes in a few lines of JSON, buttons that run anything, and Claude Code under your fingers. Free and open source.">
+  <meta property="og:description" content="Glass, native or RGB themes in a few lines of JSON, buttons that run anything, and Claude Code under your fingers. Free and open source.">
   <meta property="og:url" content="https://jotage0410.github.io/toque/">
   <meta property="og:image" content="https://jotage0410.github.io/toque/assets/social-preview.png">
   <meta property="og:image:width" content="1280">
@@ -23,7 +23,7 @@
   <meta property="og:image:alt" content="Toque on a MacBook Pro Touch Bar">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Toque: a Touch Bar you can design">
-  <meta name="twitter:description" content="Themes in a few lines of JSON, buttons that run anything, and Claude Code under your fingers. Free and open source.">
+  <meta name="twitter:description" content="Glass, native or RGB themes in a few lines of JSON, buttons that run anything, and Claude Code under your fingers. Free and open source.">
   <meta name="twitter:image" content="https://jotage0410.github.io/toque/assets/social-preview.png">
 
   <link rel="stylesheet" href="styles.css">
@@ -87,7 +87,7 @@
     <div class="wrap hero-grid">
       <h1 id="hero-title" class="hero-title">A Touch Bar you can design.</h1>
       <div class="hero-side">
-        <p class="hero-lede">Themes in a few lines of JSON, buttons that run anything, and Claude Code under your fingers. Free and open source.</p>
+        <p class="hero-lede">Liquid glass, Apple's own keys or RGB light that moves, written in a few lines of JSON. Buttons that run anything, and Claude Code under your fingers. Free and open source.</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="#install">Get Toque</a>
           <a class="btn btn-ghost" href="https://github.com/jotage0410/toque">
@@ -104,11 +104,11 @@
             <div class="tbar-slot">
               <div class="tbar tbar-media" data-hero-bar>
                 <video class="tbar-video" muted loop playsinline preload="metadata" poster="assets/hero-poster.png"
-                       aria-label="Toque on a real Touch Bar, switching between the Halftone, Poster, Porcelain and Palco themes">
+                       aria-label="Toque on a real Touch Bar, switching between its built-in themes">
                   <source src="assets/hero.mp4" type="video/mp4">
                 </video>
                 <img class="tbar-img" src="assets/hero-poster.png" width="2008" height="60" hidden
-                     alt="Toque on a real Touch Bar with the Halftone theme: esc, a passing build, Claude, search, dark mode, play and two sliders">
+                     alt="Toque on a real Touch Bar: esc, a passing build, Claude, search, dark mode, play and two sliders">
               </div>
             </div>
             <span class="touch-id" aria-hidden="true"></span>
@@ -166,7 +166,7 @@
   <section class="section themes" id="themes" aria-labelledby="themes-title">
     <div class="wrap">
       <h2 id="themes-title" class="h2">Change a line. The bar follows.</h2>
-      <p class="lede">Pick a theme or edit its JSON below. On your Mac, Toque redraws the real bar the moment you save the file.</p>
+      <p class="lede">Liquid glass, Apple's own keys, thin type on black or RGB light that moves. Pick a theme or edit its JSON below: on your Mac, Toque redraws the real bar the moment you save the file.</p>
 
       <fieldset class="chips" data-theme-chips>
         <legend class="sr-only">Theme</legend>
@@ -177,22 +177,22 @@
           <div class="tb-frame">
             <div class="tb" id="tb" role="img" aria-label="Touch Bar preview">
               <div class="tb-pat" aria-hidden="true"></div>
+              <svg class="tb-fx" viewBox="0 0 1004 30" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
               <div class="tb-row" aria-hidden="true">
-                <span class="tb-btn" style="--w:64"><span class="tb-hl"></span><span class="tb-t">esc</span></span>
-                <span class="tb-btn" style="--w:220"><span class="tb-hl"></span><svg class="tb-ic"><use href="#i-sparkle"/></svg><span class="tb-t">Claude</span></span>
-                <span class="tb-btn tb-ch" style="--w:130"><span class="tb-hl"></span><svg class="tb-ic"><use href="#i-circle-check"/></svg><span class="tb-t">CI main</span></span>
-                <span class="tb-space"></span>
+                <span class="tb-btn" style="--w:64"><span class="tb-body"><span class="tb-hl"></span></span><span class="tb-t">esc</span></span>
+                <span class="tb-btn" style="--w:220"><span class="tb-body"><span class="tb-hl"></span></span><svg class="tb-ic"><use href="#i-sparkle"/></svg><span class="tb-t">Claude</span></span>
+                <span class="tb-btn tb-ch" style="--w:130"><span class="tb-body"><span class="tb-hl"></span></span><svg class="tb-ic"><use href="#i-circle-check"/></svg><span class="tb-t">CI main</span></span>
+                <span class="tb-space"><span class="tb-name"><span>t</span><span>o</span><span>q</span><span>u</span><span>e</span></span></span>
                 <span class="tb-btn tb-slider" style="--v:.62">
-                  <span class="tb-hl"></span>
                   <svg class="tb-ic sl-ic"><use href="#i-volume-2"/></svg>
                   <span class="sl-track"><span class="sl-fill"></span><span class="sl-dot sl-dot-a"></span><span class="sl-dot sl-dot-b"></span>
-                    <span class="sl-knob"><svg class="tb-ic"><use href="#i-volume-2"/></svg></span>
+                    <span class="sl-knob"><span class="tb-body"></span><svg class="tb-ic"><use href="#i-volume-2"/></svg></span>
                     <span class="sl-pill">62</span>
                   </span>
                 </span>
-                <span class="tb-btn" style="--w:96"><span class="tb-hl"></span><svg class="tb-ic"><use href="#i-spell-check"/></svg><span class="tb-t">Fix</span></span>
-                <span class="tb-btn" style="--w:96"><span class="tb-hl"></span><svg class="tb-ic"><use href="#i-message-circle-question-mark"/></svg><span class="tb-t">Explain</span></span>
-                <span class="tb-btn" style="--w:72"><span class="tb-hl"></span><span class="tb-t">Focus</span></span>
+                <span class="tb-btn" style="--w:96"><span class="tb-body"><span class="tb-hl"></span></span><svg class="tb-ic"><use href="#i-spell-check"/></svg><span class="tb-t">Fix</span></span>
+                <span class="tb-btn" style="--w:96"><span class="tb-body"><span class="tb-hl"></span></span><svg class="tb-ic"><use href="#i-message-circle-question-mark"/></svg><span class="tb-t">Explain</span></span>
+                <span class="tb-btn" style="--w:72"><span class="tb-body"><span class="tb-hl"></span></span><span class="tb-t">Focus</span></span>
               </div>
             </div>
           </div>
@@ -203,7 +203,7 @@
       <div class="studio">
         <div class="editor" data-editor>
           <div class="editor-bar">
-            <span class="editor-file"><svg class="ic" aria-hidden="true"><use href="#i-braces"/></svg><span data-editor-file>themes/sunset.json</span></span>
+            <span class="editor-file"><svg class="ic" aria-hidden="true"><use href="#i-braces"/></svg><span data-editor-file>themes/liquid-glass.json</span></span>
             <span class="editor-actions">
               <button class="tool" type="button" data-reset><svg class="ic" aria-hidden="true"><use href="#i-rotate-ccw"/></svg><span>Reset</span></button>
               <button class="tool" type="button" data-copy-editor><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button>
@@ -218,10 +218,16 @@
         </div>
 
         <aside class="studio-notes" aria-label="About this theme">
-          <h3 class="h4" data-motion-name>Elástica motion</h3>
-          <p data-motion-text>Press a button on the bar.</p>
-          <p class="note-try">Try changing <code>"cornerRadius"</code> to <code>4</code>, or <code>"background"</code> to any colour you like.</p>
-          <p class="note-small">Seven themes ship with the app, and the file is the whole theme. Every key is in <a href="https://github.com/jotage0410/toque/blob/main/docs/themes.md">the theme reference</a>.</p>
+          <p class="note-kind" data-note-kind>Liquid glass · no effect</p>
+          <h3 class="h4" data-note-name>Liquid Glass</h3>
+          <p data-note-text>Clear glass keys: a light line along the top edge, an outline that fades out towards the bottom and a soft shadow, over a deep blue gradient.</p>
+          <div class="fx-pick" data-fx-pick hidden>
+            <p class="fx-pick-label" id="fx-pick-label">RGB effects</p>
+            <div class="fx-pills" role="group" aria-labelledby="fx-pick-label" data-fx-pills></div>
+            <p class="fx-hint" data-fx-hint aria-live="polite"></p>
+          </div>
+          <p class="note-try" data-note-try>Try <code>"highlight": 0.3</code> for a quieter edge, or another first colour in <code>"backgroundGradient"</code>.</p>
+          <p class="note-small">Fourteen themes ship with the app, and the file is the whole theme. Every key, material and effect is in <a href="https://github.com/jotage0410/toque/blob/main/docs/themes.md">the theme reference</a>.</p>
         </aside>
       </div>
     </div>
@@ -277,8 +283,8 @@
       </div>
 
       <figure class="wide-capture">
-        <img src="assets/claude-dev.png" width="2008" height="60" loading="lazy" alt="A developer bar on a real Touch Bar: Claude needs you, CI is green, an answer from Claude, and Ask Claude buttons">
-        <figcaption>A developer bar on a real Touch Bar: Claude needs you, CI passed, an answer from Claude, and three Ask Claude buttons.</figcaption>
+        <img src="assets/claude-dev.png" width="2008" height="60" loading="lazy" alt="A developer bar on a real Touch Bar with the Graphite theme: Claude, CI passing, an answer from Claude, Fix and Explain">
+        <figcaption>A developer bar on a real Touch Bar, in the Graphite theme: Claude, CI passing, an answer from Claude, and two Ask Claude buttons.</figcaption>
       </figure>
     </div>
   </section>
@@ -304,12 +310,11 @@ toque toast "Coffee time"</code></pre>
           <div class="try">
             <div class="mini-slice">
               <div class="tb-frame">
-                <div class="tb tb-mini" data-mini role="img" aria-label="Touch Bar preview: the deploy channel, empty">
-                  <div class="tb-pat" aria-hidden="true"></div>
+                <div class="tb tb-mini" data-mini data-line="glass" role="img" aria-label="Touch Bar preview: the deploy channel, empty">
                   <div class="tb-row" aria-hidden="true">
-                    <span class="tb-btn" style="--w:64"><span class="tb-t">esc</span></span>
-                    <span class="tb-btn mini-ch" style="--w:170" data-state="idle"><svg class="tb-ic"><use href="#i-circle-arrow-up"/></svg><span class="tb-t">deploy</span></span>
-                    <span class="tb-btn tb-ch" style="--w:130"><svg class="tb-ic"><use href="#i-circle-check"/></svg><span class="tb-t">CI main</span></span>
+                    <span class="tb-btn" style="--w:64"><span class="tb-body"></span><span class="tb-t">esc</span></span>
+                    <span class="tb-btn mini-ch" style="--w:170" data-state="idle"><span class="tb-body"></span><svg class="tb-ic"><use href="#i-circle-arrow-up"/></svg><span class="tb-t">deploy</span></span>
+                    <span class="tb-btn tb-ch" style="--w:130"><span class="tb-body"></span><svg class="tb-ic"><use href="#i-circle-check"/></svg><span class="tb-t">CI main</span></span>
                   </div>
                 </div>
               </div>
@@ -364,27 +369,118 @@ open -g "toque://toast?text=Standup&amp;seconds=4"</code></pre>
   <section class="section gallery" id="gallery" aria-labelledby="gallery-title">
     <div class="wrap">
       <h2 id="gallery-title" class="h2">Start from someone's bar.</h2>
-      <p class="lede">Twenty themes, each captured on a real Touch Bar. Seven are built in and the rest are files you copy once. Change one and share yours with a pull request.</p>
+      <p class="lede">Thirty-four themes in six families, captured on a real Touch Bar. Fourteen are built in; the rest are files you copy once. Change one and share yours with a pull request.</p>
 
-      <ul class="rack">
-        <li class="rack-row">
-          <div class="rack-text"><h3 class="h4">Halftone</h3><p>Two-ink print: fluorescent pink and blue on paper, over a halftone dot screen.</p></div>
-          <img src="assets/theme-halftone.png" width="2008" height="60" loading="lazy" alt="The Halftone theme on a real Touch Bar">
-        </li>
-        <li class="rack-row">
-          <div class="rack-text"><h3 class="h4">Velvet</h3><p>Opera house: burgundy velvet, gold piping and Bodoni titles.</p></div>
-          <img src="assets/theme-velvet.png" width="2008" height="60" loading="lazy" alt="The Velvet theme on a real Touch Bar">
-        </li>
-        <li class="rack-row">
-          <div class="rack-text"><h3 class="h4">Blueprint</h3><p>Drafting table: white linework on cyanotype blue, over a fine grid.</p></div>
-          <img src="assets/theme-blueprint.png" width="2008" height="60" loading="lazy" alt="The Blueprint theme on a real Touch Bar">
-        </li>
-        <li class="rack-row">
-          <div class="rack-text"><h3 class="h4">Poster</h3><p>Loud and flat: lemon yellow, white cards, thick black outlines.</p></div>
-          <img src="assets/theme-poster.png" width="2008" height="60" loading="lazy" alt="The Poster theme on a real Touch Bar">
-        </li>
-      </ul>
-      <p class="more"><a class="link" href="https://github.com/jotage0410/toque/blob/main/docs/gallery.md">Open the gallery<svg class="ic" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></p>
+      <div class="fam">
+        <div class="fam-head">
+          <h3 class="h4">Premium</h3>
+          <p>Materials, not decoration: glass, graphite and porcelain.</p>
+        </div>
+        <ul class="fam-list">
+          <li class="cap">
+            <img src="assets/theme-liquid-glass.jpg" width="2008" height="60" loading="lazy" alt="The Liquid Glass theme on a real Touch Bar: clear glass keys over a deep blue gradient">
+            <p><strong>Liquid Glass</strong><span>Clear glass keys over a deep blue gradient, lit along the top edge.</span><code>toque theme liquid-glass</code></p>
+          </li>
+          <li class="cap">
+            <img src="assets/theme-liquid-glass-light.jpg" width="2008" height="60" loading="lazy" alt="The Liquid Glass Light theme on a real Touch Bar: glass keys on a pale silver bar">
+            <p><strong>Liquid Glass Light</strong><span>The same glass on a pale silver bar, with dark ink.</span><code>toque theme liquid-glass-light</code></p>
+          </li>
+          <li class="cap">
+            <img src="assets/theme-graphite.png" width="2008" height="60" loading="lazy" alt="The Graphite theme on a real Touch Bar: graphite keys on near-black">
+            <p><strong>Graphite</strong><span>Graphite keys on near-black with a hairline edge, not a drop of colour.</span><code>toque theme graphite</code></p>
+          </li>
+          <li class="cap">
+            <img src="assets/theme-porcelain.png" width="2008" height="60" loading="lazy" alt="The Porcelain theme on a real Touch Bar: white tiles on warm grey">
+            <p><strong>Porcelain</strong><span>White tiles on warm grey, hairline edges and a single blue.</span><code>toque theme porcelain</code></p>
+          </li>
+        </ul>
+      </div>
+
+      <div class="fam">
+        <div class="fam-head">
+          <h3 class="h4">Close to the original</h3>
+          <p>Apple's own Touch Bar, and one step past it.</p>
+        </div>
+        <ul class="fam-list">
+          <li class="cap">
+            <img src="assets/theme-native.png" width="2008" height="60" loading="lazy" alt="The Native theme on a real Touch Bar: the system's graphite keys on black">
+            <p><strong>Native</strong><span>The system's graphite keys on black, white symbols and text.</span><code>toque theme native</code></p>
+          </li>
+          <li class="cap">
+            <img src="assets/theme-capsule.png" width="2008" height="60" loading="lazy" alt="The Capsule theme on a real Touch Bar: graphite keys rounded into capsules">
+            <p><strong>Capsule</strong><span>Apple's keys rounded into capsules and set in SF Pro Rounded.</span><code>toque theme capsule</code></p>
+          </li>
+        </ul>
+      </div>
+
+      <div class="fam">
+        <div class="fam-head">
+          <h3 class="h4">Minimal</h3>
+          <p>No keys, or one hairline, and nothing else.</p>
+        </div>
+        <ul class="fam-list">
+          <li class="cap">
+            <img src="assets/theme-minimal.png" width="2008" height="60" loading="lazy" alt="The Minimal theme on a real Touch Bar: thin white symbols and text on black, no keys">
+            <p><strong>Minimal</strong><span>Thin white symbols and light text on black.</span><code>toque theme minimal</code></p>
+          </li>
+          <li class="cap">
+            <img src="assets/theme-hairline.png" width="2008" height="60" loading="lazy" alt="The Hairline theme on a real Touch Bar: a white hairline around each key">
+            <p><strong>Hairline</strong><span>A single hairline around each key, white on black.</span><code>toque theme hairline</code></p>
+          </li>
+        </ul>
+      </div>
+
+      <div class="fam">
+        <div class="fam-head">
+          <h3 class="h4">RGB and motion</h3>
+          <p>Light that moves behind or around the keys. It holds still with Reduce Motion and in Low Power Mode.</p>
+        </div>
+        <ul class="fam-list">
+          <li class="cap">
+            <img src="assets/theme-rgb.png" width="2008" height="60" loading="lazy" alt="The RGB theme on a real Touch Bar: black keys outlined in rainbow light">
+            <p><strong>RGB</strong><span>Black keys outlined in moving rainbow light.</span><code>toque theme rgb</code></p>
+          </li>
+          <li class="cap">
+            <img src="assets/theme-aurora.jpg" width="2008" height="60" loading="lazy" alt="The Aurora theme on a real Touch Bar: green and violet light behind glass keys">
+            <p><strong>Aurora</strong><span>Northern lights drifting slowly behind clear glass keys.</span><code>toque theme aurora</code></p>
+          </li>
+          <li class="cap">
+            <img src="assets/theme-led-strip.png" width="2008" height="60" loading="lazy" alt="The LED Strip theme on a real Touch Bar: beams of light running round the keys">
+            <p><strong>LED Strip</strong><span>A beam of light runs round every key, like LED tape behind a desk.</span><code>toque theme led-strip</code></p>
+          </li>
+        </ul>
+      </div>
+      <p class="more"><a class="link" href="https://github.com/jotage0410/toque/blob/main/docs/gallery.md">See all thirty-four themes<svg class="ic" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></p>
+
+      <div class="fam fam-bars">
+        <div class="fam-head">
+          <h3 class="h3">Ready-made bars</h3>
+          <p>Buttons and a theme together, for one kind of work. Copy one file; your own bar stays saved to come back to.</p>
+        </div>
+        <ul class="fam-list">
+          <li class="cap">
+            <img src="assets/claude-dev.png" width="2008" height="60" loading="lazy" alt="The developer bar on a real Touch Bar: Claude, CI, an answer from Claude, Fix and Explain">
+            <p><strong>Developer</strong><span>Claude Code, CI, an answer from Claude, Fix and Explain.</span><code>Graphite</code></p>
+          </li>
+          <li class="cap">
+            <img src="assets/bar-design.png" width="2008" height="60" loading="lazy" alt="The design bar on a real Touch Bar: Figma tools, eyedropper and screenshot">
+            <p><strong>Design</strong><span>Figma's tools while Figma is in front, an eyedropper, a screenshot.</span><code>Porcelain</code></p>
+          </li>
+          <li class="cap">
+            <img src="assets/bar-music.png" width="2008" height="60" loading="lazy" alt="The music bar on a real Touch Bar: now playing, media keys, mute and volume">
+            <p><strong>Music</strong><span>What is playing, the media keys, mute and volume.</span><code>Oxide</code></p>
+          </li>
+          <li class="cap">
+            <img src="assets/bar-meetings.png" width="2008" height="60" loading="lazy" alt="The meetings bar on a real Touch Bar: mute, video, share, chat and the clock">
+            <p><strong>Meetings</strong><span>Zoom's mute, video and share, Do Not Disturb and the clock.</span><code>Capsule</code></p>
+          </li>
+          <li class="cap">
+            <img src="assets/bar-video.png" width="2008" height="60" loading="lazy" alt="The video bar on a real Touch Bar: stream status, scenes, playback and in and out points">
+            <p><strong>Video</strong><span>Stream status, OBS scenes, J K L and in and out points.</span><code>Native Night</code></p>
+          </li>
+        </ul>
+      </div>
+      <p class="more"><a class="link" href="https://github.com/jotage0410/toque/blob/main/docs/templates.md">See all eleven bars<svg class="ic" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></p>
     </div>
   </section>
 
@@ -444,7 +540,7 @@ open build/Build/Products/Release/Toque.app</code></pre>
         </details>
         <details>
           <summary>Is a theme from someone else safe?<svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
-          <p>A theme holds colours, a font, a pattern and a motion style. It cannot run commands: buttons and scripts live in your own <code>items.json</code>.</p>
+          <p>A theme holds colours, a font, a material, an effect and a motion style. It cannot run commands: buttons and scripts live in your own <code>items.json</code>.</p>
         </details>
         <details>
           <summary>Does Ask Claude need an API key?<svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
