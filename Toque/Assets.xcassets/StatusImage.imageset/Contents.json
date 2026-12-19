@@ -2,11 +2,12 @@
   "images" : [
     {
       "idiom" : "universal",
+      "filename" : "StatusImage.png",
       "scale" : "1x"
     },
     {
       "idiom" : "universal",
-      "filename" : "StatusImage.png",
+      "filename" : "StatusImage@2x.png",
       "scale" : "2x"
     },
     {

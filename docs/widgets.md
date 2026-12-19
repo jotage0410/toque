@@ -5,10 +5,6 @@
 > Claude Code, Ask Claude, httpJson, shortcuts) are in [themes.md](themes.md) and [integrations.md](integrations.md).
 
 
-<img src="../Resources/logo.png" align="right"
-     title="MTMR by Toxblh" width="110" height="110">
-
-_The TouchBar Customization App for your MacBook Pro_
 
 My idea is to create a platform for creating plugins to customize the TouchBar. I very much like BTT and having a full custom TouchBar (my BTT preset), and I wanted to create it.
 
