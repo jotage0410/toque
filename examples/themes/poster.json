@@ -1,0 +1,20 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jotage0410/toque/main/docs/theme.schema.json",
+  "name": "Poster",
+  "description": "Loud and flat: lemon yellow, white cards, thick black outlines and condensed heavy type.",
+  "author": "Toque",
+  "background": "#FFD60A",
+  "buttonBackground": "#FFFFFF",
+  "textColor": "#111111",
+  "iconColor": "#111111",
+  "borderColor": "#111111",
+  "borderWidth": 2.5,
+  "cornerRadius": 10,
+  "accentColor": "#FF4F1F",
+  "trackColor": "#111111",
+  "trackBackground": "#FFFFFF",
+  "pattern": "none",
+  "font": "Futura",
+  "fontWeight": 700,
+  "motion": "standard"
+}

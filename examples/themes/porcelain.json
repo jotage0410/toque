@@ -1,0 +1,20 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jotage0410/toque/main/docs/theme.schema.json",
+  "name": "Porcelain",
+  "description": "Bright and quiet: white tiles on warm grey, hairline edges and a single blue.",
+  "author": "Toque",
+  "background": "#EFEEEA",
+  "buttonBackground": "#FFFFFF",
+  "textColor": "#1D1D1F",
+  "iconColor": "#1D1D1F",
+  "borderColor": "#D6D3CC",
+  "borderWidth": 1,
+  "cornerRadius": 10,
+  "accentColor": "#2F5BEA",
+  "trackColor": "#2F5BEA",
+  "trackBackground": "#D6D3CC",
+  "pattern": "none",
+  "font": "Avenir Next",
+  "fontWeight": 500,
+  "motion": "standard"
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jotage0410/toque/main/docs/theme.schema.json",
+  "name": "Cassette",
+  "description": "A 1978 tape deck: walnut, cream labels set on a typewriter, an orange needle.",
+  "author": "Toque",
+  "background": "#2A1D14",
+  "buttonBackground": "#EEE1C4",
+  "textColor": "#2A1D14",
+  "iconColor": "#2A1D14",
+  "borderColor": "#C9B48C",
+  "borderWidth": 1,
+  "cornerRadius": 4,
+  "accentColor": "#E86A24",
+  "trackColor": "#E86A24",
+  "trackBackground": "#4C3828",
+  "pattern": "lines",
+  "patternColor": "#EEE1C4",
+  "patternOpacity": 0.05,
+  "patternSpacing": 4,
+  "font": "American Typewriter",
+  "fontWeight": 600,
+  "motion": "standard"
+}

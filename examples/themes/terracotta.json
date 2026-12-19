@@ -1,0 +1,18 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jotage0410/toque/main/docs/theme.schema.json",
+  "name": "Terracotta",
+  "description": "Sun-baked clay: terracotta tiles on a sand bar, olive sliders, Optima lettering.",
+  "author": "Toque",
+  "background": "#E9D9C0",
+  "buttonBackground": "#B04E2E",
+  "textColor": "#FFF3E3",
+  "iconColor": "#FFF3E3",
+  "cornerRadius": 7,
+  "accentColor": "#5E6B3A",
+  "trackColor": "#5E6B3A",
+  "trackBackground": "#D3BE9F",
+  "pattern": "none",
+  "font": "Optima",
+  "fontWeight": 500,
+  "motion": "standard"
+}

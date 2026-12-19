@@ -1,0 +1,23 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jotage0410/toque/main/docs/theme.schema.json",
+  "name": "Graphite",
+  "description": "Pure greyscale: hollow outlines on charcoal, silver icons, not a drop of colour.",
+  "author": "Toque",
+  "background": "#161616",
+  "buttonBackground": "#1C1C1C",
+  "textColor": "#F2F2F2",
+  "iconColor": "#B4B4B4",
+  "borderColor": "#4A4A4A",
+  "borderWidth": 1,
+  "cornerRadius": 12,
+  "accentColor": "#FFFFFF",
+  "trackColor": "#E0E0E0",
+  "trackBackground": "#383838",
+  "pattern": "dots",
+  "patternColor": "#FFFFFF",
+  "patternOpacity": 0.06,
+  "patternSpacing": 6,
+  "font": "DIN Alternate",
+  "fontWeight": 700,
+  "motion": "elastica"
+}

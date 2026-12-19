@@ -315,7 +315,7 @@ A group can also be closed with this button:
 
 #### `cpu`
 
-> Shows current CPU load in percent, changes color based on load value. 
+> Shows current CPU load in percent, changes color based on load value.
 > Has lower power consumption and higher stability than the shell-based solution.
 
 ```js

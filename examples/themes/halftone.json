@@ -1,0 +1,23 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jotage0410/toque/main/docs/theme.schema.json",
+  "name": "Halftone",
+  "description": "Two-ink print: fluorescent pink and blue on paper, over a halftone dot screen.",
+  "author": "Toque",
+  "background": "#F5EFE2",
+  "buttonBackground": "#F7DADD",
+  "textColor": "#1F4FBF",
+  "iconColor": "#E61E84",
+  "borderColor": "#1F4FBF",
+  "borderWidth": 1.5,
+  "cornerRadius": 14,
+  "accentColor": "#E61E84",
+  "trackColor": "#E61E84",
+  "trackBackground": "#1F4FBF33",
+  "pattern": "dots",
+  "patternColor": "#E61E84",
+  "patternOpacity": 0.28,
+  "patternSpacing": 5,
+  "font": "Futura",
+  "fontWeight": 500,
+  "motion": "standard"
+}

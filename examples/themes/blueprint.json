@@ -1,0 +1,23 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jotage0410/toque/main/docs/theme.schema.json",
+  "name": "Blueprint",
+  "description": "Drafting table: white linework on cyanotype blue, over a fine grid.",
+  "author": "Toque",
+  "background": "#113A72",
+  "buttonBackground": "#1F4682",
+  "textColor": "#F4F8FF",
+  "iconColor": "#F4F8FF",
+  "borderColor": "#DCE8FFB0",
+  "borderWidth": 1,
+  "cornerRadius": 3,
+  "accentColor": "#FFFFFF",
+  "trackColor": "#F4F8FF",
+  "trackBackground": "#FFFFFF33",
+  "pattern": "grid",
+  "patternColor": "#FFFFFF",
+  "patternOpacity": 0.13,
+  "patternSpacing": 10,
+  "font": "Avenir Next Condensed",
+  "fontWeight": 600,
+  "motion": "standard"
+}

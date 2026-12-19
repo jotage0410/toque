@@ -1,0 +1,23 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jotage0410/toque/main/docs/theme.schema.json",
+  "name": "Mainframe",
+  "description": "Green phosphor on black glass: monospaced, square, with faint scanlines.",
+  "author": "Toque",
+  "background": "#030A05",
+  "buttonBackground": "#0A1F11",
+  "textColor": "#4BFF85",
+  "iconColor": "#4BFF85",
+  "borderColor": "#1E7A3F",
+  "borderWidth": 1,
+  "cornerRadius": 2,
+  "accentColor": "#B8FFD0",
+  "trackColor": "#4BFF85",
+  "trackBackground": "#0F3A1E",
+  "pattern": "lines",
+  "patternColor": "#4BFF85",
+  "patternOpacity": 0.07,
+  "patternSpacing": 4,
+  "font": "Menlo",
+  "fontWeight": 400,
+  "motion": "standard"
+}

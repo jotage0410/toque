@@ -1,0 +1,20 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jotage0410/toque/main/docs/theme.schema.json",
+  "name": "Beacon",
+  "description": "High contrast for any light: white on true black, thick outlines and a yellow you cannot miss.",
+  "author": "Toque",
+  "background": "#000000",
+  "buttonBackground": "#000000",
+  "textColor": "#FFFFFF",
+  "iconColor": "#FFFFFF",
+  "borderColor": "#FFFFFF",
+  "borderWidth": 2,
+  "cornerRadius": 8,
+  "accentColor": "#FFD60A",
+  "trackColor": "#FFD60A",
+  "trackBackground": "#5C5C5C",
+  "pattern": "none",
+  "font": "Avenir Next",
+  "fontWeight": 600,
+  "motion": "standard"
+}
