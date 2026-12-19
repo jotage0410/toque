@@ -2,7 +2,7 @@
 //  Localization.swift
 //  Toque
 //
-//  User-facing text lives in Localizable.strings (en.lproj, zh-Hans.lproj). The English text in the
+//  User-facing text lives in Localizable.strings (en.lproj, zh-Hans.lproj, pt-BR.lproj). The English text in the
 //  source is the key, so a missing translation, or a bundle without strings files (the unit-test
 //  runner), falls back to the English default.
 //
@@ -28,6 +28,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     case system
     case english = "en"
     case simplifiedChinese = "zh-Hans"
+    case brazilianPortuguese = "pt-BR"
 
     var id: String { rawValue }
 
@@ -46,6 +47,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         case .system: return "Follow System"
         case .english: return "English"
         case .simplifiedChinese: return "Simplified Chinese"
+        case .brazilianPortuguese: return "Brazilian Portuguese"
         }
     }
 
@@ -58,7 +60,7 @@ extension L10n {
     /// Per-app language override read by Foundation/AppKit at launch.
     static let appleLanguagesKey = "AppleLanguages"
     /// Localizations that ship a complete Localizable.strings, in fallback order.
-    static let supportedLocalizations = ["en", "zh-Hans"]
+    static let supportedLocalizations = ["en", "zh-Hans", "pt-BR"]
     static let developmentLocalization = "en"
     /// Posted on the main thread after `setLanguage(_:)` changed the language.
     static let languageDidChange = Notification.Name("io.github.jotage0410.toque.languageDidChange")

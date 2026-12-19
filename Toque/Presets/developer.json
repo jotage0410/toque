@@ -1,0 +1,21 @@
+[
+  { "type": "theme", "use": "midnight" },
+  { "type": "escape", "align": "left", "width": 64 },
+  { "type": "claudeCode", "align": "left", "width": 220 },
+  { "type": "channel", "id": "ci", "title": "CI", "align": "left", "width": 130 },
+  { "type": "channel", "id": "claude-answer", "title": "…", "align": "left", "width": 190 },
+  {
+    "type": "askClaude", "title": "Fix", "align": "right", "width": 84,
+    "image": { "systemName": "text.badge.checkmark" },
+    "prompt": "Fix spelling and grammar. Keep the language, the tone and the formatting: {text}",
+    "input": "selection", "output": "replace", "model": "haiku"
+  },
+  {
+    "type": "askClaude", "title": "Explain", "align": "right", "width": 100,
+    "image": { "systemName": "questionmark.bubble" },
+    "prompt": "Explain this in one short sentence: {text}",
+    "input": "selection", "output": "bar", "model": "haiku"
+  },
+  { "type": "dnd", "align": "right", "width": 44 },
+  { "type": "timeButton", "align": "right", "formatTemplate": "HH:mm", "bordered": false }
+]

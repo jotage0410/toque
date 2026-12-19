@@ -30,6 +30,7 @@
 "Follow System" = "跟随系统";
 "English" = "English";
 "Simplified Chinese" = "简体中文";
+"Brazilian Portuguese" = "Português (Brasil)";
 "Change the app language" = "更改应用语言";
 
 /* MARK: Customizer window and alerts (CustomizerWindowController.swift) */
@@ -381,3 +382,43 @@
 "Toque adds a hook to %@ that tells the bar when a session is working, needs you or is done. Your other settings stay as they are, and a backup is saved next to the file." = "Toque 会在 %@ 中添加一个钩子，让触控栏知道会话何时在工作、需要你或已完成。你的其他设置保持不变，并会在该文件旁保存一份备份。";
 "Install" = "安装";
 "~/.claude/settings.json could not be read, so nothing was changed. Use Copy Hook Settings and paste them by hand." = "无法读取 ~/.claude/settings.json，因此没有做任何更改。请使用“复制钩子设置”并手动粘贴。";
+
+/* MARK: Presets and welcome window (PresetLibrary.swift, WelcomeWindowController.swift, WelcomeView.swift) */
+"Presets" = "预设";
+"Essential" = "基础";
+"Developer" = "开发者";
+"Media" = "媒体";
+"Brightness, Do Not Disturb, media keys, volume, battery and clock." = "亮度、勿扰模式、媒体键、音量、电池和时钟。";
+"Claude Code status, a CI channel and Ask Claude buttons." = "Claude Code 状态、CI 频道和“问 Claude”按钮。";
+"What is playing, track controls and a volume slider." = "正在播放的内容、曲目控制和音量滑块。";
+"Replace your bar with “%@”?" = "要用“%@”替换当前触控栏吗？";
+"Your current bar is saved first as %@ in the Toque folder." = "当前触控栏会先另存为 Toque 文件夹中的 %@。";
+"Replace" = "替换";
+"The preset could not be applied." = "无法应用此预设。";
+"Welcome…" = "欢迎…";
+"Welcome to Toque" = "欢迎使用 Toque";
+"Toque puts your own buttons on the Touch Bar: shortcuts, sliders, scripts, live status from your tools, and themes you share as a file." = "Toque 让触控栏显示你自己的按钮：快捷操作、滑块、脚本、来自各种工具的实时状态，还有能以文件分享的主题。";
+"Arrange items by dragging in Customize Touch Bar." = "在“自定触控栏”中拖动即可排列项目。";
+"Show live status from Claude Code, CI or any script." = "显示 Claude Code、CI 或任意脚本的实时状态。";
+"Switch themes from the menu, or write your own in JSON." = "在菜单中切换主题，或用 JSON 编写自己的主题。";
+"Allow Accessibility" = "允许辅助功能";
+"Toque presses keys for you: Escape, media keys and the shortcuts on your buttons. macOS asks you to allow this once." = "Toque 会替你按键：Esc、媒体键和按钮上的快捷键。macOS 只需你允许一次。";
+"Toque is allowed" = "Toque 已获允许";
+"Everything is ready. You can continue." = "一切就绪，可以继续了。";
+"Not allowed yet" = "尚未允许";
+"This page notices by itself when you turn Toque on." = "打开 Toque 的开关后，此页面会自动更新。";
+"Open Accessibility Settings" = "打开辅助功能设置";
+"In the list, turn on Toque. If it is not there, click + and choose Toque in Applications. You can skip this and allow it later." = "在列表中打开 Toque。如果列表里没有，请点按 + 并在“应用程序”中选择 Toque。也可以先跳过，稍后再允许。";
+"Choose a starting bar" = "选择初始触控栏";
+"You can change everything later in Customize Touch Bar or in the Presets menu." = "以后随时可以在“自定触控栏”或“预设”菜单中更改。";
+"Bar" = "触控栏";
+"Keep my bar" = "保留我的触控栏";
+"Your MTMR bar, imported as it was." = "从 MTMR 导入的触控栏，保持原样。";
+"The bar you have now, unchanged." = "保留现在的触控栏，不做改动。";
+"Your current bar will be saved as %@ first." = "当前触控栏会先另存为 %@。";
+"Only the theme changes; your items stay as they are." = "只更换主题，项目保持不变。";
+"Nothing on your bar changes." = "触控栏不会有任何改动。";
+"Back" = "返回";
+"Continue" = "继续";
+"Start Using Toque" = "开始使用 Toque";
+"Step %ld of %ld" = "第 %ld 步，共 %ld 步";

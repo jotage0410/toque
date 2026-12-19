@@ -34,8 +34,15 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_: Notification) {
         // Under XCTest the app only hosts the test bundle: no Touch Bar, no files, no URL scheme.
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
+        // -ToqueWelcomeOnly YES (screenshots, docs): only the welcome window, without taking over the Touch Bar.
+        if WelcomeWindowController.isWelcomeOnly {
+            L10n.configure()
+            WelcomeWindowController.show(dryRun: true)
+            return
+        }
         SupportFolder.importFromMTMR()
         L10n.configure()
+        let showWelcome = WelcomeWindowController.shouldShowAtLaunch
         // Updates only from our own feed: until Info.plist has SUFeedURL and SUPublicEDKey, Sparkle never
         // starts (the feed and key inherited from MTMR would replace this app with upstream MTMR).
         if Self.hasUpdateFeed {
@@ -43,7 +50,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             updaterController.startUpdater()
         }
 
-        AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeRetainedValue() as NSString: true] as NSDictionary)
+        // The welcome window asks for Accessibility in its second step, so the system prompt waits for it.
+        if !showWelcome {
+            AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeRetainedValue() as NSString: true] as NSDictionary)
+        }
         DoNotDisturb.startObserving()
 
         TouchBarController.shared.setupControlStripPresence()
@@ -71,6 +81,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(updateIsBlockedApp), name: NSWorkspace.didTerminateApplicationNotification, object: nil)
         NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(updateIsBlockedApp), name: NSWorkspace.didActivateApplicationNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(languageDidChange(_:)), name: L10n.languageDidChange, object: nil)
+
+        if showWelcome {
+            DispatchQueue.main.async { WelcomeWindowController.show() }
+        }
     }
 
     @objc func selectLanguage(_ item: NSMenuItem) {
@@ -245,6 +259,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(withTitle: NSLocalizedString("Customize Touch Bar…", bundle: L10n.bundle, comment: "Status menu"), action: #selector(openCustomizer(_:)), keyEquivalent: ",")
         menu.addItem(withTitle: NSLocalizedString("Edit Preset File…", bundle: L10n.bundle, comment: "Status menu"), action: #selector(openPreferences(_:)), keyEquivalent: "")
         menu.addItem(withTitle: NSLocalizedString("Open preset", bundle: L10n.bundle, comment: "Status menu"), action: #selector(openPreset(_:)), keyEquivalent: "O")
+        menu.addItem(presetsMenuItem())
         menu.addItem(themeMenuItem())
         menu.addItem(claudeMenuItem())
         if Self.hasUpdateFeed {
@@ -260,6 +275,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(multitouchGestures)
         menu.addItem(languageMenuItem())
         menu.addItem(NSMenuItem.separator())
+        menu.addItem(withTitle: NSLocalizedString("Welcome…", bundle: L10n.bundle, comment: "Status menu: opens the welcome window again"), action: #selector(openWelcome(_:)), keyEquivalent: "")
         menu.addItem(withTitle: NSLocalizedString("Quit", bundle: L10n.bundle, comment: "Status menu"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         statusItem.menu = menu
     }

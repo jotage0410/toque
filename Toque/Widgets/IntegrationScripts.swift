@@ -229,6 +229,9 @@ extension AppDelegate {
 // MARK: - First launch: bring an MTMR setup along
 
 enum SupportFolder {
+    /// True after `importFromMTMR()` brought an MTMR setup along on this launch (the welcome window says so).
+    private(set) static var importedFromMTMR = false
+
     /// On the first launch, copies the user's MTMR preset, fonts, images and own themes into Toque's folder.
     /// Only those: never MTMR's other folders, which may hold private files.
     static func importFromMTMR() {
@@ -236,6 +239,7 @@ enum SupportFolder {
         let toque = URL(fileURLWithPath: appSupportDirectory)
         let mtmr = toque.deletingLastPathComponent().appendingPathComponent("MTMR", isDirectory: true)
         guard !fm.fileExists(atPath: toque.path), fm.fileExists(atPath: mtmr.appendingPathComponent("items.json").path) else { return }
+        importedFromMTMR = true
         try? fm.createDirectory(at: toque, withIntermediateDirectories: true)
         let entries = (try? fm.contentsOfDirectory(at: mtmr, includingPropertiesForKeys: [.isDirectoryKey])) ?? []
         for url in entries {

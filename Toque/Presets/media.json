@@ -1,0 +1,10 @@
+[
+  { "type": "theme", "use": "neon" },
+  { "type": "escape", "align": "left", "width": 64 },
+  { "type": "music", "align": "left", "width": 260, "bordered": false },
+  { "type": "previous", "align": "right", "width": 48, "bordered": false },
+  { "type": "play", "align": "right", "width": 48, "bordered": false },
+  { "type": "next", "align": "right", "width": 48, "bordered": false },
+  { "type": "mute", "align": "right", "width": 44, "bordered": false },
+  { "type": "volume", "align": "right", "width": 170 }
+]

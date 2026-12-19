@@ -1,0 +1,424 @@
+/*
+  Localizable.strings (Brazilian Portuguese)
+  Toque
+
+  Keys are the English text used in the source code; a missing entry falls back to the key.
+  Do not translate JSON keys/values (type, align, action, trigger...) or user preset titles.
+  Keys starting with "option." label JSON choice values; the stored value never changes.
+*/
+
+/* MARK: Status bar menu (AppDelegate.swift) */
+
+"Customize Touch Bar…" = "Personalizar Touch Bar…";
+"Edit Preset File…" = "Editar arquivo da barra…";
+"Open preset" = "Abrir arquivo de barra…";
+"Check for Updates..." = "Buscar atualizações…";
+"Install Update %@…" = "Instalar atualização %@…";
+"Settings" = "Ajustes";
+"Haptic Feedback" = "Resposta tátil";
+"Hide Control Strip" = "Ocultar Control Strip";
+"Toggle current app in blacklist" = "Desativar no app atual";
+"Start at login" = "Abrir ao iniciar sessão";
+"Volume/Brightness gestures" = "Gestos de volume e brilho";
+"Quit" = "Sair";
+"Choose a items.json file" = "Escolha um arquivo items.json";
+
+/* MARK: App language (status menu › Settings › Language, customizer toolbar) */
+/* Language names are autonyms in every localization so users can always find their own language. */
+
+"Language" = "Idioma";
+"Follow System" = "Seguir o sistema";
+"English" = "English";
+"Simplified Chinese" = "简体中文";
+"Brazilian Portuguese" = "Português (Brasil)";
+"Change the app language" = "Mudar o idioma do app";
+
+/* MARK: Customizer window and alerts (CustomizerWindowController.swift) */
+
+"Customize Touch Bar" = "Personalizar Touch Bar";
+"Do you want to save the changes to your Touch Bar before quitting?" = "Deseja salvar as alterações na Touch Bar antes de sair?";
+"Do you want to save the changes to your Touch Bar?" = "Deseja salvar as alterações na Touch Bar?";
+"Your changes will be lost if you don’t save them." = "Suas alterações serão perdidas se você não salvá-las.";
+"Save" = "Salvar";
+"Don’t Save" = "Não Salvar";
+"Cancel" = "Cancelar";
+
+/* MARK: Customizer toolbar, sidebar and states (CustomizerView.swift) */
+
+"Add" = "Adicionar";
+"Add an item" = "Adicionar um item";
+"Add item" = "Adicionar item";
+"Remove" = "Remover";
+"Remove the selected item" = "Remover o item selecionado";
+"Remove selected item" = "Remover item selecionado";
+"Duplicate" = "Duplicar";
+"Duplicate the selected item" = "Duplicar o item selecionado";
+"Duplicate selected item" = "Duplicar item selecionado";
+"Revert" = "Reverter";
+"Discard unsaved changes" = "Descartar alterações não salvas";
+"Revert changes" = "Reverter alterações";
+"Save and apply to the Touch Bar (⌘S)" = "Salvar e aplicar na Touch Bar (⌘S)";
+"Discard all unsaved changes?" = "Descartar todas as alterações não salvas?";
+"The preset could not be loaded" = "Não foi possível carregar a barra";
+"Reload" = "Recarregar";
+"Your Touch Bar is empty" = "Sua Touch Bar está vazia";
+"Add buttons, sliders and widgets to build your own Touch Bar." = "Adicione botões, controles deslizantes e widgets para montar a sua Touch Bar.";
+"Add Item…" = "Adicionar item…";
+"Gestures" = "Gestos";
+"Move to" = "Mover para";
+"Delete" = "Apagar";
+"Dismiss" = "Fechar";
+"Dismiss error" = "Fechar erro";
+
+/* MARK: Touch Bar zones (PresetAlign.title) */
+
+"Left" = "Esquerda";
+"Center" = "Centro";
+"Right" = "Direita";
+
+/* MARK: Live preview (TouchBarPreviewView.swift, TouchBarPreviewSurface.swift, LivePreviewItemView.swift) */
+
+"Touch Bar preview" = "Prévia da Touch Bar";
+"Unknown" = "Desconhecido";
+
+/* MARK: Add item palette (ItemPaletteView.swift) */
+
+"Search item types" = "Buscar tipos de item";
+"No matching item types" = "Nenhum tipo de item encontrado";
+
+/* MARK: Inspector (ItemInspectorView.swift) */
+
+"Appearance" = "Aparência";
+"Actions" = "Ações";
+"Visibility" = "Visibilidade";
+"Only in app" = "Só no app";
+"Regular expression matched against the frontmost app’s bundle identifier, e.g. com\\.apple\\.Safari. Leave empty to show everywhere." = "Expressão regular comparada ao identificador do app em primeiro plano, por exemplo com\\.apple\\.Safari. Deixe vazio para mostrar em todos.";
+"Bundle identifier pattern" = "Padrão do identificador do app";
+"Select an item in the preview or the list" = "Selecione um item na prévia ou na lista";
+"Unknown item type “%@”. Only the common fields and the JSON can be edited." = "Tipo de item desconhecido “%@”. Só os campos comuns e o JSON podem ser editados.";
+"Reset “%@” to its default" = "Restaurar o padrão de “%@”";
+"Reset %@" = "Restaurar %@";
+"Title" = "Título";
+"No title" = "Sem título";
+"Bordered" = "Com borda";
+"Turn off to draw the item without a button background." = "Desative para desenhar o item sem o fundo de botão.";
+"Position" = "Posição";
+"The app always places Escape on the left." = "O app sempre coloca o Esc à esquerda.";
+"Image" = "Imagem";
+"This image is not embedded (e.g. a file path); edit it in the JSON below." = "Esta imagem não está embutida (é um caminho de arquivo, por exemplo); edite no JSON abaixo.";
+"Choose…" = "Escolher…";
+"Choose an image" = "Escolha uma imagem";
+"Width" = "Largura";
+"Points. Without a fixed width the item sizes to its content." = "Pontos. Sem largura fixa, o item se ajusta ao conteúdo.";
+"Fixed width" = "Largura fixa";
+"Background" = "Fundo";
+"Custom color" = "Cor personalizada";
+"Background color" = "Cor de fundo";
+"This script is stored base64-encoded. Edit it in the JSON below." = "Este script está salvo em base64. Edite no JSON abaixo.";
+"Source" = "Origem";
+"Inline" = "Embutido";
+"File" = "Arquivo";
+"Path to a script file" = "Caminho de um arquivo de script";
+"Remove this entry" = "Remover esta entrada";
+"Remove entry %ld" = "Remover entrada %ld";
+"No actions. The item does nothing when tapped." = "Sem ações. O item não faz nada ao ser tocado.";
+"Add Action" = "Adicionar ação";
+"Trigger" = "Gatilho";
+"Action" = "Ação";
+"Remove this action" = "Remover esta ação";
+"Remove action" = "Remover ação";
+"Advanced" = "Avançado";
+"The item’s JSON. Group children are edited in the list." = "O JSON do item. Os itens de um grupo são editados na lista.";
+"Apply" = "Aplicar";
+"The JSON must be an object ({ … })." = "O JSON precisa ser um objeto ({ … }).";
+"The object needs a “type” string." = "O objeto precisa de um texto em “type”.";
+
+/* MARK: Action triggers (JSON values singleTap/doubleTap/tripleTap/longTap are not translated) */
+
+"Single Tap" = "Toque simples";
+"Double Tap" = "Toque duplo";
+"Triple Tap" = "Toque triplo";
+"Long Tap" = "Toque longo";
+
+/* MARK: Units */
+
+"seconds" = "segundos";
+"hours" = "horas";
+"pt" = "pt";
+
+/* MARK: Labels of JSON choice values (only the label; the value written to items.json is unchanged) */
+
+"option.metric" = "métrico";
+"option.imperial" = "imperial";
+"option.text" = "texto";
+"option.images" = "imagens";
+"option.dynamic" = "dinâmico";
+"option.B/s" = "B/s";
+"option.KB/s" = "KB/s";
+"option.MB/s" = "MB/s";
+"option.GB/s" = "GB/s";
+"option.left" = "esquerda";
+"option.right" = "direita";
+"option.center" = "centro";
+
+/* MARK: Item categories (ItemCatalog.swift) */
+
+"System Buttons" = "Botões do sistema";
+"Media Keys" = "Teclas de mídia";
+"Sliders" = "Controles deslizantes";
+"Widgets" = "Widgets";
+"Custom Buttons" = "Botões personalizados";
+"Groups & Gestures" = "Grupos e gestos";
+
+/* MARK: Item types: names and summaries (ItemCatalog.swift) */
+
+"Escape" = "Esc";
+"Sends the Esc key (always left-aligned by the app)." = "Envia a tecla Esc (o app sempre a põe à esquerda).";
+"Sends the forward-delete key. Not listed in the README, but the decoder accepts it." = "Envia a tecla de apagar para a frente. Não consta no README, mas o leitor aceita.";
+"Exit Touch Bar" = "Sair da Touch Bar";
+"Dismisses Toque's Touch Bar." = "Fecha a Touch Bar do Toque.";
+"Brightness Down" = "Diminuir brilho";
+"Lowers the display brightness." = "Diminui o brilho da tela.";
+"Brightness Up" = "Aumentar brilho";
+"Raises the display brightness." = "Aumenta o brilho da tela.";
+"Keyboard Light Down" = "Diminuir luz do teclado";
+"Lowers the keyboard backlight." = "Diminui a iluminação do teclado.";
+"Keyboard Light Up" = "Aumentar luz do teclado";
+"Raises the keyboard backlight." = "Aumenta a iluminação do teclado.";
+"Volume Down" = "Diminuir volume";
+"Lowers the sound volume." = "Diminui o volume do som.";
+"Volume Up" = "Aumentar volume";
+"Raises the sound volume." = "Aumenta o volume do som.";
+"Mute" = "Silenciar";
+"Mutes or unmutes the sound output." = "Liga ou desliga o som.";
+"Sleep" = "Repouso";
+"Puts the Mac to sleep." = "Coloca o Mac em repouso.";
+"Display Sleep" = "Repouso da tela";
+"Turns the display off." = "Desliga a tela.";
+"Do Not Disturb" = "Não Perturbe";
+"Toggles Do Not Disturb." = "Liga ou desliga o Não Perturbe.";
+"Night Shift" = "Night Shift";
+"Toggles Night Shift." = "Liga ou desliga o Night Shift.";
+"Dark Mode" = "Modo Escuro";
+"Toggles the system appearance." = "Alterna a aparência do sistema.";
+"Input Source" = "Fonte de entrada";
+"Shows the current keyboard layout; tap to switch." = "Mostra o layout de teclado atual; toque para trocar.";
+"Previous Track" = "Faixa anterior";
+"Media key: previous track." = "Tecla de mídia: faixa anterior.";
+"Play / Pause" = "Reproduzir / Pausar";
+"Media key: play or pause." = "Tecla de mídia: reproduzir ou pausar.";
+"Next Track" = "Próxima faixa";
+"Media key: next track." = "Tecla de mídia: próxima faixa.";
+"Now Playing" = "Tocando agora";
+"Shows the current track; tap pauses, long tap skips." = "Mostra a faixa atual; um toque pausa, o toque longo pula.";
+"Brightness Slider" = "Controle de brilho";
+"Slider for the display brightness." = "Controle deslizante do brilho da tela.";
+"Volume Slider" = "Controle de volume";
+"Slider for the sound volume." = "Controle deslizante do volume.";
+"Clock" = "Relógio";
+"Shows the current time or date." = "Mostra a hora ou a data.";
+"Battery" = "Bateria";
+"Shows the battery level." = "Mostra o nível da bateria.";
+"CPU Load" = "Uso da CPU";
+"Shows the current CPU load." = "Mostra o uso atual da CPU.";
+"Currency Rate" = "Câmbio";
+"Shows an exchange rate (Coinbase)." = "Mostra uma cotação (Coinbase).";
+"Weather" = "Clima";
+"Shows the local weather (OpenWeatherMap)." = "Mostra o clima local (OpenWeatherMap).";
+"Yandex Weather" = "Clima Yandex";
+"Experimental: weather from Yandex; tap opens the forecast." = "Experimental: clima do Yandex; um toque abre a previsão.";
+"Dock" = "Dock";
+"Shows running apps; half-long tap opens, long tap kills." = "Mostra os apps abertos; o toque médio abre, o toque longo encerra.";
+"Pomodoro" = "Pomodoro";
+"Tap starts the work timer, long tap the rest timer." = "Um toque inicia o tempo de trabalho; o toque longo, o de descanso.";
+"Network Speed" = "Velocidade da rede";
+"Shows the current network throughput." = "Mostra o tráfego de rede atual.";
+"Up Next" = "A seguir";
+"Shows upcoming events from the Calendar." = "Mostra os próximos eventos do Calendário.";
+"Static Button" = "Botão fixo";
+"A button with a fixed title and/or image that runs actions." = "Um botão com título e/ou imagem fixos que executa ações.";
+"AppleScript Button" = "Botão AppleScript";
+"A button whose title is the result of an AppleScript." = "Um botão cujo título é o resultado de um AppleScript.";
+"Shell Script Button" = "Botão de script shell";
+"A button whose title is the output of a shell script." = "Um botão cujo título é a saída de um script shell.";
+"Group" = "Grupo";
+"Close Group" = "Fechar grupo";
+"Closes an open group and returns to the main bar." = "Fecha um grupo aberto e volta à barra principal.";
+"Swipe Gesture" = "Gesto de deslizar";
+"Runs a script on a multi-finger swipe over the Touch Bar." = "Executa um script ao deslizar vários dedos na Touch Bar.";
+
+/* MARK: Item settings: labels and help (ItemCatalog.swift) */
+
+"Disable marquee" = "Título sem rolagem";
+"Turns off the scrolling title effect." = "Desliga o efeito de título rolando.";
+"Format" = "Formato";
+"Date format pattern, e.g. \"dd HH:mm\"." = "Padrão de data, por exemplo \"dd HH:mm\".";
+"Locale" = "Localidade";
+"Optional locale identifier." = "Identificador de localidade (opcional).";
+"Time zone" = "Fuso horário";
+"Optional time zone abbreviation or identifier." = "Sigla ou identificador do fuso horário (opcional).";
+"From" = "De";
+"Currency code to convert from." = "Código da moeda de origem.";
+"To" = "Para";
+"Currency code to convert to." = "Código da moeda de destino.";
+"Full format" = "Formato completo";
+"Shows the currency symbols in addition to the rate." = "Mostra os símbolos das moedas junto com a cotação.";
+"Units" = "Unidades";
+"Temperature units." = "Unidades de temperatura.";
+"Icons" = "Ícones";
+"API key" = "Chave de API";
+"Your OpenWeatherMap key; leave empty to use the built-in one." = "Sua chave do OpenWeatherMap; deixe vazio para usar a embutida.";
+"Filter" = "Filtro";
+"Regular expression; only matching app names are shown." = "Expressão regular; só aparecem os apps com nome correspondente.";
+"Auto resize" = "Ajustar tamanho";
+"Expands the widget to fit all apps." = "Aumenta o widget para caberem todos os apps.";
+"Expands the widget to show all events." = "Aumenta o widget para mostrar todos os eventos.";
+"Work time" = "Tempo de trabalho";
+"Seconds of work." = "Segundos de trabalho.";
+"Rest time" = "Tempo de descanso";
+"Seconds of rest." = "Segundos de descanso.";
+"Flip" = "Inverter";
+"Swaps the upload and download rows." = "Troca as linhas de envio e recebimento.";
+"Unit of the speed; dynamic picks the best fit." = "Unidade da velocidade; dinâmico escolhe a melhor.";
+"Start of the search range in hours from now (may be negative)." = "Início do intervalo de busca, em horas a partir de agora (pode ser negativo).";
+"End of the search range in hours from now." = "Fim do intervalo de busca, em horas a partir de agora.";
+"Max events" = "Máximo de eventos";
+"Maximum number of events shown." = "Número máximo de eventos exibidos.";
+"Script" = "Script";
+"AppleScript returning the title." = "AppleScript que devolve o título.";
+"Shell script printing the title." = "Script shell que imprime o título.";
+"Fingers" = "Dedos";
+"Number of fingers (2, 3 or 4)." = "Número de dedos (2, 3 ou 4).";
+"Direction" = "Direção";
+"Swipe direction." = "Direção do gesto.";
+"Min offset" = "Distância mínima";
+"Minimal distance before the gesture fires." = "Distância mínima antes de o gesto disparar.";
+"AppleScript" = "AppleScript";
+"Optional AppleScript to run." = "AppleScript a executar (opcional).";
+"Shell script" = "Script shell";
+"Optional shell script to run." = "Script shell a executar (opcional).";
+"Refresh interval" = "Intervalo de atualização";
+"How often the value is updated." = "Com que frequência o valor é atualizado.";
+"Text shown on the button." = "Texto mostrado no botão.";
+"Width in points; omit for automatic." = "Largura em pontos; deixe vazio para automática.";
+"Alignment" = "Alinhamento";
+"Zone of the Touch Bar." = "Zona da Touch Bar.";
+"Draws the button background." = "Desenha o fundo do botão.";
+"Hex color, e.g. #FF0000." = "Cor hexadecimal, por exemplo #FF0000.";
+"Icon (resized to 24x24): base64 data or a file path." = "Ícone (redimensionado para 24x24): dados base64 ou caminho de arquivo.";
+"Regular expression on the bundle identifier; the item is shown only in matching apps." = "Expressão regular sobre o identificador do app; o item só aparece nos apps correspondentes.";
+
+/* MARK: Action types (ItemCatalog.swift) */
+
+"Media / system key" = "Tecla de mídia / sistema";
+"Key code" = "Código da tecla";
+"NX_KEYTYPE_* value, e.g. 0 = sound up, 1 = sound down, 7 = mute." = "Valor NX_KEYTYPE_*, por exemplo 0 = aumentar som, 1 = diminuir som, 7 = silenciar.";
+"Key press" = "Tecla";
+"Virtual key code, e.g. 53 = Esc." = "Código virtual da tecla, por exemplo 53 = Esc.";
+"AppleScript to run." = "AppleScript a executar.";
+"Executable" = "Executável";
+"Absolute path of the program." = "Caminho completo do programa.";
+"Arguments" = "Argumentos";
+"One entry per argument." = "Uma entrada por argumento.";
+"Open URL" = "Abrir URL";
+"URL" = "URL";
+"URL opened in the default handler." = "URL aberta no app padrão.";
+
+/* MARK: Preset errors (PresetDocument.swift, JSONValue.swift) */
+
+"The file is not valid UTF-8 text." = "O arquivo não é um texto UTF-8 válido.";
+"The preset must be a JSON array of items at the top level." = "A barra precisa ser uma lista JSON de itens no nível principal.";
+"Item %ld" = "Item %ld";
+"%@, child %ld" = "%@, filho %ld";
+"%@ is not a JSON object." = "%@ não é um objeto JSON.";
+"%@: \"items\" of a group must be an array." = "%@: \"items\" de um grupo precisa ser uma lista.";
+"Missing key “%@”. " = "Falta a chave “%@”. ";
+" (at %@)" = " (em %@)";
+"The preset is invalid and was not saved. %@" = "A barra é inválida e não foi salva. %@";
+"Unexpected “%@” at line %ld, column %ld." = "“%@” inesperado na linha %ld, coluna %ld.";
+"The file ends unexpectedly." = "O arquivo termina de forma inesperada.";
+"Invalid number “%@” at line %ld, column %ld." = "Número inválido “%@” na linha %ld, coluna %ld.";
+"Invalid escape sequence at line %ld, column %ld." = "Sequência de escape inválida na linha %ld, coluna %ld.";
+
+/* MARK: Outline icons, keyboard light, Sidecar, eject and Bluetooth battery */
+
+"A button that opens a sub-bar with more items. A tap next to its items closes it again." = "Um botão que abre uma sub-barra com mais itens. Um toque ao lado deles fecha a sub-barra.";
+"AirPods" = "AirPods";
+"AirPods Battery" = "Bateria dos AirPods";
+"Bluetooth Battery" = "Bateria Bluetooth";
+"Connects an iPad as an external display, or disconnects it." = "Conecta um iPad como tela externa, ou desconecta.";
+"Device" = "Dispositivo";
+"Drives" = "Discos";
+"Eject Drives" = "Ejetar discos";
+"Ejects the chosen external drives and disk images." = "Ejeta os discos externos e as imagens de disco escolhidos.";
+"Fallback if an outline icon is missing: text glyph or emoji." = "Alternativa se faltar um ícone de contorno: caractere de texto ou emoji.";
+"Keyboard Light Slider" = "Controle da luz do teclado";
+"None chosen ejects every external drive. Disk images stored on a chosen drive are ejected first." = "Sem escolha, ejeta todos os discos externos. Imagens de disco guardadas num disco escolhido são ejetadas antes.";
+"Only needed with several iPads: the name shown in Control Center. Empty uses the first available iPad." = "Só é preciso com vários iPads: o nome mostrado na Central de Controle. Vazio usa o primeiro iPad disponível.";
+"Show as" = "Mostrar como";
+"Shows the battery of a Bluetooth device such as a mouse or keyboard. Hidden while it is not connected." = "Mostra a bateria de um dispositivo Bluetooth, como mouse ou teclado. Fica oculto enquanto não estiver conectado.";
+"Shows the left AirPod, the right AirPod and the case side by side. A bud in the case is left out; hidden while the AirPods are not connected." = "Mostra o AirPod esquerdo, o direito e o estojo lado a lado. Um fone no estojo fica de fora; oculto enquanto os AirPods não estiverem conectados.";
+"Slider for the keyboard backlight." = "Controle deslizante da iluminação do teclado.";
+"Text: the title on a light button. Icon: the image (or a folder) without a border." = "Texto: o título num botão claro. Ícone: a imagem (ou uma pasta) sem borda.";
+"iPad Display (Sidecar)" = "Tela do iPad (Sidecar)";
+"iPad name" = "Nome do iPad";
+"Search icons" = "Buscar ícones";
+"Showing the default icon (%@). Choose another image to replace it." = "Mostrando o ícone padrão (%@). Escolha outra imagem para trocar.";
+"Icon…" = "Ícone…";
+"No external drive is connected." = "Nenhum disco externo conectado.";
+"  not connected" = "  desconectado";
+" (not paired)" = " (não emparelhado)";
+"option.icon" = "ícone";
+
+/* Themes and integrations */
+"From Preset" = "Da barra";
+"New Theme from Current…" = "Novo tema a partir do atual…";
+"Open Themes Folder" = "Abrir pasta de temas";
+"Theme" = "Tema";
+"Copy Hook Settings" = "Copiar ajustes do hook";
+"Install Hooks in Claude Code…" = "Instalar hooks no Claude Code…";
+"Open Channels Folder" = "Abrir pasta de canais";
+"Show Claude Code on the Touch Bar?" = "Mostrar o Claude Code na Touch Bar?";
+"Toque adds a hook to %@ that tells the bar when a session is working, needs you or is done. Your other settings stay as they are, and a backup is saved next to the file." = "O Toque adiciona a %@ um hook que avisa a barra quando uma sessão está trabalhando, precisa de você ou terminou. Seus outros ajustes continuam como estão, e uma cópia de segurança fica ao lado do arquivo.";
+"Install" = "Instalar";
+"~/.claude/settings.json could not be read, so nothing was changed. Use Copy Hook Settings and paste them by hand." = "Não foi possível ler ~/.claude/settings.json, então nada mudou. Use Copiar ajustes do hook e cole à mão.";
+
+/* MARK: Presets and welcome window (PresetLibrary.swift, WelcomeWindowController.swift, WelcomeView.swift) */
+"Presets" = "Barras prontas";
+"Essential" = "Essencial";
+"Developer" = "Desenvolvedor";
+"Media" = "Mídia";
+"Brightness, Do Not Disturb, media keys, volume, battery and clock." = "Brilho, Não Perturbe, teclas de mídia, volume, bateria e relógio.";
+"Claude Code status, a CI channel and Ask Claude buttons." = "Status do Claude Code, um canal de CI e botões para perguntar ao Claude.";
+"What is playing, track controls and a volume slider." = "O que está tocando, controles de faixa e volume deslizante.";
+"Replace your bar with “%@”?" = "Trocar sua barra por “%@”?";
+"Your current bar is saved first as %@ in the Toque folder." = "Antes, a barra atual é salva como %@ na pasta do Toque.";
+"Replace" = "Trocar";
+"The preset could not be applied." = "Não foi possível aplicar a barra.";
+"Welcome…" = "Boas-vindas…";
+"Welcome to Toque" = "Boas-vindas ao Toque";
+"Toque puts your own buttons on the Touch Bar: shortcuts, sliders, scripts, live status from your tools, and themes you share as a file." = "O Toque coloca os seus botões na Touch Bar: atalhos, controles deslizantes, scripts, status ao vivo das suas ferramentas e temas que você compartilha como arquivo.";
+"Arrange items by dragging in Customize Touch Bar." = "Organize os itens arrastando, em Personalizar Touch Bar.";
+"Show live status from Claude Code, CI or any script." = "Mostre o status ao vivo do Claude Code, do CI ou de qualquer script.";
+"Switch themes from the menu, or write your own in JSON." = "Troque de tema pelo menu ou escreva o seu em JSON.";
+"Allow Accessibility" = "Permita a Acessibilidade";
+"Toque presses keys for you: Escape, media keys and the shortcuts on your buttons. macOS asks you to allow this once." = "O Toque aperta teclas por você: Esc, teclas de mídia e os atalhos dos seus botões. O macOS pede sua permissão uma vez.";
+"Toque is allowed" = "O Toque tem permissão";
+"Everything is ready. You can continue." = "Tudo pronto. Pode continuar.";
+"Not allowed yet" = "Ainda sem permissão";
+"This page notices by itself when you turn Toque on." = "Esta página percebe sozinha quando você ativar o Toque.";
+"Open Accessibility Settings" = "Abrir ajustes de Acessibilidade";
+"In the list, turn on Toque. If it is not there, click + and choose Toque in Applications. You can skip this and allow it later." = "Na lista, ative o Toque. Se ele não aparecer, clique em + e escolha o Toque em Aplicativos. Dá para pular e permitir depois.";
+"Choose a starting bar" = "Escolha uma barra para começar";
+"You can change everything later in Customize Touch Bar or in the Presets menu." = "Dá para mudar tudo depois em Personalizar Touch Bar ou no menu Barras prontas.";
+"Bar" = "Barra";
+"Keep my bar" = "Manter a minha";
+"Your MTMR bar, imported as it was." = "Sua barra do MTMR, importada como estava.";
+"The bar you have now, unchanged." = "A barra que você já tem, sem mudanças.";
+"Your current bar will be saved as %@ first." = "Antes, sua barra atual será salva como %@.";
+"Only the theme changes; your items stay as they are." = "Só o tema muda; os itens continuam iguais.";
+"Nothing on your bar changes." = "Nada muda na sua barra.";
+"Back" = "Voltar";
+"Continue" = "Continuar";
+"Start Using Toque" = "Começar a usar";
+"Step %ld of %ld" = "Passo %ld de %ld";

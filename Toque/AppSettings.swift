@@ -16,7 +16,7 @@ struct AppSettings {
     @UserDefault(key: "io.github.jotage0410.toque.dock.persistent", defaultValue: [])
     static var dockPersistentAppIds: [String]
 
-    /// App language: follow the system (default), English or Simplified Chinese. Stored under
+    /// App language: follow the system (default), English, Simplified Chinese or Brazilian Portuguese. Stored under
     /// `L10n.languageDefaultsKey`; setting it also syncs `AppleLanguages` and refreshes the UI
     /// immediately (see Localization.swift).
     static var language: AppLanguage {

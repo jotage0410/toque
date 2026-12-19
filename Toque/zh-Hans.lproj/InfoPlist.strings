@@ -10,6 +10,7 @@
 "NSAppleEventsUsageDescription" = "Toque 需要使用 Apple 事件才能正常运行 AppleScript。";
 "NSAppleMusicUsageDescription" = "Toque 需要访问媒体资料库才能正常工作。";
 "NSBluetoothPeripheralUsageDescription" = "Toque 需要访问蓝牙才能正常工作。";
+"NSCalendarsFullAccessUsageDescription" = "Toque 会在触控栏上显示你接下来的日程。";
 "NSCalendarsUsageDescription" = "Toque 需要访问日历才能正常工作。";
 "NSCameraUsageDescription" = "Toque 需要访问相机才能正常工作。";
 "NSHomeKitUsageDescription" = "Toque 需要访问 HomeKit 才能正常工作。";

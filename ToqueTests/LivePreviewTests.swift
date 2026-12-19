@@ -14,7 +14,7 @@ final class LivePreviewTests: XCTestCase {
             return try XCTUnwrap(plist as? [String: String])
         }
         let english = try table("en")
-        let chinese = try table("zh-Hans")
+        let translations = try ["zh-Hans", "pt-BR"].map { ($0, try table($0)) }
         let call = try NSRegularExpression(pattern: #"L10n\.preview\("([^"]+)"\)"#)
         var used = Set(PreviewControlStrip.allCases.map(\.rawValue))
         used.formUnion(PreviewZoom.allCases.compactMap(\.titleKey))
@@ -26,7 +26,7 @@ final class LivePreviewTests: XCTestCase {
             }
         }
         XCTAssertEqual(Set(english.keys), used)
-        XCTAssertEqual(Set(chinese.keys), used)
+        for (language, translated) in translations { XCTAssertEqual(Set(translated.keys), used, language) }
 
         let format = try NSRegularExpression(pattern: #"%(?:[0-9]+\$)?(?:hh|ll|[hlzt])?[@diuoxXfFeEgGcsap%]"#)
         func arguments(in text: String) -> [String] {
@@ -35,9 +35,11 @@ final class LivePreviewTests: XCTestCase {
         }
         for key in used {
             XCTAssertEqual(english[key], key)
-            let translation = try XCTUnwrap(chinese[key])
-            XCTAssertFalse(translation.isEmpty, key)
-            XCTAssertEqual(arguments(in: translation), arguments(in: key), key)
+            for (language, translated) in translations {
+                let translation = try XCTUnwrap(translated[key], "\(language): \(key)")
+                XCTAssertFalse(translation.isEmpty, key)
+                XCTAssertEqual(arguments(in: translation), arguments(in: key), "\(language): \(key)")
+            }
         }
     }
 

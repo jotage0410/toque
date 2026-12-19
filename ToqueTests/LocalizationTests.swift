@@ -2,18 +2,19 @@
 //  LocalizationTests.swift
 //  ToqueTests
 //
-//  Guards the bilingual (English / Simplified Chinese) localization:
-//  - both Localizable.strings files have the same keys, no empty values, no duplicates, matching
+//  Guards the localization (English, Simplified Chinese, Brazilian Portuguese):
+//  - every Localizable.strings file has the same keys, no empty values, no duplicates, matching
 //    format specifiers and no orphaned keys;
-//  - everything the customizer shows from ItemCatalog has an entry in both files;
+//  - everything the customizer shows from ItemCatalog has an entry in every file;
 //  - every localized literal in Toque/*.swift (NSLocalizedString, L10n.tr, SwiftUI Text/Button/.help…)
-//    has an entry in both files, and NSLocalizedString goes through L10n.bundle so the run-time
+//    has an entry in every file, and NSLocalizedString goes through L10n.bundle so the run-time
 //    language switch reaches it;
+//  - every translation ships the same tables (Main, InfoPlist, LivePreview) and is registered in the project;
 //  - the language setting resolves, persists and falls back as documented in Localization.swift.
 //
 //  The files are read from the source tree (the test runner bundle has no strings files).
 //  When a test here fails after adding a feature: add the English key to en.lproj and its
-//  translation to zh-Hans.lproj (same key, same format specifiers).
+//  translation to zh-Hans.lproj and pt-BR.lproj (same key, same format specifiers).
 //
 
 import XCTest
@@ -26,7 +27,8 @@ final class LocalizationTests: XCTestCase {
         .deletingLastPathComponent()
         .deletingLastPathComponent()
     private static let appSources = repoRoot.appendingPathComponent("Toque")
-    private static let localizations = ["en", "zh-Hans"]
+    private static let localizations = ["en", "zh-Hans", "pt-BR"]
+    private static var translations: [String] { localizations.filter { $0 != "en" } }
 
     private static func stringsURL(_ localization: String) -> URL {
         appSources.appendingPathComponent("\(localization).lproj/Localizable.strings")
@@ -46,7 +48,7 @@ final class LocalizationTests: XCTestCase {
         return result
     }()
 
-    // MARK: 1. The two strings files match
+    // MARK: 1. The strings files match
 
     func testStringsFilesExistAndParse() throws {
         for localization in Self.localizations {
@@ -57,9 +59,11 @@ final class LocalizationTests: XCTestCase {
 
     func testStringsFilesHaveIdenticalKeys() {
         let en = Set(tables["en", default: [:]].keys)
-        let zh = Set(tables["zh-Hans", default: [:]].keys)
-        XCTAssertEqual(en.subtracting(zh).sorted(), [], "Keys missing in zh-Hans.lproj/Localizable.strings")
-        XCTAssertEqual(zh.subtracting(en).sorted(), [], "Keys missing in en.lproj/Localizable.strings")
+        for localization in Self.translations {
+            let other = Set(tables[localization, default: [:]].keys)
+            XCTAssertEqual(en.subtracting(other).sorted(), [], "Keys missing in \(localization).lproj/Localizable.strings")
+            XCTAssertEqual(other.subtracting(en).sorted(), [], "Keys of \(localization).lproj missing in en.lproj/Localizable.strings")
+        }
     }
 
     func testNoEmptyValues() {
@@ -85,12 +89,47 @@ final class LocalizationTests: XCTestCase {
 
     /// "%@ · %ld" must not become "%ld · %@" without positions, or lose an argument.
     func testFormatSpecifiersMatchBetweenLocalizations() {
-        let en = tables["en", default: [:]], zh = tables["zh-Hans", default: [:]]
-        for (key, english) in en {
-            guard let chinese = zh[key] else { continue }
-            let source = Self.formatSpecifiers(in: key)
-            XCTAssertEqual(Self.formatSpecifiers(in: english), source, "en value of \"\(key)\" changes the format arguments")
-            XCTAssertEqual(Self.formatSpecifiers(in: chinese), source, "zh-Hans value of \"\(key)\" changes the format arguments")
+        for localization in Self.localizations {
+            for (key, value) in tables[localization, default: [:]] {
+                XCTAssertEqual(Self.formatSpecifiers(in: value), Self.formatSpecifiers(in: key),
+                               "\(localization) value of \"\(key)\" changes the format arguments")
+            }
+        }
+    }
+
+    /// Main.storyboard, Info.plist and the live preview are translated too, with the same keys everywhere,
+    /// and every lproj is registered in the Xcode project (knownRegions and the variant groups).
+    func testEveryTranslationShipsTheSameTables() throws {
+        func keys(_ localization: String, _ table: String) throws -> Set<String> {
+            let url = Self.appSources.appendingPathComponent("\(localization).lproj/\(table).strings")
+            let plist = try PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil)
+            return Set(try XCTUnwrap(plist as? [String: String], "\(localization)/\(table)").keys)
+        }
+        for table in ["LivePreview"] {
+            for localization in Self.translations { XCTAssertEqual(try keys(localization, table), try keys("en", table), "\(localization)/\(table)") }
+        }
+        // Main and InfoPlist have no English file: the storyboard and Info.plist are the English source.
+        for table in ["Main", "InfoPlist"] {
+            let reference = try keys("zh-Hans", table)
+            for localization in Self.translations { XCTAssertEqual(try keys(localization, table), reference, "\(localization)/\(table)") }
+        }
+        // Every permission prompt in Info.plist is translated (macOS 14 asks with the FullAccess variants).
+        let infoPlist = try PropertyListSerialization.propertyList(
+            from: Data(contentsOf: Self.appSources.appendingPathComponent("Info.plist")), format: nil) as? [String: Any] ?? [:]
+        let prompts = Set(infoPlist.keys.filter { $0.hasSuffix("UsageDescription") })
+        XCTAssertFalse(prompts.isEmpty)
+        for localization in Self.translations {
+            XCTAssertEqual(prompts.subtracting(try keys(localization, "InfoPlist")).sorted(), [], "\(localization)/InfoPlist")
+        }
+        let project = try String(contentsOf: Self.repoRoot.appendingPathComponent("Toque.xcodeproj/project.pbxproj"), encoding: .utf8)
+        for localization in Self.localizations {
+            let folder = Self.appSources.appendingPathComponent("\(localization).lproj")
+            for file in try FileManager.default.contentsOfDirectory(atPath: folder.path) where file.hasSuffix(".strings") {
+                XCTAssertTrue(project.contains("path = \"\(localization).lproj/\(file)\";") || project.contains("path = \(localization).lproj/\(file);"),
+                              "\(localization).lproj/\(file) is not in the Xcode project")
+            }
+            XCTAssertTrue(project.contains("\t\t\t\t\(localization),\n") || project.contains("\t\t\t\t\"\(localization)\",\n"),
+                          "\(localization) is not in knownRegions")
         }
     }
 
@@ -216,7 +255,8 @@ final class LocalizationTests: XCTestCase {
         XCTAssertEqual(AppLanguage(storedValue: "system"), .system)
         XCTAssertEqual(AppLanguage(storedValue: "en"), .english)
         XCTAssertEqual(AppLanguage(storedValue: "zh-Hans"), .simplifiedChinese)
-        XCTAssertEqual(AppLanguage.allCases.map(\.rawValue), ["system", "en", "zh-Hans"])
+        XCTAssertEqual(AppLanguage(storedValue: "pt-BR"), .brazilianPortuguese)
+        XCTAssertEqual(AppLanguage.allCases.map(\.rawValue), ["system", "en", "zh-Hans", "pt-BR"])
         XCTAssertNil(AppLanguage.system.forcedLocalization)
     }
 
@@ -233,6 +273,8 @@ final class LocalizationTests: XCTestCase {
         XCTAssertEqual(L10n.resolveLocalization(for: .english, systemLanguages: ["zh-Hans-CN"]), "en")
         XCTAssertEqual(L10n.resolveLocalization(for: .simplifiedChinese, systemLanguages: ["en-US"]), "zh-Hans")
         XCTAssertEqual(L10n.resolveLocalization(for: .simplifiedChinese, systemLanguages: []), "zh-Hans")
+        XCTAssertEqual(L10n.resolveLocalization(for: .brazilianPortuguese, systemLanguages: ["en-US"]), "pt-BR")
+        XCTAssertEqual(L10n.resolveLocalization(for: .english, systemLanguages: ["pt-BR"]), "en")
     }
 
     func testSystemLanguageResolution() {
@@ -241,6 +283,8 @@ final class LocalizationTests: XCTestCase {
         XCTAssertEqual(L10n.resolveLocalization(for: .system, systemLanguages: ["en-GB"]), "en")
         // Second preference is used when the first isn't shipped.
         XCTAssertEqual(L10n.resolveLocalization(for: .system, systemLanguages: ["fr-FR", "zh-Hans-CN"]), "zh-Hans")
+        XCTAssertEqual(L10n.resolveLocalization(for: .system, systemLanguages: ["pt-BR", "en-US"]), "pt-BR")
+        XCTAssertEqual(L10n.resolveLocalization(for: .system, systemLanguages: ["fr-FR", "pt-BR"]), "pt-BR")
     }
 
     func testFallbackToEnglish() {
@@ -283,6 +327,13 @@ final class LocalizationTests: XCTestCase {
         XCTAssertEqual(L10n.option("metric"), tables["zh-Hans"]?["option.metric"])
         XCTAssertEqual(PresetAlign.left.title, tables["zh-Hans"]?["Left"])
         XCTAssertEqual(ItemCatalog.localizedTriggerTitle("doubleTap"), tables["zh-Hans"]?["Double Tap"])
+
+        L10n.setLanguage(.brazilianPortuguese)
+        XCTAssertEqual(L10n.localization, "pt-BR")
+        XCTAssertEqual(L10n.tr("Save"), tables["pt-BR"]?["Save"])
+        XCTAssertEqual(PresetAlign.left.title, tables["pt-BR"]?["Left"])
+        XCTAssertEqual(BuiltInPreset.essential.title, tables["pt-BR"]?["Essential"])
+        XCTAssertEqual(L10n.preview("Live"), "Ao vivo")
 
         L10n.setLanguage(.english)
         XCTAssertEqual(L10n.tr("Save"), "Save")

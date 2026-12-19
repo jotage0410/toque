@@ -42,7 +42,12 @@ Already there:
 - [x] Integrations beyond the original plan: channels, the `toque` command, `toque://` links, Claude Code
       status, Ask Claude buttons, `httpJson`, Shortcuts as an action
 - [x] MTMR presets and scripts keep working
-- [x] English and Simplified Chinese
+- [x] English, Simplified Chinese and Brazilian Portuguese
+- [x] Welcome window: what Toque is, the Accessibility permission (ticks itself when granted), a starting
+      bar and theme; built-in presets (Essential, Developer, Media) in a **Presets** menu, with a backup
+      of the current bar before any change
+- [x] Own identity (icon, menu bar glyph, logo), 20 themes with a gallery, project website, CI and a
+      signed-release pipeline that waits for the Apple Developer secrets
 
 To do:
 
@@ -64,7 +69,6 @@ To do:
       its own component
 - [ ] Scripts with a time limit; scripts in imported files reviewed before they run
 - [ ] Animations pause when the bar is hidden, the screen is locked or the Mac is on low power
-- [ ] Brazilian Portuguese
 
 Done when:
 

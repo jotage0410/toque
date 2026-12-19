@@ -52,6 +52,7 @@
 		CE08AC456AFF4FEA928C81A3 /* TouchBarRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE08AC456AFF4FEA928C81A1 /* TouchBarRuntime.swift */; };
 		4E32BDEB8731D140671A941F /* PresetDocumentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EAC24569A23F3115ED9C7F4 /* PresetDocumentTests.swift */; };
 		1A10CA1E00000000000000A2 /* LocalizationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A10CA1E00000000000000A1 /* LocalizationTests.swift */; };
+		FA1C34C65E383B5C20A1BC17 /* PresetLibraryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1CA49AEB40A2A465D30DA2 /* PresetLibraryTests.swift */; };
 		36300E83209F040900B31C71 /* SupportHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0008E542080286C003AD4DD /* SupportHelpers.swift */; };
 		36300E8F20A2CF3400B31C71 /* AppleScriptDefinitionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36300E8E20A2CF3400B31C71 /* AppleScriptDefinitionTests.swift */; };
 		36300E9120A2D2B200B31C71 /* BackgroundColorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36300E9020A2D2B200B31C71 /* BackgroundColorTests.swift */; };
@@ -63,6 +64,7 @@
 		36C2ECDD207C723B003CDA33 /* ParseConfigTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36C2ECDC207C723B003CDA33 /* ParseConfigTests.swift */; };
 		36C2ECDE207C82DE003CDA33 /* ItemsParsing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36C2ECDA207C3FE7003CDA33 /* ItemsParsing.swift */; };
 		36C2ECE0207CB1B0003CDA33 /* defaultPreset.json in Resources */ = {isa = PBXBuildFile; fileRef = 36C2ECDF207CB1B0003CDA33 /* defaultPreset.json */; };
+		FA1CF6DB22E740B4F344ECE7 /* Presets in Resources */ = {isa = PBXBuildFile; fileRef = FA1C26FAE8965A8EF5FA9635 /* Presets */; };
 		36FEF872235A1CFC00A0ABCE /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36FEF871235A1CFC00A0ABCE /* AppSettings.swift */; };
 		4CC9FEDC22FDEA65001512EB /* AMR_ANSIEscapeHelper.m in Sources */ = {isa = PBXBuildFile; fileRef = 4CC9FEDB22FDEA65001512EB /* AMR_ANSIEscapeHelper.m */; };
 		4CDC6E5022FCA93F0069ADD4 /* ShellScriptTouchBarItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CDC6E4F22FCA93F0069ADD4 /* ShellScriptTouchBarItem.swift */; };
@@ -103,6 +105,10 @@
 		B081732A2135F354005D4908 /* CoreBrightness.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B08173292135F354005D4908 /* CoreBrightness.framework */; };
 		B081732C213739FE005D4908 /* DnDBarItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = B081732B213739FE005D4908 /* DnDBarItem.swift */; };
 		B082B253205C7D8000BC04DC /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = B082B252205C7D8000BC04DC /* AppDelegate.swift */; };
+		FA1CDBB6A453E2B07B1832A5 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1C21907B5548EA320D7917 /* WelcomeView.swift */; };
+		FA1CD07AE215CED21FD82005 /* WelcomeWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1C0894B687DE203172203C /* WelcomeWindowController.swift */; };
+		FA1C0BEBB1F273B85F37C6E1 /* BarSketchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1CCE3118A3F8D22CFCCFCE /* BarSketchView.swift */; };
+		FA1CEC99324657EAA23463D8 /* PresetLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1C13499EAC591AA5DFD0B0 /* PresetLibrary.swift */; };
 		FA1C4D6FDA37C6E0C41B2DBB /* ThemeLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1C263146A5D43518B59123 /* ThemeLibrary.swift */; };
 		B082B257205C7D8000BC04DC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B082B256205C7D8000BC04DC /* Assets.xcassets */; };
 		B082B25A205C7D8000BC04DC /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = B082B258205C7D8000BC04DC /* Main.storyboard */; };
@@ -164,8 +170,11 @@
 		1A10CA1E0000000000000001 /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization.swift; sourceTree = "<group>"; };
 		1A10CA1E0000000000000004 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		1A10CA1E0000000000000005 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		FA1CCDC13A1982DEA505C09B /* pt-BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-BR"; path = "pt-BR.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		1A10CA1E0000000000000008 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		FA1C1D07DA15A963DE3A0C42 /* pt-BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-BR"; path = "pt-BR.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		1A10CA1E0000000000000011 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Main.strings"; sourceTree = "<group>"; };
+		FA1C94408DFB47ED73526CBB /* pt-BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-BR"; path = "pt-BR.lproj/Main.strings"; sourceTree = "<group>"; };
 		5E536D1101020F38CCC61AD2 /* JSONValue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONValue.swift; sourceTree = "<group>"; };
 		B6A6A0A81EDECB9CC967EEBD /* PresetDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresetDocument.swift; sourceTree = "<group>"; };
 		5C4B42DDAE357CE620B5463E /* ItemCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemCatalog.swift; sourceTree = "<group>"; };
@@ -187,6 +196,7 @@
 		CE08AC456AFF4FEA928C81C1 /* LivePreviewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LivePreviewTests.swift; sourceTree = "<group>"; };
 		5EAC24569A23F3115ED9C7F4 /* PresetDocumentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresetDocumentTests.swift; sourceTree = "<group>"; };
 		1A10CA1E00000000000000A1 /* LocalizationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationTests.swift; sourceTree = "<group>"; };
+		FA1CA49AEB40A2A465D30DA2 /* PresetLibraryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresetLibraryTests.swift; sourceTree = "<group>"; };
 		36300E85209FD16700B31C71 /* .travis.yml */ = {isa = PBXFileReference; lastKnownFileType = text; path = .travis.yml; sourceTree = SOURCE_ROOT; };
 		36300E8E20A2CF3400B31C71 /* AppleScriptDefinitionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleScriptDefinitionTests.swift; sourceTree = "<group>"; };
 		36300E9020A2D2B200B31C71 /* BackgroundColorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundColorTests.swift; sourceTree = "<group>"; };
@@ -199,6 +209,7 @@
 		36C2ECDA207C3FE7003CDA33 /* ItemsParsing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemsParsing.swift; sourceTree = "<group>"; };
 		36C2ECDC207C723B003CDA33 /* ParseConfigTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParseConfigTests.swift; sourceTree = "<group>"; };
 		36C2ECDF207CB1B0003CDA33 /* defaultPreset.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = defaultPreset.json; sourceTree = "<group>"; };
+		FA1C26FAE8965A8EF5FA9635 /* Presets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Presets; sourceTree = "<group>"; };
 		36FEF871235A1CFC00A0ABCE /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		4CC9FEDA22FDEA65001512EB /* AMR_ANSIEscapeHelper.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = AMR_ANSIEscapeHelper.h; sourceTree = "<group>"; };
 		4CC9FEDB22FDEA65001512EB /* AMR_ANSIEscapeHelper.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = AMR_ANSIEscapeHelper.m; sourceTree = "<group>"; };
@@ -244,11 +255,16 @@
 		D4D000012600000000000001 /* DoNotDisturb.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoNotDisturb.swift; sourceTree = "<group>"; };
 		D4D000012600000000000004 /* DnDTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DnDTests.swift; sourceTree = "<group>"; };
 		B082B252205C7D8000BC04DC /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		FA1C21907B5548EA320D7917 /* WelcomeView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
+		FA1C0894B687DE203172203C /* WelcomeWindowController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WelcomeWindowController.swift; sourceTree = "<group>"; };
+		FA1CCE3118A3F8D22CFCCFCE /* BarSketchView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BarSketchView.swift; sourceTree = "<group>"; };
+		FA1C13499EAC591AA5DFD0B0 /* PresetLibrary.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PresetLibrary.swift; sourceTree = "<group>"; };
 		FA1C263146A5D43518B59123 /* ThemeLibrary.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ThemeLibrary.swift; sourceTree = "<group>"; };
 		B082B256205C7D8000BC04DC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B082B259205C7D8000BC04DC /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
 		E203B4000000000000000001 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/LivePreview.strings; sourceTree = "<group>"; };
 		E203B4000000000000000002 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/LivePreview.strings"; sourceTree = "<group>"; };
+		FA1CF27BF8BA43FCA3DC4881 /* pt-BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-BR"; path = "pt-BR.lproj/LivePreview.strings"; sourceTree = "<group>"; };
 		B082B25B205C7D8000BC04DC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B082B25C205C7D8000BC04DC /* Toque.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Toque.entitlements; sourceTree = "<group>"; };
 		B082B261205C7D8000BC04DC /* ToqueTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ToqueTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -367,7 +383,12 @@
 				B0679BC0215AE73F000FC6B4 /* dsa_pub.pem */,
 				B082B25C205C7D8000BC04DC /* Toque.entitlements */,
 				36C2ECDF207CB1B0003CDA33 /* defaultPreset.json */,
+				FA1C26FAE8965A8EF5FA9635 /* Presets */,
 				B082B252205C7D8000BC04DC /* AppDelegate.swift */,
+				FA1C21907B5548EA320D7917 /* WelcomeView.swift */,
+				FA1C0894B687DE203172203C /* WelcomeWindowController.swift */,
+				FA1CCE3118A3F8D22CFCCFCE /* BarSketchView.swift */,
+				FA1C13499EAC591AA5DFD0B0 /* PresetLibrary.swift */,
 				FA1C263146A5D43518B59123 /* ThemeLibrary.swift */,
 				1A10CA1E0000000000000001 /* Localization.swift */,
 				B0A7E9A9205D6AA400EEF070 /* KeyPress.swift */,
@@ -410,6 +431,7 @@
 				D20E3AC36BB7A2A0F3288A9B /* TouchBarVisibilityTests.swift */,
 				327ADC7CADAB4BBA156A09B5 /* BluetoothBatteryTests.swift */,
 				1A10CA1E00000000000000A1 /* LocalizationTests.swift */,
+				FA1CA49AEB40A2A465D30DA2 /* PresetLibraryTests.swift */,
 				B082B267205C7D8000BC04DC /* Info.plist */,
 				D4D000012600000000000004 /* DnDTests.swift */,
 				36300E8E20A2CF3400B31C71 /* AppleScriptDefinitionTests.swift */,
@@ -562,6 +584,7 @@
 				en,
 				Base,
 				"zh-Hans",
+				"pt-BR",
 			);
 			mainGroup = B082B246205C7D8000BC04DC;
 			productRefGroup = B082B250205C7D8000BC04DC /* Products */;
@@ -596,6 +619,7 @@
 				B0B17439207D6B590004B740 /* Vox.nowPlaying.scpt in Resources */,
 				B0B17438207D6B590004B740 /* Vox.next.scpt in Resources */,
 				36C2ECE0207CB1B0003CDA33 /* defaultPreset.json in Resources */,
+				FA1CF6DB22E740B4F344ECE7 /* Presets in Resources */,
 				B0B17432207D6B590004B740 /* Weather.scpt in Resources */,
 				B0B17431207D6B590004B740 /* PlaySmart.scpt in Resources */,
 			);
@@ -652,6 +676,10 @@
 				6042B6A72083E03A00C525C8 /* AppScrubberTouchBarItem.swift in Sources */,
 				BAF5AB5924317CAF00B04904 /* SwipeItem.swift in Sources */,
 				B082B253205C7D8000BC04DC /* AppDelegate.swift in Sources */,
+				FA1CDBB6A453E2B07B1832A5 /* WelcomeView.swift in Sources */,
+				FA1CD07AE215CED21FD82005 /* WelcomeWindowController.swift in Sources */,
+				FA1C0BEBB1F273B85F37C6E1 /* BarSketchView.swift in Sources */,
+				FA1CEC99324657EAA23463D8 /* PresetLibrary.swift in Sources */,
 				FA1C4D6FDA37C6E0C41B2DBB /* ThemeLibrary.swift in Sources */,
 				B0F54A7A2295AC7D00B4C509 /* DarkModeBarItem.swift in Sources */,
 				B08126EF217BD0B900A98970 /* PomodoroBarItem.swift in Sources */,
@@ -723,6 +751,7 @@
 				065B90C7EF7B472C2BD6BAF9 /* TouchBarVisibilityTests.swift in Sources */,
 				5D009A8AC6D17E7D88C6BCD7 /* BluetoothBatteryTests.swift in Sources */,
 				1A10CA1E00000000000000A2 /* LocalizationTests.swift in Sources */,
+				FA1C34C65E383B5C20A1BC17 /* PresetLibraryTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -741,6 +770,7 @@
 			isa = PBXVariantGroup;
 			children = (
 				1A10CA1E0000000000000008 /* zh-Hans */,
+				FA1C1D07DA15A963DE3A0C42 /* pt-BR */,
 			);
 			name = InfoPlist.strings;
 			sourceTree = "<group>";
@@ -750,6 +780,7 @@
 			children = (
 				1A10CA1E0000000000000004 /* en */,
 				1A10CA1E0000000000000005 /* zh-Hans */,
+				FA1CCDC13A1982DEA505C09B /* pt-BR */,
 			);
 			name = Localizable.strings;
 			sourceTree = "<group>";
@@ -759,6 +790,7 @@
 			children = (
 				B082B259205C7D8000BC04DC /* Base */,
 				1A10CA1E0000000000000011 /* zh-Hans */,
+				FA1C94408DFB47ED73526CBB /* pt-BR */,
 			);
 			name = Main.storyboard;
 			sourceTree = "<group>";
@@ -768,6 +800,7 @@
 			children = (
 				E203B4000000000000000001 /* en */,
 				E203B4000000000000000002 /* zh-Hans */,
+				FA1CF27BF8BA43FCA3DC4881 /* pt-BR */,
 			);
 			name = LivePreview.strings;
 			sourceTree = "<group>";

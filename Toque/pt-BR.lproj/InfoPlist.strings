@@ -1,0 +1,25 @@
+/*
+  InfoPlist.strings (Brazilian Portuguese)
+  Toque
+
+  Localized Info.plist values (permission prompts).
+*/
+
+/* MARK: Info.plist */
+
+"NSAppleEventsUsageDescription" = "O Toque usa eventos Apple para rodar os AppleScripts dos seus botões.";
+"NSAppleMusicUsageDescription" = "O Toque precisa acessar a biblioteca de mídia para mostrar o que está tocando.";
+"NSBluetoothPeripheralUsageDescription" = "O Toque precisa acessar o Bluetooth para mostrar a bateria dos seus dispositivos.";
+"NSCalendarsFullAccessUsageDescription" = "O Toque mostra seus próximos eventos na Touch Bar.";
+"NSCalendarsUsageDescription" = "O Toque precisa acessar o Calendário para mostrar seus próximos eventos.";
+"NSCameraUsageDescription" = "O Toque precisa acessar a câmera para funcionar.";
+"NSHomeKitUsageDescription" = "O Toque precisa acessar o HomeKit para funcionar.";
+"NSHumanReadableCopyright" = "Copyright © 2018 - 2026 Anton Palgunov. Todos os direitos reservados.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "O widget de clima usa sua localização para mostrar o tempo onde você está.";
+"NSLocationAlwaysUsageDescription" = "O widget de clima usa sua localização para mostrar o tempo onde você está.";
+"NSLocationUsageDescription" = "O widget de clima usa sua localização para mostrar o tempo onde você está.";
+"NSLocationWhenInUseUsageDescription" = "O widget de clima usa sua localização para mostrar o tempo onde você está.";
+"NSPhotoLibraryUsageDescription" = "O Toque precisa acessar as fotos para funcionar.";
+"NSRemindersUsageDescription" = "O Toque precisa acessar os lembretes para funcionar.";
+"NSSystemAdministrationUsageDescription" = "O Toque precisa de permissão de administração do sistema para funcionar.";
+"kTCCServiceMediaLibrary" = "O Toque precisa acessar a biblioteca de música para mostrar o que está tocando.";

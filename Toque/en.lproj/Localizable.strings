@@ -30,6 +30,7 @@
 "Follow System" = "Follow System";
 "English" = "English";
 "Simplified Chinese" = "简体中文";
+"Brazilian Portuguese" = "Português (Brasil)";
 "Change the app language" = "Change the app language";
 
 /* MARK: Customizer window and alerts (CustomizerWindowController.swift) */
@@ -381,3 +382,43 @@
 "Toque adds a hook to %@ that tells the bar when a session is working, needs you or is done. Your other settings stay as they are, and a backup is saved next to the file." = "Toque adds a hook to %@ that tells the bar when a session is working, needs you or is done. Your other settings stay as they are, and a backup is saved next to the file.";
 "Install" = "Install";
 "~/.claude/settings.json could not be read, so nothing was changed. Use Copy Hook Settings and paste them by hand." = "~/.claude/settings.json could not be read, so nothing was changed. Use Copy Hook Settings and paste them by hand.";
+
+/* MARK: Presets and welcome window (PresetLibrary.swift, WelcomeWindowController.swift, WelcomeView.swift) */
+"Presets" = "Presets";
+"Essential" = "Essential";
+"Developer" = "Developer";
+"Media" = "Media";
+"Brightness, Do Not Disturb, media keys, volume, battery and clock." = "Brightness, Do Not Disturb, media keys, volume, battery and clock.";
+"Claude Code status, a CI channel and Ask Claude buttons." = "Claude Code status, a CI channel and Ask Claude buttons.";
+"What is playing, track controls and a volume slider." = "What is playing, track controls and a volume slider.";
+"Replace your bar with “%@”?" = "Replace your bar with “%@”?";
+"Your current bar is saved first as %@ in the Toque folder." = "Your current bar is saved first as %@ in the Toque folder.";
+"Replace" = "Replace";
+"The preset could not be applied." = "The preset could not be applied.";
+"Welcome…" = "Welcome…";
+"Welcome to Toque" = "Welcome to Toque";
+"Toque puts your own buttons on the Touch Bar: shortcuts, sliders, scripts, live status from your tools, and themes you share as a file." = "Toque puts your own buttons on the Touch Bar: shortcuts, sliders, scripts, live status from your tools, and themes you share as a file.";
+"Arrange items by dragging in Customize Touch Bar." = "Arrange items by dragging in Customize Touch Bar.";
+"Show live status from Claude Code, CI or any script." = "Show live status from Claude Code, CI or any script.";
+"Switch themes from the menu, or write your own in JSON." = "Switch themes from the menu, or write your own in JSON.";
+"Allow Accessibility" = "Allow Accessibility";
+"Toque presses keys for you: Escape, media keys and the shortcuts on your buttons. macOS asks you to allow this once." = "Toque presses keys for you: Escape, media keys and the shortcuts on your buttons. macOS asks you to allow this once.";
+"Toque is allowed" = "Toque is allowed";
+"Everything is ready. You can continue." = "Everything is ready. You can continue.";
+"Not allowed yet" = "Not allowed yet";
+"This page notices by itself when you turn Toque on." = "This page notices by itself when you turn Toque on.";
+"Open Accessibility Settings" = "Open Accessibility Settings";
+"In the list, turn on Toque. If it is not there, click + and choose Toque in Applications. You can skip this and allow it later." = "In the list, turn on Toque. If it is not there, click + and choose Toque in Applications. You can skip this and allow it later.";
+"Choose a starting bar" = "Choose a starting bar";
+"You can change everything later in Customize Touch Bar or in the Presets menu." = "You can change everything later in Customize Touch Bar or in the Presets menu.";
+"Bar" = "Bar";
+"Keep my bar" = "Keep my bar";
+"Your MTMR bar, imported as it was." = "Your MTMR bar, imported as it was.";
+"The bar you have now, unchanged." = "The bar you have now, unchanged.";
+"Your current bar will be saved as %@ first." = "Your current bar will be saved as %@ first.";
+"Only the theme changes; your items stay as they are." = "Only the theme changes; your items stay as they are.";
+"Nothing on your bar changes." = "Nothing on your bar changes.";
+"Back" = "Back";
+"Continue" = "Continue";
+"Start Using Toque" = "Start Using Toque";
+"Step %ld of %ld" = "Step %ld of %ld";
