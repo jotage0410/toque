@@ -40,9 +40,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             WelcomeWindowController.show(dryRun: true)
             return
         }
-        SupportFolder.importFromMTMR()
+        // -ToqueSimulateNoTouchBar YES: a Mac without a Touch Bar, next to the installed app (TouchBarHardware).
+        let sideBySide = TouchBarHardware.simulatesNone
+        if !sideBySide { SupportFolder.importFromMTMR() }
         L10n.configure()
-        let showWelcome = WelcomeWindowController.shouldShowAtLaunch
+        let showWelcome = WelcomeWindowController.shouldShowAtLaunch && !sideBySide
         // Updates only from our own feed: until Info.plist has SUFeedURL and SUPublicEDKey, Sparkle never
         // starts (the feed and key inherited from MTMR would replace this app with upstream MTMR).
         if Self.hasUpdateFeed {
@@ -51,7 +53,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         // The welcome window asks for Accessibility in its second step, so the system prompt waits for it.
-        if !showWelcome {
+        if !showWelcome, !sideBySide {
             AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeRetainedValue() as NSString: true] as NSDictionary)
         }
         DoNotDisturb.startObserving()
@@ -64,13 +66,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         createMenu()
 
         reloadOnDefaultConfigChanged()
+        ScreenBarShortcut.install()
 
         // Integrations: channels/, the `toque` command line tool and the toque:// URL scheme.
         Channels.shared.start()
-        IntegrationScripts.install()
+        if !sideBySide { IntegrationScripts.install() }
 
         // Themes: examples and schema in themes/, reload when a theme file is saved, keep the menu current.
-        ThemeLibrary.installExamples()
+        if !sideBySide { ThemeLibrary.installExamples() }
         ThemeWatcher.shared.watch(file: TouchBarController.shared.theme.sourceFile)
         themeSubscription = TouchBarController.shared.themeChanges.receive(on: DispatchQueue.main).sink { [weak self] in
             ThemeWatcher.shared.watch(file: TouchBarController.shared.theme.sourceFile)
@@ -257,6 +260,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         settingSeparator.isEnabled = false
 
         menu.addItem(withTitle: NSLocalizedString("Customize Touch Bar…", bundle: L10n.bundle, comment: "Status menu"), action: #selector(openCustomizer(_:)), keyEquivalent: ",")
+        screenBarMenuItems().forEach(menu.addItem)
         menu.addItem(withTitle: NSLocalizedString("Edit Preset File…", bundle: L10n.bundle, comment: "Status menu"), action: #selector(openPreferences(_:)), keyEquivalent: "")
         menu.addItem(withTitle: NSLocalizedString("Open preset", bundle: L10n.bundle, comment: "Status menu"), action: #selector(openPreset(_:)), keyEquivalent: "O")
         menu.addItem(presetsMenuItem())

@@ -94,7 +94,8 @@ for each app.**
 - [x] Shortcuts as an action
 - [ ] Shortcuts as a data source; Toque actions for Shortcuts (switch theme, switch bar, character on/off)
 - [ ] Preset packages with a security review on import
-- [ ] An on-screen simulator faithful enough to design without a Touch Bar
+- [x] The bar on screen: the real bar in a panel above the Dock, clicks as taps (first version in 0.1.0;
+      next: per-display placement and a pixel-exact Touch Bar frame for captures)
 - [ ] Public JSON Schema and a command line tool: `validate`, `migrate`, `apply`, `capture`, `theme lint`
 - [ ] Two more built-in themes made only with data, to prove the vocabulary
 
@@ -146,4 +147,4 @@ These belong to the project owner and are tracked here so contributors know what
 
 - **Mac App Store:** the private Touch Bar APIs and the lack of a sandbox rule it out.
 - **Telemetry:** Toque does not collect usage data.
-- **Macs without a Touch Bar** beyond the editor preview and the simulator.
+- **Macs without a Touch Bar** beyond the editor preview and the bar on screen.

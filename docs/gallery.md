@@ -177,7 +177,7 @@ Avenir Next · `toque theme beacon` · [beacon.json](../examples/themes/beacon.j
 
 ![Paper](images/themes/paper.png)
 
-Plain light paper with dark ink, the Palco highlight without the mascot.
+Plain light paper with dark ink and the Palco highlight; the mascot only rides the sliders unless you add the `palco` item.
 
 Built in · Palco motion · `toque theme paper`
 

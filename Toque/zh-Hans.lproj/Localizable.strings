@@ -422,3 +422,25 @@
 "Continue" = "继续";
 "Start Using Toque" = "开始使用 Toque";
 "Step %ld of %ld" = "第 %ld 步，共 %ld 步";
+
+/* Bar on screen */
+"Show Bar on Screen" = "在屏幕上显示触控栏";
+"Screen Bar Options" = "屏幕触控栏选项";
+"Hide Bar" = "隐藏触控栏";
+"Size" = "大小";
+"Bottom of the Screen" = "屏幕底部";
+"Top of the Screen" = "屏幕顶部";
+"Hide Automatically" = "自动隐藏";
+
+/* Claude Code and Ask Claude on the bar */
+"needs you" = "需要你";
+"thinking…" = "思考中…";
+"done" = "完成";
+"Claude finished!" = "Claude 完成了！";
+"Claude needs you!" = "Claude 在叫你！";
+"Claude is thinking…" = "Claude 正在思考…";
+"log in: claude /login" = "请登录：claude /login";
+"Claude did not answer" = "Claude 没有回应";
+"install Claude Code (claude)" = "请安装 Claude Code (claude)";
+"no claude" = "没有 claude";
+"failed" = "失败";

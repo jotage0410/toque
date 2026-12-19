@@ -422,3 +422,25 @@
 "Continue" = "Continuar";
 "Start Using Toque" = "Começar a usar";
 "Step %ld of %ld" = "Passo %ld de %ld";
+
+/* Bar on screen */
+"Show Bar on Screen" = "Barra na tela";
+"Screen Bar Options" = "Opções da barra na tela";
+"Hide Bar" = "Esconder a barra";
+"Size" = "Tamanho";
+"Bottom of the Screen" = "Embaixo da tela";
+"Top of the Screen" = "No alto da tela";
+"Hide Automatically" = "Esconder sozinha";
+
+/* Claude Code and Ask Claude on the bar */
+"needs you" = "precisa de você";
+"thinking…" = "pensando…";
+"done" = "pronto";
+"Claude finished!" = "Claude terminou!";
+"Claude needs you!" = "Claude chamou!";
+"Claude is thinking…" = "Claude pensando…";
+"log in: claude /login" = "faça login: claude /login";
+"Claude did not answer" = "Claude não respondeu";
+"install Claude Code (claude)" = "instale o Claude Code (claude)";
+"no claude" = "sem o claude";
+"failed" = "falhou";

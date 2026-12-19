@@ -58,7 +58,9 @@ that needs it.
 - `elastica` — presses squash like jelly, a ripple follows your finger, groups drop in with a spring,
   sliders stretch.
 - `palco` — Elástica on paper, with a marker highlight and the Palco stage (the `palco` item: name and
-  mascot). The mascot reacts to the volume and brightness sliders and speaks `toque toast` messages.
+  mascot). The name is `"toque"` unless the item says otherwise:
+  `{"type": "palco", "title": "mandaboa.com", "highlight": "boa", "dim": ".com"}` puts `boa` in the marker
+  and dims `.com`. The mascot reacts to the volume and brightness sliders and speaks `toque toast` messages.
 
 The system setting **Reduce Motion** turns the extra motion off.
 

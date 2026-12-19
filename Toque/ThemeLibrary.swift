@@ -201,7 +201,7 @@ enum ThemeLibrary {
         "paper": """
         {
           "name": "Paper",
-          "description": "Plain light paper with dark ink, the Palco highlight without the mascot.",
+          "description": "Plain light paper with dark ink and the Palco highlight; the mascot only rides the sliders unless you add the palco item.",
           "background": "#FAF7F0",
           "textColor": "#1F1B16",
           "iconColor": "#1F1B16",

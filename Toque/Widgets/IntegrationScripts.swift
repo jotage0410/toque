@@ -56,6 +56,7 @@ enum IntegrationScripts {
     //   toque toast <text> [--seconds N]
     //   toque theme <name|preset>
     //   toque reload
+    //   toque bar [on|off|toggle]  the bar on screen, above the Dock
     //   toque ask <prompt> [--input clipboard|selection] [--output bar|clipboard] [--model haiku]
     //   toque claude-hook          Claude Code hook: reads the event on stdin
     //
@@ -143,8 +144,13 @@ enum IntegrationScripts {
         else if (command === 'toast') { openURL('toast', { text: p.rest.join(' '), seconds: o.seconds }); }
         else if (command === 'theme') { openURL('theme', { use: p.rest[0] || 'preset' }); }
         else if (command === 'reload') { openURL('reload', {}); }
+        else if (command === 'bar') {
+          var show = p.rest[0] || 'toggle';
+          if (['on', 'off', 'toggle'].indexOf(show) < 0) { throw new Error('usage: toque bar [on|off|toggle]'); }
+          openURL('bar', { show: show });
+        }
         else if (command === 'ask') { openURL('ask', { prompt: p.rest.join(' '), input: o.input, output: o.output || 'bar', model: o.model }); }
-        else { throw new Error('commands: set, clear, toast, theme, reload, ask, claude-hook'); }
+        else { throw new Error('commands: set, clear, toast, theme, reload, bar, ask, claude-hook'); }
       } catch (e) {
         if (command === 'claude-hook') { return; } // never get in Claude Code's way
         console.log(String(e.message || e));

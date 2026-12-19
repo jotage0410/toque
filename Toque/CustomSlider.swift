@@ -23,6 +23,10 @@ class CustomSliderCell: NSSliderCell {
     var knobBackground: NSColor?
     /// Colour of a template knob icon; nil keeps it white. Applies to the knob set after it.
     var knobColor: NSColor = .white
+    /// Elástica: the pins, the outline and the number (the theme's text colour); nil keeps the near-white.
+    var textColor: NSColor?
+    /// Elástica: the pill's fill under the finger (the theme's accent); nil uses the track colour.
+    var accentColor: NSColor?
 
     /// didSet does not run for assignments inside this class's own initializers, so init(knob:) calls this too.
     private static func touchBarKnob(_ image: NSImage?, color: NSColor = .white) -> NSImage? {
@@ -202,9 +206,14 @@ class CustomSliderCell: NSSliderCell {
     private func drawElastic() {
         guard let view = controlView else { return }
         let bar = barRect(flipped: view.isFlipped)
-        let yellow = trackColor ?? NSColor(red: 1, green: 0.882, blue: 0.290, alpha: 1)
-        let paper = NSColor(red: 0.965, green: 0.973, blue: 0.945, alpha: 1)
+        // The theme's colours, so a light theme gets dark pins and a dark number; the defaults are the
+        // Elástica theme's own (yellow on ink, near-white lines).
+        let defaultYellow = NSColor(red: 1, green: 0.882, blue: 0.290, alpha: 1)
+        let yellow = trackColor ?? accentColor ?? defaultYellow
+        let held = accentColor ?? trackColor ?? defaultYellow
+        let paper = textColor ?? NSColor(red: 0.965, green: 0.973, blue: 0.945, alpha: 1)
         let ink = knobBackground ?? .black
+        let hairline = trackBackground ?? paper.withAlphaComponent(0.24)
         let range = max(maxValue - minValue, 1)
         let v = CGFloat(min(1, max(0, (doubleValue - minValue) / range)))
         let midY = view.bounds.midY
@@ -228,7 +237,7 @@ class CustomSliderCell: NSSliderCell {
         paper.setFill()
         NSBezierPath(ovalIn: NSRect(x: bar.minX - 3, y: midY - 3, width: 6, height: 6)).fill()
         NSBezierPath(ovalIn: NSRect(x: bar.maxX - 3, y: midY - 3, width: 6, height: 6)).fill()
-        paper.withAlphaComponent(0.24).setFill()
+        hairline.setFill()
         NSRect(x: centerX, y: midY - 0.75, width: max(0, bar.maxX - centerX), height: 1.5).fill()
         let thickness = max(1, (5 - v * 3.4) * tremor)
         yellow.setFill()
@@ -238,13 +247,14 @@ class CustomSliderCell: NSSliderCell {
         // The pill: outlined at rest, filled yellow while the finger holds it.
         let pill = NSRect(x: centerX - width / 2, y: midY - height / 2, width: width, height: height)
         let shape = NSBezierPath(roundedRect: pill.insetBy(dx: 0.8, dy: 0.8), xRadius: height / 2, yRadius: height / 2)
-        (tracking ? yellow : ink).setFill()
+        (tracking ? held : ink).setFill()
         shape.fill()
         shape.lineWidth = 1.6
-        (tracking ? yellow : paper).setStroke()
+        (tracking ? held : paper).setStroke()
         shape.stroke()
 
-        let color = tracking ? ink : paper
+        // On the fill, whichever of the bar's two colours reads better (ink on yellow, paper on a dark accent).
+        let color = tracking ? Self.readable(on: held, ink, paper) : paper
         let text = NSMutableAttributedString(string: "\(Int((v * 100).rounded()))", attributes: [
             .font: NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .heavy),
             .foregroundColor: color,
@@ -255,6 +265,20 @@ class CustomSliderCell: NSSliderCell {
         ]))
         let size = text.size()
         text.draw(at: NSPoint(x: pill.midX - size.width / 2, y: pill.midY - size.height / 2))
+    }
+
+    /// The one of `a` and `b` with more contrast against `background`.
+    static func readable(on background: NSColor, _ a: NSColor, _ b: NSColor) -> NSColor {
+        func luminance(_ color: NSColor) -> CGFloat {
+            guard let c = color.usingColorSpace(.sRGB) else { return 0 }
+            func linear(_ v: CGFloat) -> CGFloat { v <= 0.039_28 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4) }
+            return 0.2126 * linear(c.redComponent) + 0.7152 * linear(c.greenComponent) + 0.0722 * linear(c.blueComponent)
+        }
+        func contrast(_ x: NSColor, _ y: NSColor) -> CGFloat {
+            let (l1, l2) = (luminance(x), luminance(y))
+            return (max(l1, l2) + 0.05) / (min(l1, l2) + 0.05)
+        }
+        return contrast(a, background) >= contrast(b, background) ? a : b
     }
 
     required init(coder aDecoder: NSCoder) {

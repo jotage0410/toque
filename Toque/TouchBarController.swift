@@ -162,7 +162,7 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
 
     func createAndUpdatePreset(newJsonItems: [BarItemDefinition]) {
         if let oldBar = self.touchBar {
-            minimizeSystemModal(oldBar)
+            if BarOutput.current == .touchBar { minimizeSystemModal(oldBar) }
             isTouchBarPresented = false
         }
         touchBar = NSTouchBar()
@@ -408,6 +408,7 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
     }
 
     @objc func setupControlStripPresence() {
+        guard TouchBarHardware.isPresent else { return }
         DFRSystemModalShowsCloseBoxWhenFrontMost(false)
         let item = NSCustomTouchBarItem(identifier: .controlStripItem)
         item.view = NSButton(image: #imageLiteral(resourceName: "StatusImage"), target: self, action: #selector(presentTouchBar))
@@ -416,16 +417,25 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
     }
 
     func updateControlStripPresence() {
-        let showMtmrButtonOnControlStrip = touchBarContainsAnyItems()
+        guard TouchBarHardware.isPresent else { return }
+        // While the bar is on screen the Touch Bar is Apple's again, without Toque's button.
+        let showMtmrButtonOnControlStrip = touchBarContainsAnyItems() && BarOutput.current == .touchBar
         DFRElementSetControlStripPresenceForIdentifier(.controlStripItem, showMtmrButtonOnControlStrip)
     }
 
+    /// What the bar shows right now: the open group or the main bar.
+    private var presentedRoot: NSView? { presentedGroups.last?.contentView ?? basicView?.view }
+
     @objc private func presentTouchBar() {
+        let output = BarOutput.current
+        guard output != .none else { return }
         if !isTouchBarPresented, presentedGroups.isEmpty, TouchBarMotion.style == .elastica, let view = basicView?.view {
             TouchBarMotion.enter(view, from: .left)
             TouchBarMotion.announce("entrar", root: view)
         }
-        if AppSettings.showControlStripState {
+        if output == .screen {
+            ScreenBarController.shared.show(root: presentedRoot)
+        } else if AppSettings.showControlStripState {
             presentSystemModal(touchBar, systemTrayItemIdentifier: .controlStripItem)
         } else {
             presentSystemModal(touchBar, placement: 1, systemTrayItemIdentifier: .controlStripItem)
@@ -453,6 +463,7 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
         // Swapping the identifiers is enough while the bar is up (closeGroup does the same). Presenting the
         // system modal again on every group made the bar flash and stutter.
         if isTouchBarPresented {
+            if BarOutput.current == .screen { ScreenBarController.shared.setRoot(group.contentView) }
             layoutChanges.send()
         } else {
             presentTouchBar()
@@ -476,12 +487,17 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
     @objc private func dismissTouchBar() {
         // When every item is filtered out by matchAppId, items is empty but
         // the previously presented Toque bar must still be dismissed.
-        minimizeSystemModal(touchBar)
+        switch BarOutput.current {
+        case .touchBar: minimizeSystemModal(touchBar)
+        case .screen: ScreenBarController.shared.hide()
+        case .none: break
+        }
         isTouchBarPresented = false
         if !presentedGroups.isEmpty {
             releasePresentedGroup()
             touchBar.delegate = self
             touchBar.defaultItemIdentifiers = [basicViewIdentifier]
+            if BarOutput.current == .screen { ScreenBarController.shared.setRoot(basicView?.view) }
         }
         updateControlStripPresence()
         layoutChanges.send()
@@ -495,6 +511,7 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
         touchBar.delegate = self
         touchBar.defaultItemIdentifiers = []
         touchBar.defaultItemIdentifiers = [basicViewIdentifier]
+        if BarOutput.current == .screen { ScreenBarController.shared.setRoot(basicView?.view) }
         if let view = basicView?.view {
             TouchBarMotion.enter(view, from: .left)
             TouchBarMotion.announce("volta", root: view)
@@ -505,6 +522,30 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
     @objc func resetControlStrip() {
         dismissTouchBar()
         updateActiveApp()
+    }
+
+    // MARK: The bar on screen
+
+    /// On screen and showing (not dismissed by the exit button or an app in the blocklist).
+    var isScreenBarShown: Bool { BarOutput.current == .screen && isTouchBarPresented }
+
+    /// Moves the bar to the screen or back to the Touch Bar. The items are made again for the new output, so
+    /// nothing of the old one keeps a view.
+    func setScreenBar(_ on: Bool) {
+        guard on != ScreenBarSettings.isOn else {
+            // Already there; on: bring it back if it was dismissed.
+            if on, !isTouchBarPresented { updateActiveApp() }
+            return
+        }
+        if isTouchBarPresented { dismissTouchBar() }
+        ScreenBarSettings.isOn = on
+        if !on { ScreenBarController.shared.tearDown() }
+        reloadPreset(path: lastPresetPath)
+        updateControlStripPresence()
+    }
+
+    func toggleScreenBar() {
+        setScreenBar(!isScreenBarShown)
     }
 
     func touchBar(_: NSTouchBar, makeItemForIdentifier identifier: NSTouchBarItem.Identifier) -> NSTouchBarItem? {
@@ -522,8 +563,8 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
             return nil
         case .volumeCord:
             barItem = VolumeCordBarItem(identifier: identifier)
-        case .palco:
-            barItem = PalcoBarItem(identifier: identifier)
+        case let .palco(title, highlight, dim):
+            barItem = PalcoBarItem(identifier: identifier, name: PalcoName(title: title, highlight: highlight, dim: dim))
         case let .channel(id: id, placeholder: placeholder):
             barItem = ChannelBarItem(identifier: identifier, channel: id, placeholder: placeholder)
         case .claudeCode:
@@ -796,6 +837,7 @@ protocol CanSetWidth {
 
 extension TouchBarController: RunningTouchBar {
     var panelWidth: CGFloat? {
+        guard TouchBarHardware.isPresent else { return nil }
         let size = MTMRMainTouchBarSize()
         return size.height == TouchBarMetrics.height && size.width > 0 ? size.width : nil
     }
@@ -965,6 +1007,7 @@ struct ItemStyle {
     let cornerRadius: CGFloat?
     let trackColor: NSColor?
     let trackBackground: NSColor?
+    let accentColor: NSColor?
     let knobBackground: NSColor?
     let width: CGFloat?
     let knobImage: NSImage?
@@ -984,6 +1027,7 @@ struct ItemStyle {
         cornerRadius = item.number(.cornerRadius) ?? theme.cornerRadius
         trackColor = item.color(.trackColor) ?? theme.trackColor
         trackBackground = item.color(.trackBackground) ?? theme.trackBackground
+        accentColor = item.color(.accentColor) ?? theme.accentColor
         // Behind the knob icon: a pill in the button colour, so the icon reads like the other buttons.
         knobBackground = item.color(.buttonBackground) ?? theme.buttonBackground ?? theme.barBackground
         if case let .width(value)? = item.additionalParameters[.width] { width = value } else { width = nil }
@@ -1014,7 +1058,8 @@ struct ItemStyle {
             }
         } else if let slider = (barItem as? SliderBarItem)?.sliderItem {
             // Without a knob image the slider keeps the system cell, which has no colours to set.
-            if !(slider.cell is CustomSliderCell), trackColor != nil || trackBackground != nil || iconColor != nil || TouchBarMotion.palco {
+            let elasticText = TouchBarMotion.style == .elastica && textColor != nil
+            if !(slider.cell is CustomSliderCell), trackColor != nil || trackBackground != nil || iconColor != nil || elasticText || TouchBarMotion.palco {
                 slider.useCustomCell()
             }
             guard let cell = slider.cell as? CustomSliderCell else { return }
@@ -1022,6 +1067,8 @@ struct ItemStyle {
             cell.trackColor = trackColor
             cell.trackBackground = trackBackground
             cell.knobBackground = knobBackground
+            cell.textColor = textColor
+            cell.accentColor = accentColor
             if let color = iconColor {
                 cell.knobColor = color
                 if let knob = knobImage { cell.knobImage = knob }

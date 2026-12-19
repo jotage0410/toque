@@ -41,9 +41,8 @@ case "$SIGNING" in
     ;;
 esac
 
-# The Release configuration still has a build phase that adds one to CFBundleVersion in the tracked
-# Info.plist (left over from MTMR's release script). Versions now come from scripts/set-version.sh, so put
-# the file back the way it was and keep the working tree clean.
+# Versions come from scripts/set-version.sh. If anything in the build touches CFBundleVersion in the
+# tracked Info.plist, put it back so the working tree stays clean.
 ORIGINAL_BUILD="$(plist_value "$PLIST" CFBundleVersion)"
 restore_build_number() {
   local now

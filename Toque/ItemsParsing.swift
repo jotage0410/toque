@@ -202,8 +202,9 @@ enum ItemType: Decodable {
     case theme
     /// The volume as a taut string across the free middle of the bar: drag it to change the volume.
     case volumeCord
-    /// Manda Boa, proposta G: mandaboa.com and the mascot across the free middle of the bar.
-    case palco
+    /// A name and the mascot across the free middle of the bar: "title" (default "toque"), the part of it in
+    /// the marker highlight ("highlight") and a dimmed part ("dim"), as in mandaboa.com.
+    case palco(title: String?, highlight: String?, dim: String?)
     /// Integrations (IntegrationBarItems.swift).
     case channel(id: String, placeholder: String)
     case claudeCode
@@ -253,6 +254,8 @@ enum ItemType: Decodable {
         case path
         case format
         case decimals
+        case highlight
+        case dim
     }
 
     enum ItemTypeRaw: String, Decodable {
@@ -438,7 +441,9 @@ enum ItemType: Decodable {
             self = .volumeCord
 
         case .palco:
-            self = .palco
+            self = .palco(title: try container.decodeIfPresent(String.self, forKey: .title),
+                          highlight: try container.decodeIfPresent(String.self, forKey: .highlight),
+                          dim: try container.decodeIfPresent(String.self, forKey: .dim))
 
         case .channel:
             let id = try container.decode(String.self, forKey: .id)

@@ -203,6 +203,11 @@ final class GroupBarItem: NSPopoverTouchBarItem, NSTouchBarDelegate, NSGestureRe
         let tap = TouchTapRecognizer { [weak self] in self?.emptySpaceTapped() }
         tap.allowedTouchTypes = .direct
         tap.delegate = self
+        // The bar on screen has no NSTouch to filter in the delegate: the click's point is checked instead.
+        tap.acceptsPoint = { [weak self, weak view] point in
+            guard let self = self, let view = view else { return false }
+            return !self.isOnItem(point, in: view)
+        }
         view.addGestureRecognizer(tap)
         emptySpaceTap = tap
     }
@@ -239,9 +244,11 @@ final class GroupBarItem: NSPopoverTouchBarItem, NSTouchBarDelegate, NSGestureRe
 /// A one-finger tap from Touch Bar touches. AppKit's NSClickGestureRecognizer does not recognize direct touches
 /// (on the device the touches arrived, but its action never fired), so this reacts to the touch events itself,
 /// like Toque's button recognizers do. A finger that moves more than 10 pt is a swipe or scroll, not a tap.
-final class TouchTapRecognizer: NSGestureRecognizer {
+final class TouchTapRecognizer: NSGestureRecognizer, PointerTouchRecognizer {
     private let onTap: () -> Void
     private var start: NSPoint?
+    /// The bar on screen: whether a click at this point (in the view) is a tap for this recognizer.
+    var acceptsPoint: ((NSPoint) -> Bool)?
 
     init(onTap: @escaping () -> Void) {
         self.onTap = onTap
@@ -278,6 +285,26 @@ final class TouchTapRecognizer: NSGestureRecognizer {
     override func touchesEnded(with event: NSEvent) {
         super.touchesEnded(with: event)
         if start != nil { onTap() }
+        start = nil
+    }
+
+    // MARK: The bar on screen: the same tap with the mouse
+
+    func pointerAccepts(_ point: NSPoint) -> Bool {
+        acceptsPoint?(point) ?? true
+    }
+
+    func pointerBegan(at point: NSPoint) {
+        start = point
+    }
+
+    func pointerMoved(at point: NSPoint) {
+        guard let start = start else { return }
+        if abs(point.x - start.x) > 10 { self.start = nil }
+    }
+
+    func pointerEnded(at _: NSPoint, cancelled: Bool) {
+        if start != nil, !cancelled { onTap() }
         start = nil
     }
 }

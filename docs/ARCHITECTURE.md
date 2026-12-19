@@ -26,6 +26,7 @@ CoreAudio callbacks.
 | `Toque/` | the app target (Swift, a little Objective-C and C in `CBridge/`) |
 | `Toque/Widgets/` | one file per widget or widget family |
 | `Toque/Customizer/` | the visual editor (SwiftUI with AppKit bridges) |
+| `Toque/ScreenBar/` | the bar on screen: a non-activating panel that hosts the real bar views, mouse to touch routing, the ⌃⌥⌘T hot key |
 | `Toque/CBridge/` | private API headers, key and media events, ANSI colours, the old login item helper |
 | `ToqueTests/` | unit tests, hosted in the app (scheme `UnitTests`) |
 | `Resources/Icons/` | the outline icon set (SVG sources and the script that builds the asset catalog) |
@@ -113,6 +114,7 @@ is open). Identifiers are new each time, so every widget is recreated.
 | add a factory theme | the `factory` themes in `ThemeLibrary.swift` (and `factoryOrder`) |
 | change how buttons or sliders look or move | `CustomButtonTouchBarItem.swift`, `CustomSlider.swift`, `TouchBarMotion` |
 | add a `toque://` command or a `toque` subcommand | `Integrations.handle` (`IntegrationBarItems.swift`), `cliSource` (`IntegrationScripts.swift`), `docs/integrations.md` |
+| change the bar on screen | `Toque/ScreenBar/` (`ScreenBar.swift` decides the single output, `ScreenBarPanel.swift` routes clicks to the touch recognizers); run with `-ToqueSimulateNoTouchBar YES` to try it on a Mac that has a Touch Bar |
 | add a menu item or a setting | `AppDelegate.createMenu`, `AppSettings.swift` |
 | change the editor | `Toque/Customizer/`; the catalog of types and fields is `ItemCatalog.swift` |
 | touch a private API | `CBridge/TouchBarPrivateApi.h`, `SupportNSTouchBar.swift`, the widget's own `dlopen` code; check it on the oldest and newest macOS you can |

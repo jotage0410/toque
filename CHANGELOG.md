@@ -22,14 +22,29 @@ First version as Toque, forked from MTMR 0.29.1.
   your prompt and get the answer back in place, in the clipboard or on the bar.
 - **httpJson**: show one value of any JSON endpoint.
 - `"action": "shortcut"` runs a Shortcuts shortcut.
-- `toque://` URL scheme: `set`, `clear`, `toast`, `theme`, `reload`, `ask`.
+- `toque://` URL scheme: `set`, `clear`, `toast`, `theme`, `reload`, `ask`, `bar`.
+- **The bar on screen**: the same bar (themes, Elástica, the Palco, live items) in a floating panel above
+  the Dock, on the screen the pointer is on, at 85 to 150%. A click is a tap, a held click a long press,
+  and dragging works on sliders and the volume cord. ⌃⌥⌘T, *Show Bar on Screen* in the menu,
+  `toque bar [on|off|toggle]` or `toque://bar?show=toggle` show and hide it. On a Mac without a Touch Bar
+  it is on from the first launch. `-ToqueSimulateNoTouchBar YES` tries it on a Mac that has one.
+- The `palco` item takes `"title"`, `"highlight"` and `"dim"`, so the name on the stage is yours
+  (`"toque"` by default).
 
 ### Changed
 - New name, bundle identifier (`io.github.jotage0410.Toque`) and support folder
   (`~/Library/Application Support/Toque`). The MTMR preset, fonts and images are imported on first launch.
 - Updates are off until Toque has its own signed feed (the inherited MTMR feed could have replaced the app).
+- The Elástica slider takes its pins, outline, number and fill from the theme (`textColor`, `accentColor`,
+  `trackColor`, `trackBackground`), so it shows on light themes.
+- Claude Code and Ask Claude texts on the bar are in English, Portuguese and Chinese like the rest of the
+  app (they were in Portuguese only).
+- A local build (ad hoc, or "Sign to Run Locally") opens as built: the hardened runtime, which refused the
+  embedded Sparkle without a Team ID, is on only when the build is signed with a real identity.
+- The build no longer adds 1 to `CFBundleVersion` in `Info.plist` on every Release build.
 
 ### Removed
 - The GPLv3 `DeprecatedCarbonAPI` files (unused), the OpenWeather keys of the original project, MTMR's
   release workflow, funding file, website and personal presets.
 - Permission strings the app never used (camera, HomeKit, photos, reminders, administration).
+- MTMR's DSA public key (`dsa_pub.pem`): Toque's feed will be signed with its own EdDSA key.

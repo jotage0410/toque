@@ -256,7 +256,7 @@ enum Integrations {
 
     /// toque://set?id=deploy&title=OK&icon=checkmark&color=%233CCB7F&state=done&expires=30
     /// toque://clear?id=deploy · toque://toast?text=Hi&seconds=4 · toque://theme?use=palco
-    /// toque://reload · toque://ask?prompt=...&input=clipboard&output=bar
+    /// toque://reload · toque://ask?prompt=...&input=clipboard&output=bar · toque://bar?show=toggle|on|off
     static func handle(_ url: URL) {
         let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
         var query: [String: String] = [:]
@@ -281,6 +281,14 @@ enum Integrations {
             (NSApp.delegate as? AppDelegate)?.createMenu()
         case "reload":
             TouchBarController.shared.scheduleReload(path: standardConfigPath)
+        case "bar":
+            // The bar on screen; show=on|off|toggle, toggle when missing.
+            switch query["show"]?.lowercased() {
+            case "on": TouchBarController.shared.setScreenBar(true)
+            case "off": TouchBarController.shared.setScreenBar(false)
+            default: TouchBarController.shared.toggleScreenBar()
+            }
+            (NSApp.delegate as? AppDelegate)?.createMenu()
         case "ask":
             guard let prompt = query["prompt"] else { return }
             AskClaude.run(prompt: prompt, model: query["model"], input: query["input"] ?? "clipboard",
@@ -373,18 +381,21 @@ final class ClaudeCodeBarItem: LiveButtonTouchBarItem {
         target = session.app
         let project = session.cwd.map { URL(fileURLWithPath: $0).lastPathComponent } ?? ""
         let others = all.count > 1 ? " +\(all.count - 1)" : ""
+        // "done · project +2", or the word alone when the session has no folder.
+        let place = (project + others).trimmingCharacters(in: .whitespaces)
+        func tagged(_ word: String) -> String { place.isEmpty ? word : "\(word) · \(place)" }
         let title: String, icon: String, color: NSColor?
         switch session.state {
         case "attention":
-            title = "precisa de você · \(project)\(others)"
+            title = tagged(L10n.tr("needs you"))
             icon = "exclamationmark.bubble.fill"
             color = NSColor(srgbRed: 1, green: 0.72, blue: 0.2, alpha: 1)
         case "busy":
-            title = (session.tool.map { "\($0)…" } ?? "pensando…") + (project.isEmpty ? "" : " · \(project)") + others
+            title = tagged(session.tool.map { "\($0)…" } ?? L10n.tr("thinking…"))
             icon = "sparkle"
             color = nil
         default:
-            title = "pronto · \(project)\(others)"
+            title = tagged(L10n.tr("done"))
             icon = "checkmark.circle.fill"
             color = NSColor(srgbRed: 0.24, green: 0.8, blue: 0.5, alpha: 1)
         }
@@ -393,7 +404,7 @@ final class ClaudeCodeBarItem: LiveButtonTouchBarItem {
         let summary = "\(session.state ?? "")|\(project)"
         if summary != lastSummary, session.state == "attention" || session.state == "done" {
             NotificationCenter.default.post(name: Integrations.toastNotification, object: nil,
-                                            userInfo: ["text": session.state == "attention" ? "Claude chamou!" : "Claude terminou!", "seconds": 3.0])
+                                            userInfo: ["text": session.state == "attention" ? L10n.tr("Claude needs you!") : L10n.tr("Claude finished!"), "seconds": 3.0])
         }
         lastSummary = summary
     }
@@ -465,8 +476,8 @@ enum AskClaude {
         queue.async {
             guard let claude = executable else {
                 DispatchQueue.main.async {
-                    progress?("sem o claude")
-                    Channels.shared.set(channel, ["title": "instale o Claude Code (claude)", "icon": "exclamationmark.triangle", "expires": 8])
+                    progress?(L10n.tr("no claude"))
+                    Channels.shared.set(channel, ["title": L10n.tr("install Claude Code (claude)"), "icon": "exclamationmark.triangle", "expires": 8])
                     completion?(nil)
                 }
                 return
@@ -477,8 +488,8 @@ enum AskClaude {
             let fullPrompt = prompt.contains("{text}") ? prompt.replacingOccurrences(of: "{text}", with: body)
                 : (body.isEmpty ? prompt : "\(prompt)\n\n\(body)")
             DispatchQueue.main.async {
-                progress?("pensando…")
-                Channels.shared.set(channel, ["title": "Claude pensando…", "icon": "sparkle", "state": "busy", "expires": 120])
+                progress?(L10n.tr("thinking…"))
+                Channels.shared.set(channel, ["title": L10n.tr("Claude is thinking…"), "icon": "sparkle", "state": "busy", "expires": 120])
             }
             let task = Process()
             task.executableURL = URL(fileURLWithPath: claude)
@@ -493,7 +504,7 @@ enum AskClaude {
             task.standardError = err
             task.standardInput = FileHandle.nullDevice
             var answer: String?
-            var failure = "Claude não respondeu"
+            var loginNeeded = false
             do {
                 try task.run()
                 let killer = DispatchWorkItem { if task.isRunning { task.terminate() } }
@@ -505,15 +516,17 @@ enum AskClaude {
                 answer = task.terminationStatus == 0 && !result.isEmpty ? result : nil
                 if answer == nil {
                     let reason = (result + String(decoding: err.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)).lowercased()
-                    failure = reason.contains("auth") || reason.contains("login") ? "faça login: claude /login" : "Claude não respondeu"
+                    loginNeeded = reason.contains("auth") || reason.contains("login")
                 }
             } catch {
                 answer = nil
             }
-            let reply = answer, why = failure
+            let reply = answer, askLogin = loginNeeded
             DispatchQueue.main.async {
                 guard let answer = reply else {
-                    progress?("falhou")
+                    // Localized here, on the main thread, where the language can change.
+                    let why = askLogin ? L10n.tr("log in: claude /login") : L10n.tr("Claude did not answer")
+                    progress?(L10n.tr("failed"))
                     Channels.shared.set(channel, ["title": why, "icon": "exclamationmark.triangle", "color": "#FFB833", "expires": 10])
                     completion?(nil)
                     return
@@ -559,12 +572,12 @@ final class AskClaudeBarItem: LiveButtonTouchBarItem {
         let icon = image
         AskClaude.run(prompt: prompt, model: model, input: input, output: output, channel: "claude-answer",
                       progress: { [weak self] status in
-                          self?.show(title: status, icon: icon, color: nil, background: nil, state: status == "pensando…" ? "busy" : nil)
+                          self?.show(title: status, icon: icon, color: nil, background: nil, state: status == L10n.tr("thinking…") ? "busy" : nil)
                       },
                       completion: { [weak self] answer in
                           guard let self = self else { return }
                           self.running = false
-                          let shown = answer.map { String($0.replacingOccurrences(of: "\n", with: " ").prefix(40)) } ?? "falhou"
+                          let shown = answer.map { String($0.replacingOccurrences(of: "\n", with: " ").prefix(40)) } ?? L10n.tr("failed")
                           self.show(title: shown, icon: icon, color: nil, background: nil, state: answer == nil ? nil : "done")
                           DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self] in
                               guard let self = self, !self.running else { return }

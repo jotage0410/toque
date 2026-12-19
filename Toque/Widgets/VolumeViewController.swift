@@ -527,7 +527,7 @@ final class CordView: NSView {
 /// One finger on the cord: reports where it lands, moves and leaves. More fingers are left to the bar's gestures.
 /// It declares the gesture to AppKit (began, changed, ended): left in "possible", the system could stop sending the
 /// finger's moves halfway, which left the cord pulled and the volume unchanged.
-final class CordTouchRecognizer: NSGestureRecognizer {
+final class CordTouchRecognizer: NSGestureRecognizer, PointerTouchRecognizer {
     var onBegan: (CGFloat) -> Void = { _ in }
     var onMoved: (CGFloat) -> Void = { _ in }
     var onEnded: () -> Void = {}
@@ -582,5 +582,25 @@ final class CordTouchRecognizer: NSGestureRecognizer {
             active = false
             onEnded()
         }
+    }
+
+    // MARK: The bar on screen: drag the cord with the mouse
+
+    func pointerBegan(at point: NSPoint) {
+        guard !active else { return }
+        active = true
+        onBegan(point.x)
+    }
+
+    func pointerMoved(at point: NSPoint) {
+        guard active else { return }
+        onMoved(point.x)
+    }
+
+    func pointerEnded(at _: NSPoint, cancelled _: Bool) {
+        // Let go anywhere: the cord settles either way (a drag often ends off the cord).
+        guard active else { return }
+        active = false
+        onEnded()
     }
 }

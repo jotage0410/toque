@@ -28,6 +28,27 @@ shows it and updates within a second of any change:
 Any language can write it — the file is the API. Write to a temporary file and rename it, so the bar never
 reads half a file.
 
+## The bar on screen
+
+The same bar can live in a floating panel above the Dock instead of on the Touch Bar: for a Mac without
+one, for a demo or a screen recording, or to design a theme at your desk. It holds the real items, not
+pictures of them, so themes, Elástica, the Palco and live items look and move as they do on the Touch Bar.
+
+- **Show and hide:** ⌃⌥⌘T from any app, *Show Bar on Screen* in the menu bar menu, `toque bar` or
+  `toque://bar?show=toggle`. On a Mac without a Touch Bar it is on from the first launch.
+- **Where:** centred above the Dock (or under the menu bar) on the screen the pointer is on. *Screen Bar
+  Options* sets the size (85, 100, 125 or 150%), the position and *Hide Automatically* (off by default: it
+  hides like the Dock and comes back when the pointer reaches the screen edge).
+- **Clicks are taps.** A click taps, a double click double-taps, holding the button is a long press, and
+  sliders and the volume cord follow a drag. A vertical scroll wheel scrolls the middle of the bar. Right
+  click opens the bar's own menu (hide, options, Customize Touch Bar…). The panel never takes the keyboard
+  focus, so the app in front keeps it.
+- **One place at a time.** While the bar is on screen the Touch Bar shows Apple's own bar, and the haptic
+  taps are off.
+- **Trying it on a Mac with a Touch Bar:** open a build with `-ToqueSimulateNoTouchBar YES`
+  (`open Toque.app --args -ToqueSimulateNoTouchBar YES`). That copy leaves the Touch Bar, the Control
+  Strip, the `toque` command, the welcome window and your settings alone.
+
 ## The `toque` command
 
 `~/Library/Application Support/Toque/bin/toque` is written on every launch. It is a JavaScript for
@@ -44,6 +65,7 @@ toque clear <id>
 toque toast <text> [--seconds N]
 toque theme <name|preset>
 toque reload
+toque bar [on|off|toggle]    (the bar on screen; toggle when left out)
 toque ask <prompt> [--input clipboard|selection|none] [--output bar|clipboard] [--model haiku]
 toque claude-hook            (used by Claude Code hooks; reads the event on stdin)
 ```
@@ -62,6 +84,7 @@ For Shortcuts, Alfred, Raycast, a browser bookmark or `open -g` (the `-g` keeps 
 | `toque://toast?text=Hello&seconds=4` | says something (Palco's mascot speaks it; elsewhere a `toast` channel shows it) |
 | `toque://theme?use=midnight` | switches theme (`use=preset` goes back to the preset's) |
 | `toque://reload` | reloads `items.json` |
+| `toque://bar?show=toggle` | shows or hides the bar on screen (`on`, `off`, `toggle`; toggle when left out) |
 | `toque://ask?prompt=...&input=clipboard&output=bar` | asks Claude (below) |
 
 ## Claude Code
@@ -74,7 +97,7 @@ The item shows the most urgent of your Claude Code sessions:
 
 | State | On the bar |
 | --- | --- |
-| working | the tool in use (`Bash…`) or `pensando…`, breathing |
+| working | the tool in use (`Bash…`) or `thinking…`, breathing |
 | needs you | amber, blinks and taps your finger: a permission or a question is waiting |
 | done | green, for a minute after Claude stops |
 | idle | `Claude`, with the number of open sessions |

@@ -2,8 +2,8 @@
 //  PalcoBarItem.swift
 //  Toque
 //
-//  Proposta G do Manda Boa ("Palco elástico"): o mandaboa.com fixo no canto esquerdo do meio da barra e o
-//  mascote, o megafone-bolha, solto no resto. Ele anda, olha em volta, pula, acena e dá pirueta; a cada 6,5 s vira
+//  Proposta G do Manda Boa ("Palco elástico"): um nome fixo no canto esquerdo do meio da barra ("title", com
+//  "highlight" grifado e "dim" apagado; "toque" sem grifo quando não há título) e o mascote, o megafone-bolha, solto no resto. Ele anda, olha em volta, pula, acena e dá pirueta; a cada 6,5 s vira
 //  para o nome e grita, e o grito passa pelas letras como uma onda de geleia. Reage aos toques, ao volume, ao mudo
 //  e ao brilho do Mac. Tudo em camadas do Core Animation, sem web.
 //
@@ -778,13 +778,41 @@ private extension CAAnimation {
 
 /// "type": "palco". Ocupa o meio livre da barra principal, como a corda da Elástica.
 final class PalcoBarItem: NSCustomTouchBarItem {
-    override init(identifier: NSTouchBarItem.Identifier) {
+    init(identifier: NSTouchBarItem.Identifier, name: PalcoName = PalcoName()) {
         super.init(identifier: identifier)
-        view = PalcoView(frame: NSRect(x: 0, y: 0, width: 300, height: TouchBarMetrics.height))
+        view = PalcoView(frame: NSRect(x: 0, y: 0, width: 300, height: TouchBarMetrics.height), name: name)
     }
 
     required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+}
+
+/// The name on the Palco: `{"type": "palco", "title": "mandaboa.com", "highlight": "boa", "dim": ".com"}`.
+/// The highlight is the first match of `highlight` in the title, the dimmed part the last match of `dim` that does
+/// not overlap it; a part that is not in the title is left out. Offsets count characters as they are drawn.
+struct PalcoName: Equatable {
+    static let defaultTitle = "toque"
+
+    let letters: [Character]
+    let highlight: Range<Int>?
+    let dim: Range<Int>?
+
+    init(title: String? = nil, highlight: String? = nil, dim: String? = nil) {
+        let text = title.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 } ?? Self.defaultTitle
+        let letters = Array(text)
+        self.letters = letters
+        let marked = highlight.flatMap { Self.ranges(of: $0, in: letters).first }
+        self.highlight = marked
+        self.dim = dim.flatMap { Self.ranges(of: $0, in: letters).last { range in marked.map { !$0.overlaps(range) } ?? true } }
+    }
+
+    private static func ranges(of part: String, in letters: [Character]) -> [Range<Int>] {
+        let needle = Array(part)
+        guard !needle.isEmpty, needle.count <= letters.count else { return [] }
+        return (0 ... letters.count - needle.count).compactMap { start in
+            Array(letters[start ..< start + needle.count]) == needle ? start ..< start + needle.count : nil
+        }
     }
 }
 
@@ -803,6 +831,7 @@ final class PalcoView: NSView {
     private var larguraNome: CGFloat = 0
     private var larguraGrifo: CGFloat = 0
     private let boa = Boa()
+    private let nome: PalcoName
 
     private enum Estado { case normal, escondido, mergulhou, engolido, caindo }
     private var estado = Estado.normal
@@ -816,7 +845,8 @@ final class PalcoView: NSView {
     private var lacos: [Timer] = []
     private var posicionado = false
 
-    override init(frame frameRect: NSRect) {
+    init(frame frameRect: NSRect, name: PalcoName = PalcoName()) {
+        nome = name
         super.init(frame: frameRect)
         wantsLayer = true
         setContentHuggingPriority(NSLayoutConstraint.Priority(1), for: .horizontal)
@@ -884,8 +914,9 @@ final class PalcoView: NSView {
     private var fimLivre: CGFloat { max(inicioLivre, bounds.width - 22) }
     private var centroDoNome: CGFloat { Self.xNome + larguraNome / 2 }
 
-    /// "manda" + "boa" grifado + ".com", uma camada por letra (cada uma cai, pula e quica sozinha), na Bricolage
-    /// 800 de 19 pt com letter-spacing -0,045 em, como as letras soltas do ateliê.
+    /// O nome, uma camada por letra (cada uma cai, pula e quica sozinha), na Bricolage 800 de 19 pt com
+    /// letter-spacing -0,045 em, como as letras soltas do ateliê. A parte grifada leva o respiro do grifo dos dois
+    /// lados e a cor da mata; a apagada fica a meia opacidade.
     private func montarNome() {
         let fonte = Palco.bricolage(19) as CTFont
         let subida = CTFontGetAscent(fonte), descida = CTFontGetDescent(fonte)
@@ -894,32 +925,40 @@ final class PalcoView: NSView {
         var cx: CGFloat = 0
         var inicioBoa: CGFloat = 0
         var fimBoa: CGFloat = 0
-        for (k, ch) in "mandaboa.com".enumerated() {
-            if k == 5 { inicioBoa = cx; cx += 2.5 } // margem e respiro do grifo antes do "boa"
-            if k == 8 { cx += 2; fimBoa = cx; cx += 0.5 }
-            var unidades = Array(String(ch).utf16)
-            var glifo = CGGlyph(0)
-            CTFontGetGlyphsForCharacters(fonte, &unidades, &glifo, 1)
-            var avanco = CGSize.zero
-            CTFontGetAdvancesForGlyphs(fonte, .horizontal, &glifo, &avanco, 1)
-            let w = avanco.width + espaco
+        let grifado = nome.highlight
+        func fechaGrifo() { cx += 2; fimBoa = cx; cx += 0.5 }
+        for (k, ch) in nome.letters.enumerated() {
+            if k == grifado?.lowerBound { inicioBoa = cx; cx += 2.5 } // margem e respiro do grifo antes da parte grifada
+            if k == grifado?.upperBound { fechaGrifo() }
+            // Laid out by Core Text, so a letter the font lacks (accents, CJK) comes from a fallback font.
+            let (forma, avanco) = Self.desenhoDaLetra(ch, fonte: fonte, linhaDeBase: linhaDeBase)
+            let w = max(0, avanco + espaco)
             let caixa = CALayer()
             caixa.bounds = CGRect(x: 0, y: 0, width: w, height: 19)
             caixa.anchorPoint = CGPoint(x: 0.5, y: 1)
             caixa.position = CGPoint(x: cx + w / 2, y: 19)
             let desenho = CAShapeLayer()
-            var vira = CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: 0, ty: linhaDeBase)
-            desenho.path = CTFontCreatePathForGlyph(fonte, glifo, &vira)
+            desenho.path = forma
             desenho.frame = caixa.bounds
             desenho.contentsScale = 2
-            desenho.fillColor = (k >= 5 && k < 8 ? Palco.mata : Palco.tinta).cgColor
-            if k >= 8 { desenho.opacity = 0.5 }
+            desenho.fillColor = (grifado?.contains(k) == true ? Palco.mata : Palco.tinta).cgColor
+            if nome.dim?.contains(k) == true { desenho.opacity = 0.5 }
             caixa.addSublayer(desenho)
             letras.append(caixa)
             centros.append(Self.xNome + cx + w / 2)
             cx += w
         }
+        if grifado?.upperBound == nome.letters.count { fechaGrifo() }
         larguraNome = cx
+        guard grifado != nil else {
+            // No highlight: no marker behind the name (the waves still run through the letters).
+            larguraGrifo = 0
+            grifo.isHidden = true
+            marca.bounds = CGRect(x: 0, y: 0, width: larguraNome, height: 19)
+            marca.anchorPoint = CGPoint(x: 0.5, y: 1)
+            letras.forEach { marca.addSublayer($0) }
+            return
+        }
 
         // O grifo atrás do "boa": 1 pt além do respiro de cada lado, de 1 pt abaixo do topo a 3 pt abaixo da caixa.
         larguraGrifo = fimBoa + 1 - (inicioBoa)
@@ -946,6 +985,29 @@ final class PalcoView: NSView {
         letras.forEach { marca.addSublayer($0) }
     }
 
+    /// The outline of one letter (y down, on the baseline) and its advance, with Core Text's font fallback.
+    private static func desenhoDaLetra(_ letra: Character, fonte: CTFont, linhaDeBase: CGFloat) -> (CGPath, CGFloat) {
+        let texto = NSAttributedString(string: String(letra), attributes: [NSAttributedString.Key(kCTFontAttributeName as String): fonte])
+        let linha = CTLineCreateWithAttributedString(texto)
+        let forma = CGMutablePath()
+        let corridas = CTLineGetGlyphRuns(linha) as? [CTRun] ?? []
+        for corrida in corridas {
+            let atributos = CTRunGetAttributes(corrida) as NSDictionary
+            let fonteDaCorrida = atributos[kCTFontAttributeName as String].map { $0 as! CTFont } ?? fonte
+            let n = CTRunGetGlyphCount(corrida)
+            var glifos = [CGGlyph](repeating: 0, count: n)
+            var posicoes = [CGPoint](repeating: .zero, count: n)
+            CTRunGetGlyphs(corrida, CFRange(location: 0, length: n), &glifos)
+            CTRunGetPositions(corrida, CFRange(location: 0, length: n), &posicoes)
+            for (glifo, posicao) in zip(glifos, posicoes) {
+                var vira = CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: posicao.x, ty: linhaDeBase - posicao.y)
+                if let contorno = CTFontCreatePathForGlyph(fonteDaCorrida, glifo, &vira) { forma.addPath(contorno) }
+            }
+        }
+        let avanco = CGFloat(CTLineGetTypographicBounds(linha, nil, nil, nil))
+        return (forma, avanco)
+    }
+
     /// Entrada: as letras caem e quicam uma depois da outra e o grifo passa por trás do "boa".
     private func nomeCai() {
         guard !Palco.reduzMovimento else { return }
@@ -953,6 +1015,7 @@ final class PalcoView: NSView {
         for (k, letra) in letras.enumerated() {
             letra.add(Palco.cair(inicio: agora + 0.24 + Double(k) * 0.032), forKey: "letra")
         }
+        guard larguraGrifo > 0 else { return }
         let largura = Palco.quadros("bounds.size.width", [0, larguraGrifo], [0, 1], dur: 0.42,
                                     curva: CAMediaTimingFunction(controlPoints: 0.2, 0.9, 0.3, 1), inicio: agora + 0.82)
         mascara.add(largura, forKey: "grifo")
@@ -970,6 +1033,7 @@ final class PalcoView: NSView {
                                     inicio: agora + Double(letras.count - 1 - k) * 0.04), forKey: "letra")
         }
         let w = larguraGrifo
+        guard w > 0 else { return }
         let sai = CAMediaTimingFunction(controlPoints: 0.6, 0, 0.8, 0.3)
         let volta = CAMediaTimingFunction(controlPoints: 0.2, 0.9, 0.3, 1)
         let linear = CAMediaTimingFunction(name: .linear)

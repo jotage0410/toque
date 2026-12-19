@@ -587,10 +587,16 @@ final class MultiClickGestureRecognizer: NSClickGestureRecognizer {
         HapticFeedback.instance.tap(type: .back)
         if let view = view { TouchBarMotion.press(view, down: false) }
         super.touchesEnded(with: event)
+        countTap()
+    }
+
+    /// One more tap: acts at once when the item has no double or triple tap, otherwise waits to see how many
+    /// follow.
+    private func countTap() {
         _clickCount += 1
-        
+
         var delayThreshold: TimeInterval // fine tune this as needed
-        
+
         guard isDoubleClickEnabled || isTripleClickEnabled else {
             _ = target?.perform(_action)
             return
@@ -622,10 +628,25 @@ final class MultiClickGestureRecognizer: NSClickGestureRecognizer {
     }
 }
 
-class LongPressGestureRecognizer: NSPressGestureRecognizer {
+/// The bar on screen: a click is a tap, a double click a double tap (the same counting), without haptics.
+extension MultiClickGestureRecognizer: PointerTouchRecognizer {
+    func pointerBegan(at _: NSPoint) {
+        if let view = view { TouchBarMotion.press(view, down: true) }
+    }
+
+    func pointerEnded(at _: NSPoint, cancelled: Bool) {
+        if let view = view { TouchBarMotion.press(view, down: false) }
+        if !cancelled { countTap() }
+    }
+}
+
+class LongPressGestureRecognizer: NSPressGestureRecognizer, PointerTouchRecognizer {
     var recognizeTimeout = 0.4
     private var timer: Timer?
-    
+    /// The bar on screen: where the mouse went down, and whether holding it already fired.
+    private var pointerStart: NSPoint?
+    private(set) var pointerAnswered = false
+
     override func touchesBegan(with event: NSEvent) {
         timerInvalidate()
         
@@ -661,9 +682,30 @@ class LongPressGestureRecognizer: NSPressGestureRecognizer {
     
     @objc private func onTimer() {
         if let target = self.target, let action = self.action {
+            if pointerStart != nil { pointerAnswered = true }
             target.performSelector(onMainThread: action, with: self, waitUntilDone: false)
             HapticFeedback.instance.tap(type: .strong)
         }
+    }
+
+    // MARK: The bar on screen: holding the mouse button is a long press
+
+    func pointerBegan(at point: NSPoint) {
+        timerInvalidate()
+        pointerStart = point
+        pointerAnswered = false
+        timer = Timer.scheduledTimer(timeInterval: recognizeTimeout, target: self, selector: #selector(self.onTimer), userInfo: nil, repeats: false)
+    }
+
+    func pointerMoved(at point: NSPoint) {
+        // A hand on a mouse is never perfectly still: only a real move cancels, as a finger's slide does.
+        guard let start = pointerStart, hypot(point.x - start.x, point.y - start.y) > 6 else { return }
+        timerInvalidate()
+    }
+
+    func pointerEnded(at _: NSPoint, cancelled _: Bool) {
+        timerInvalidate()
+        pointerStart = nil
     }
     
     deinit {

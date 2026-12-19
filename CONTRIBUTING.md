@@ -22,6 +22,14 @@ xcodebuild test -project Toque.xcodeproj -scheme UnitTests
 Keep derived data outside cloud-synced folders. To run your build next to an installed Toque, quit the
 installed one first: two apps cannot own the Touch Bar at once.
 
+No Touch Bar? Your build shows the bar on screen. Launch arguments that help while developing:
+
+| Argument | What it does |
+| --- | --- |
+| `-ToqueSimulateNoTouchBar YES` | acts as a Mac without a Touch Bar: the bar on screen only, settings kept in memory |
+| `-ToqueWelcomeOnly YES` | opens just the welcome window, changes nothing, quits when closed |
+| `-ToqueWelcomeStep 1…3` | starts the welcome window at a given step |
+
 ## Adding a widget
 
 1. Add the case to `ItemType` and `ItemTypeRaw` in `Toque/ItemsParsing.swift` and decode its parameters.

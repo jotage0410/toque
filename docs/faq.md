@@ -4,7 +4,8 @@
 
 ### Which Macs does Toque run on?
 
-MacBook Pro models with a Touch Bar (2016 to 2022, Intel and Apple silicon) running macOS 12 or later.
+Any Mac running macOS 12 or later. On a MacBook Pro with a Touch Bar (2016 to 2022, Intel and Apple silicon)
+the bar lives there; on any other Mac it floats on screen above the Dock (⌃⌥⌘T shows and hides it).
 Toque is developed and tested on macOS 27 with an M2. The minimum version will probably rise to macOS 15
 (the oldest macOS that still gets security updates on every Touch Bar Mac); see the [roadmap](../ROADMAP.md).
 
@@ -74,8 +75,11 @@ again. It starts with the default bar; your old files are still in the renamed f
 
 ### Can I use Toque on a Mac without a Touch Bar?
 
-Not really: there is nothing to draw on. The Customizer shows a preview of the bar, which is enough to
-design themes and presets for someone else. A full simulator is on the [roadmap](../ROADMAP.md).
+Yes. Without a Touch Bar, Toque puts the bar on screen: a floating panel above the Dock with the same
+items, themes and motion, where a click is a tap. ⌃⌥⌘T or *Show Bar on Screen* in the menu shows and
+hides it; *Screen Bar Options* sets its size and position. See [the bar on
+screen](integrations.md#the-bar-on-screen). The private APIs that draw on a real Touch Bar are not used
+there, but keys and media keys still need the Accessibility permission.
 
 ### Does the Palco theme drain the battery?
 

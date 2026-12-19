@@ -93,6 +93,9 @@ class HapticFeedback {
 
     private func getActuatorIfPosible() -> CFTypeRef? {
         guard AppSettings.hapticFeedbackState else { return nil }
+        // On screen nobody touches the bar: without a Touch Bar the only actuator left is the trackpad, which
+        // would buzz under the hand at every click.
+        guard BarOutput.current != .screen else { return nil }
         guard let actuatorRef = self.actuatorRef else {
             print("guard actuatorRef == nil (no haptic device found?)")
             return nil

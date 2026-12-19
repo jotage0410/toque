@@ -7,6 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		5CB0A0000000000000000001 /* ScreenBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CB0A0000000000000000002 /* ScreenBar.swift */; };
+		5CB0A0000000000000000003 /* ScreenBarPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CB0A0000000000000000004 /* ScreenBarPanel.swift */; };
+		5CB0A0000000000000000005 /* ScreenBarMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CB0A0000000000000000006 /* ScreenBarMenu.swift */; };
+		5CB0A0000000000000000007 /* GlobalHotKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CB0A0000000000000000008 /* GlobalHotKey.swift */; };
+		5CB0A000000000000000000A /* ScreenBarTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CB0A000000000000000000B /* ScreenBarTests.swift */; };
 		462E75EC6533EECD67E87F4E /* KeyboardBrightnessViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 492DDCD0EE4C6BDB6BD3923C /* KeyboardBrightnessViewController.swift */; };
 		F95031707E7F35AC95D4908D /* SidecarBarItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = B64B56728F89897B7B1EE211 /* SidecarBarItem.swift */; };
 		0F8D5AFE2CDCDE8E884A5D02 /* EjectBarItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 446ED7527E6FC8D6579EEB61 /* EjectBarItem.swift */; };
@@ -98,7 +103,6 @@
 		B059D622205E03F5006E6B86 /* TouchBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B059D621205E03F5006E6B86 /* TouchBarController.swift */; };
 		B059D624205E04F3006E6B86 /* CustomButtonTouchBarItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = B059D623205E04F3006E6B86 /* CustomButtonTouchBarItem.swift */; };
 		B059D62D205F11E8006E6B86 /* DFRFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B059D62C205F11E8006E6B86 /* DFRFoundation.framework */; };
-		B0679BC1215AE73F000FC6B4 /* dsa_pub.pem in Resources */ = {isa = PBXBuildFile; fileRef = B0679BC0215AE73F000FC6B4 /* dsa_pub.pem */; };
 		B08126EF217BD0B900A98970 /* PomodoroBarItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = B08126EE217BD0B900A98970 /* PomodoroBarItem.swift */; };
 		B08126F1217BE19000A98970 /* WidgetProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = B08126F0217BE19000A98970 /* WidgetProtocol.swift */; };
 		B08173272135F02B005D4908 /* NightShiftBarItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = B08173262135F02B005D4908 /* NightShiftBarItem.swift */; };
@@ -160,6 +164,11 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		5CB0A0000000000000000002 /* ScreenBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenBar.swift; sourceTree = "<group>"; };
+		5CB0A0000000000000000004 /* ScreenBarPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenBarPanel.swift; sourceTree = "<group>"; };
+		5CB0A0000000000000000006 /* ScreenBarMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenBarMenu.swift; sourceTree = "<group>"; };
+		5CB0A0000000000000000008 /* GlobalHotKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobalHotKey.swift; sourceTree = "<group>"; };
+		5CB0A000000000000000000B /* ScreenBarTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenBarTests.swift; sourceTree = "<group>"; };
 		492DDCD0EE4C6BDB6BD3923C /* KeyboardBrightnessViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardBrightnessViewController.swift; sourceTree = "<group>"; };
 		B64B56728F89897B7B1EE211 /* SidecarBarItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidecarBarItem.swift; sourceTree = "<group>"; };
 		446ED7527E6FC8D6579EEB61 /* EjectBarItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EjectBarItem.swift; sourceTree = "<group>"; };
@@ -244,7 +253,6 @@
 		B059D629205E13E5006E6B86 /* TouchBarPrivateApi.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TouchBarPrivateApi.h; sourceTree = "<group>"; };
 		B059D62A205F0E7D006E6B86 /* TouchBarPrivateApi-Bridging.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "TouchBarPrivateApi-Bridging.h"; sourceTree = "<group>"; };
 		B059D62C205F11E8006E6B86 /* DFRFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = DFRFoundation.framework; path = ../../../../../System/Library/PrivateFrameworks/DFRFoundation.framework; sourceTree = "<group>"; };
-		B0679BC0215AE73F000FC6B4 /* dsa_pub.pem */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = dsa_pub.pem; sourceTree = "<group>"; };
 		B08126EE217BD0B900A98970 /* PomodoroBarItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomodoroBarItem.swift; sourceTree = "<group>"; };
 		B08126F0217BE19000A98970 /* WidgetProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetProtocol.swift; sourceTree = "<group>"; };
 		B08173262135F02B005D4908 /* NightShiftBarItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightShiftBarItem.swift; sourceTree = "<group>"; };
@@ -316,6 +324,17 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		5CB0A0000000000000000009 /* ScreenBar */ = {
+			isa = PBXGroup;
+			children = (
+				5CB0A0000000000000000002 /* ScreenBar.swift */,
+				5CB0A0000000000000000004 /* ScreenBarPanel.swift */,
+				5CB0A0000000000000000006 /* ScreenBarMenu.swift */,
+				5CB0A0000000000000000008 /* GlobalHotKey.swift */,
+			);
+			path = ScreenBar;
+			sourceTree = "<group>";
+		};
 		DDC85C25A7EA7DE9BDF8BC27 /* Customizer */ = {
 			isa = PBXGroup;
 			children = (
@@ -371,6 +390,7 @@
 			isa = PBXGroup;
 			children = (
 				DDC85C25A7EA7DE9BDF8BC27 /* Customizer */,
+				5CB0A0000000000000000009 /* ScreenBar */,
 				B0B88A07208CD12000A2C160 /* Widgets */,
 				B0B1743B207D6ED40004B740 /* CBridge */,
 				B0B17426207D6AFE0004B740 /* AppleScripts */,
@@ -380,7 +400,6 @@
 				1A10CA1E0000000000000006 /* Localizable.strings */,
 				1A10CA1E0000000000000009 /* InfoPlist.strings */,
 				B082B25B205C7D8000BC04DC /* Info.plist */,
-				B0679BC0215AE73F000FC6B4 /* dsa_pub.pem */,
 				B082B25C205C7D8000BC04DC /* Toque.entitlements */,
 				36C2ECDF207CB1B0003CDA33 /* defaultPreset.json */,
 				FA1C26FAE8965A8EF5FA9635 /* Presets */,
@@ -427,6 +446,7 @@
 				5EAC24569A23F3115ED9C7F4 /* PresetDocumentTests.swift */,
 				A1C000000000000000000006 /* IconLibraryTests.swift */,
 				2371210C5A1F7015DBAB7C68 /* SliderTests.swift */,
+				5CB0A000000000000000000B /* ScreenBarTests.swift */,
 				E1DA8759769C51AB8F1FAADE /* VolumeEjectorTests.swift */,
 				D20E3AC36BB7A2A0F3288A9B /* TouchBarVisibilityTests.swift */,
 				327ADC7CADAB4BBA156A09B5 /* BluetoothBatteryTests.swift */,
@@ -521,7 +541,6 @@
 				B082B24C205C7D8000BC04DC /* Frameworks */,
 				B082B24D205C7D8000BC04DC /* Resources */,
 				B00D181E2152F507000806F4 /* CopyFiles */,
-				B0679BBF215AE085000FC6B4 /* ShellScript */,
 			);
 			buildRules = (
 			);
@@ -614,7 +633,6 @@
 				1A10CA1E0000000000000007 /* Localizable.strings in Resources */,
 				1A10CA1E0000000000000010 /* InfoPlist.strings in Resources */,
 				B0B17435207D6B590004B740 /* Spotify.next.scpt in Resources */,
-				B0679BC1215AE73F000FC6B4 /* dsa_pub.pem in Resources */,
 				B0B17433207D6B590004B740 /* Finder.scpt in Resources */,
 				B0B17439207D6B590004B740 /* Vox.nowPlaying.scpt in Resources */,
 				B0B17438207D6B590004B740 /* Vox.next.scpt in Resources */,
@@ -633,27 +651,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
-
-/* Begin PBXShellScriptBuildPhase section */
-		B0679BBF215AE085000FC6B4 /* ShellScript */ = {
-			isa = PBXShellScriptBuildPhase;
-			alwaysOutOfDate = 1;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-			);
-			outputFileListPaths = (
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "# Bumps CFBundleVersion in the SOURCE Info.plist (needed by build.sh/appcast). Release only, so Debug builds and test runs do not dirty the tracked plist.\nif [ \"${CONFIGURATION}\" != \"Release\" ]; then exit 0; fi\nbuildNumber=$(/usr/libexec/PlistBuddy -c \"Print CFBundleVersion\" \"${PROJECT_DIR}/${INFOPLIST_FILE}\")\nbuildNumber=$(($buildNumber + 1))\n/usr/libexec/PlistBuddy -c \"Set :CFBundleVersion $buildNumber\" \"${PROJECT_DIR}/${INFOPLIST_FILE}\"\n";
-		};
-/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		B082B24B205C7D8000BC04DC /* Sources */ = {
@@ -703,6 +700,10 @@
 				60173D3E20C0031B002C305F /* LaunchAtLoginController.m in Sources */,
 				6027D1BA2080E52A004FFDC7 /* VolumeViewController.swift in Sources */,
 				FA1C0000000000000000A001 /* PalcoBarItem.swift in Sources */,
+				5CB0A0000000000000000001 /* ScreenBar.swift in Sources */,
+				5CB0A0000000000000000003 /* ScreenBarPanel.swift in Sources */,
+				5CB0A0000000000000000005 /* ScreenBarMenu.swift in Sources */,
+				5CB0A0000000000000000007 /* GlobalHotKey.swift in Sources */,
 				FA1CCAB6D2E6D7FD23CEB477 /* IntegrationScripts.swift in Sources */,
 				FA1C8D23820F6A6888B037A5 /* IntegrationBarItems.swift in Sources */,
 				4CDC6E5022FCA93F0069ADD4 /* ShellScriptTouchBarItem.swift in Sources */,
@@ -747,6 +748,7 @@
 				4E32BDEB8731D140671A941F /* PresetDocumentTests.swift in Sources */,
 				A1C000000000000000000007 /* IconLibraryTests.swift in Sources */,
 				2B13FBE08DCFAB9068F181AF /* SliderTests.swift in Sources */,
+				5CB0A000000000000000000A /* ScreenBarTests.swift in Sources */,
 				8345B8DD700AD9AC0D175F9E /* VolumeEjectorTests.swift in Sources */,
 				065B90C7EF7B472C2BD6BAF9 /* TouchBarVisibilityTests.swift in Sources */,
 				5D009A8AC6D17E7D88C6BCD7 /* BluetoothBatteryTests.swift in Sources */,
@@ -950,7 +952,7 @@
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
 				DEVELOPMENT_TEAM = "";
-				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_HARDENED_RUNTIME = "$(TOQUE_HARDENED_RUNTIME_$(CODE_SIGN_IDENTITY:identifier):default=YES)";
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(SYSTEM_LIBRARY_DIR)/PrivateFrameworks",
@@ -963,6 +965,8 @@
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_OBJC_BRIDGING_HEADER = "Toque/CBridge/TouchBarPrivateApi-Bridging.h";
 				SWIFT_VERSION = 5.0;
+				TOQUE_HARDENED_RUNTIME_ = NO;
+				TOQUE_HARDENED_RUNTIME__ = NO;
 			};
 			name = Release;
 		};
