@@ -10,8 +10,13 @@ struct AppSettings {
     @UserDefault(key: "io.github.jotage0410.toque.settings.multitouchGestures", defaultValue: true)
     static var multitouchGestures: Bool
     
+    /// Apps that keep their own Touch Bar: Toque steps aside while one of them is in front.
     @UserDefault(key: "io.github.jotage0410.toque.blackListedApps", defaultValue: [])
     static var blacklistedAppIds: [String]
+
+    /// While a text field of another app has the focus, Toque steps aside so its typing suggestions show.
+    @UserDefault(key: "io.github.jotage0410.toque.settings.stepAsideWhileTyping", defaultValue: true)
+    static var stepAsideWhileTyping: Bool
     
     @UserDefault(key: "io.github.jotage0410.toque.dock.persistent", defaultValue: [])
     static var dockPersistentAppIds: [String]

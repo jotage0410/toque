@@ -27,7 +27,8 @@ Notarized releases open without any of this. Why some releases are unsigned is e
 
 To press keys for you: Esc, the media keys, brightness, volume and any shortcut you put on a button.
 macOS only lets an app send key presses with that permission. Allow it in **System Settings → Privacy &
-Security → Accessibility**. Toque does not read what you type.
+Security → Accessibility**. With it Toque also knows when a text field has the focus (see below). Toque
+does not read what you type.
 
 ### I updated and the buttons stopped pressing keys.
 
@@ -80,6 +81,22 @@ items, themes and motion, where a click is a tap. ⌃⌥⌘T or *Show Bar on Scr
 hides it; *Screen Bar Options* sets its size and position. See [the bar on
 screen](integrations.md#the-bar-on-screen). The private APIs that draw on a real Touch Bar are not used
 there, but keys and media keys still need the Accessibility permission.
+
+### Where did the typing suggestions and the app's own buttons go?
+
+The stock Touch Bar changes with the app: suggestions while you type, tabs in Chrome, tools in Finder.
+Toque covers the whole bar, so it steps aside on its own while you type: click into a text field of any
+app and the bar shrinks to its button in the Control Strip, the suggestions show, and Toque comes back when
+you leave the field. Tap the Toque button in the Control Strip to bring it back while you keep typing.
+Turn it off with *Typing suggestions while typing* in the menu.
+
+With the Accessibility permission Toque asks the app where the focus is (a text field, never its text);
+password fields never count. Without the permission, and in apps that do not tell (Chrome and Electron
+apps such as Slack or VS Code), it goes by the rhythm of the keys: a few keys in a row and it steps aside,
+four seconds without a key and it comes back. It never sees which keys.
+
+An app you always want with its own Touch Bar can keep it: with that app in front, choose *Use (app)'s own
+Touch Bar* in the menu.
 
 ### Does the Palco theme drain the battery?
 

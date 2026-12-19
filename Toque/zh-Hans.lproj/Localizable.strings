@@ -17,7 +17,9 @@
 "Settings" = "设置";
 "Haptic Feedback" = "触感反馈";
 "Hide Control Strip" = "隐藏控制条";
-"Toggle current app in blacklist" = "将当前应用加入/移出黑名单";
+"Use %@'s own Touch Bar" = "使用 %@ 自己的触控栏";
+"this app" = "此应用";
+"Typing suggestions while typing" = "输入时显示输入建议";
 "Start at login" = "登录时启动";
 "Volume/Brightness gestures" = "音量/亮度手势";
 "Quit" = "退出";

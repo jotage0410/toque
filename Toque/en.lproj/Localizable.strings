@@ -17,7 +17,9 @@
 "Settings" = "Settings";
 "Haptic Feedback" = "Haptic Feedback";
 "Hide Control Strip" = "Hide Control Strip";
-"Toggle current app in blacklist" = "Toggle current app in blacklist";
+"Use %@'s own Touch Bar" = "Use %@'s own Touch Bar";
+"this app" = "this app";
+"Typing suggestions while typing" = "Typing suggestions while typing";
 "Start at login" = "Start at login";
 "Volume/Brightness gestures" = "Volume/Brightness gestures";
 "Quit" = "Quit";

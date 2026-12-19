@@ -55,6 +55,9 @@ Toque makes it yours:
   forward. Ask Claude buttons fix, translate or explain the selected text in any app.
 - **Anything can talk to the bar.** `toque set deploy "live" --icon checkmark.circle.fill` from a script, a
   cron job or a `toque://` link, and it shows up. Pull a value from any JSON API, run any Shortcut.
+- **Out of the way when you type.** Click into a text field and Toque steps aside, so the typing
+  suggestions and the app's own buttons come back; it returns when you leave the field. Apps that you
+  prefer with their own Touch Bar can keep it: *Use Chrome's own Touch Bar* in the menu.
 - **No Touch Bar? It lives on your screen.** Press ⌃⌥⌘T and the same bar floats above the Dock, on any
   Mac, with your theme and your buttons.
 - **Starts in a minute.** A welcome window asks for the one permission it needs, offers a starting bar

@@ -17,7 +17,9 @@
 "Settings" = "Ajustes";
 "Haptic Feedback" = "Resposta tátil";
 "Hide Control Strip" = "Ocultar Control Strip";
-"Toggle current app in blacklist" = "Desativar no app atual";
+"Use %@'s own Touch Bar" = "Usar a Touch Bar do próprio %@";
+"this app" = "este app";
+"Typing suggestions while typing" = "Sugestões de digitação ao digitar";
 "Start at login" = "Abrir ao iniciar sessão";
 "Volume/Brightness gestures" = "Gestos de volume e brilho";
 "Quit" = "Sair";

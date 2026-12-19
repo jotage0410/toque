@@ -152,6 +152,8 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
         }
 
         blacklistAppIdentifiers = AppSettings.blacklistedAppIds
+        TypingWatcher.shared.onChange = { [weak self] in self?.updateActiveApp() }
+        TypingWatcher.shared.frontmostChanged()
 
         NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(activeApplicationChanged), name: NSWorkspace.didLaunchApplicationNotification, object: nil)
         NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(activeApplicationChanged), name: NSWorkspace.didTerminateApplicationNotification, object: nil)
@@ -253,12 +255,19 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
         return true
     }
 
-    @objc func activeApplicationChanged(_: Notification) {
+    @objc func activeApplicationChanged(_ note: Notification) {
+        if note.name == NSWorkspace.didActivateApplicationNotification { TypingWatcher.shared.frontmostChanged() }
         updateActiveApp()
     }
 
+    /// The front app keeps its own Touch Bar (the per-app list) or a text field of it has the focus.
+    var stepsAside: Bool {
+        if let app = frontmostApplicationIdentifier, blacklistAppIdentifiers.contains(app) { return true }
+        return TypingWatcher.shared.isTyping
+    }
+
     func updateActiveApp() {
-        if frontmostApplicationIdentifier != nil && blacklistAppIdentifiers.firstIndex(of: frontmostApplicationIdentifier!) != nil {
+        if stepsAside {
             if isTouchBarPresented {
                 dismissTouchBar()
             }
@@ -413,7 +422,7 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
         guard TouchBarHardware.isPresent else { return }
         DFRSystemModalShowsCloseBoxWhenFrontMost(false)
         let item = NSCustomTouchBarItem(identifier: .controlStripItem)
-        item.view = NSButton(image: #imageLiteral(resourceName: "StatusImage"), target: self, action: #selector(presentTouchBar))
+        item.view = NSButton(image: #imageLiteral(resourceName: "StatusImage"), target: self, action: #selector(controlStripPressed))
         NSTouchBarItem.addSystemTrayItem(item)
         updateControlStripPresence()
     }
@@ -423,6 +432,12 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
         // While the bar is on screen the Touch Bar is Apple's again, without Toque's button.
         let showMtmrButtonOnControlStrip = touchBarContainsAnyItems() && BarOutput.current == .touchBar
         DFRElementSetControlStripPresenceForIdentifier(.controlStripItem, showMtmrButtonOnControlStrip)
+    }
+
+    /// Toque's button in the Control Strip: the bar comes back, and stays while you keep typing.
+    @objc private func controlStripPressed() {
+        TypingWatcher.shared.userBroughtBarBack()
+        presentTouchBar()
     }
 
     /// What the bar shows right now: the open group or the main bar.

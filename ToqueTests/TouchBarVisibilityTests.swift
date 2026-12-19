@@ -32,4 +32,24 @@ final class TouchBarVisibilityTests: XCTestCase {
         widget.setShownInBar(true)
         XCTAssertFalse(widget.isHidden)
     }
+
+    // MARK: Stepping aside while typing
+
+    func testTextFieldsCountAsTypingButPasswordsAndButtonsDoNot() {
+        XCTAssertTrue(TypingWatcher.isTextInput(role: "AXTextField", subrole: nil) { false })
+        XCTAssertTrue(TypingWatcher.isTextInput(role: "AXTextArea", subrole: nil) { false })
+        XCTAssertTrue(TypingWatcher.isTextInput(role: "AXComboBox", subrole: nil) { false })
+        XCTAssertTrue(TypingWatcher.isTextInput(role: "AXTextField", subrole: "AXSearchField") { false })
+        XCTAssertFalse(TypingWatcher.isTextInput(role: "AXTextField", subrole: "AXSecureTextField") { true },
+                       "no suggestions in a password field")
+        XCTAssertFalse(TypingWatcher.isTextInput(role: "AXButton", subrole: nil) { true })
+        XCTAssertFalse(TypingWatcher.isTextInput(role: "AXList", subrole: nil) { false })
+        XCTAssertTrue(TypingWatcher.isTextInput(role: "AXGroup", subrole: nil) { true }, "a rich editor with an editable value")
+    }
+
+    func testOnlyABurstOfKeysMeansTyping() {
+        XCTAssertFalse(TypingWatcher.burstMeansTyping(keysInLastSecond: 1), "a shortcut")
+        XCTAssertFalse(TypingWatcher.burstMeansTyping(keysInLastSecond: 2))
+        XCTAssertTrue(TypingWatcher.burstMeansTyping(keysInLastSecond: 3))
+    }
 }

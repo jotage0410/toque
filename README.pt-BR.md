@@ -55,6 +55,9 @@ O Toque deixa ela com a sua cara:
   qualquer app.
 - **Qualquer coisa fala com a barra.** `toque set deploy "no ar" --icon checkmark.circle.fill` de um script,
   de um cron ou de um link `toque://`, e aparece. Puxe um valor de qualquer API JSON, rode qualquer Atalho.
+- **Sai da frente quando você digita.** Clicou num campo de texto, o Toque dá licença e voltam as
+  sugestões de digitação e os botões do próprio app; ele volta quando você sai do campo. O app que você
+  prefere com a Touch Bar dele fica com ela: *Usar a Touch Bar do próprio Chrome* no menu.
 - **Sem Touch Bar? Ela mora na tela.** Aperte ⌃⌥⌘T e a mesma barra flutua acima do Dock, em qualquer Mac,
   com o seu tema e os seus botões.
 - **Começa em um minuto.** Uma janela de boas-vindas pede a única permissão necessária, oferece uma barra

@@ -166,6 +166,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    @objc func toggleStepAsideWhileTyping(_ item: NSMenuItem) {
+        AppSettings.stepAsideWhileTyping.toggle()
+        item.state = AppSettings.stepAsideWhileTyping ? .on : .off
+        TypingWatcher.shared.settingsChanged()
+    }
+
     @objc func toggleHapticFeedback(_ item: NSMenuItem) {
         item.state = item.state == .on ? .off : .on
         AppSettings.hapticFeedbackState = item.state == .on
@@ -244,8 +250,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let startAtLogin = NSMenuItem(title: NSLocalizedString("Start at login", bundle: L10n.bundle, comment: "Status menu"), action: #selector(toggleStartAtLogin(_:)), keyEquivalent: "L")
         startAtLogin.state = launchAtLoginState
 
-        let toggleBlackList = NSMenuItem(title: NSLocalizedString("Toggle current app in blacklist", bundle: L10n.bundle, comment: "Status menu"), action: #selector(toggleBlackListedApp(_:)), keyEquivalent: "B")
+        let frontName = NSWorkspace.shared.frontmostApplication?.localizedName ?? NSLocalizedString("this app", bundle: L10n.bundle, comment: "Status menu: no app name")
+        let toggleBlackList = NSMenuItem(title: String(format: NSLocalizedString("Use %@'s own Touch Bar", bundle: L10n.bundle, comment: "Status menu; %@ = the app in front"), frontName), action: #selector(toggleBlackListedApp(_:)), keyEquivalent: "B")
         toggleBlackList.state = isBlockedApp ? .on : .off
+
+        let typingAside = NSMenuItem(title: NSLocalizedString("Typing suggestions while typing", bundle: L10n.bundle, comment: "Status menu: Toque steps aside while a text field has the focus"), action: #selector(toggleStepAsideWhileTyping(_:)), keyEquivalent: "")
+        typingAside.state = AppSettings.stepAsideWhileTyping ? .on : .off
 
         let hideControlStrip = NSMenuItem(title: NSLocalizedString("Hide Control Strip", bundle: L10n.bundle, comment: "Status menu"), action: #selector(toggleControlStrip(_:)), keyEquivalent: "T")
         hideControlStrip.state = AppSettings.showControlStripState ? .off : .on
@@ -275,6 +285,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(hapticFeedback)
         menu.addItem(hideControlStrip)
         menu.addItem(toggleBlackList)
+        menu.addItem(typingAside)
         menu.addItem(startAtLogin)
         menu.addItem(multitouchGestures)
         menu.addItem(languageMenuItem())
