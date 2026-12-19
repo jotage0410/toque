@@ -3,15 +3,18 @@
 All notable changes to Toque are written here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [SemVer](https://semver.org).
 
-## [Unreleased] — 0.1.0
+## [Unreleased]
+
+## [0.1.0] - 2026-12-19
 
 First version as Toque, forked from MTMR 0.29.1.
 
 ### Added
 - **Themes as files.** A theme is a small JSON file in `themes/`; the bar reloads the moment you save it.
   Fourteen built-in themes (Classic, Native, Liquid Glass, Liquid Glass Light, Frost, Minimal, RGB, Aurora,
-  Midnight, Elástica, Palco, Palco Night, Neon, Paper), a JSON schema for editor autocompletion, a
-  **Theme** menu and *New Theme from Current…*.
+  Midnight, Elástica, Palco, Palco Night, Neon, Paper) and twenty more in the gallery (`examples/themes`),
+  a JSON schema for editor autocompletion, a **Theme** menu and *New Theme from Current…*. Eleven ready
+  bars in `examples/presets` (developer, Claude, music, meetings, design, gamer…).
 - **Materials**: `material` gives every button a look in one key: `native` (Apple's own keys),
   `liquidGlass` (clear glass with a light rim and a soft shadow), `frosted`, `outline`, `flat` or `solid`.
   Gradients for the bar (`backgroundGradient`, `backgroundAngle`), the buttons (`buttonGradient`) and their
