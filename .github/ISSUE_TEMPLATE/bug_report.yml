@@ -1,11 +1,18 @@
 name: Bug report
-description: Something on the bar does not work as it should
-labels: [bug]
+description: Something on the bar or in the app does not work as it should
+labels: [bug, needs triage]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. Many first-launch questions (Gatekeeper, Accessibility, MTMR) are
+        answered in the [FAQ](https://github.com/jotage0410/toque/blob/main/docs/faq.md).
+        Security problems go to a private report instead (see SECURITY.md).
   - type: textarea
     id: what
     attributes:
       label: What happened, and what did you expect?
+      description: Steps to see it again help the most.
     validations:
       required: true
   - type: input
@@ -18,7 +25,31 @@ body:
   - type: input
     id: version
     attributes:
-      label: Toque version (menu → About)
+      label: Toque version (menu → About) and where you got it
+      placeholder: 0.1.0 from the GitHub release, or built from main at abc1234
+  - type: dropdown
+    id: accessibility
+    attributes:
+      label: Is Toque allowed in System Settings → Privacy & Security → Accessibility?
+      options:
+        - "Yes"
+        - "No"
+        - I am not sure
+  - type: dropdown
+    id: mtmr
+    attributes:
+      label: Does the same thing happen in MTMR?
+      description: It tells us whether the problem came with Toque or is older.
+      options:
+        - I never used MTMR
+        - "No, it works in MTMR"
+        - "Yes, MTMR has it too"
+        - I do not know
+  - type: input
+    id: theme
+    attributes:
+      label: Theme in use
+      placeholder: Classic, Midnight, Elástica, Palco, or your own
   - type: textarea
     id: preset
     attributes:
@@ -29,4 +60,13 @@ body:
     id: capture
     attributes:
       label: Capture of the bar
-      description: "screencapture -b bar.png, then drag the file here."
+      description: "Run `screencapture -b bar.png` in Terminal, then drag the file here."
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before sending
+      options:
+        - label: I searched the open and closed issues
+          required: true
+        - label: The preset and captures have nothing private in them
+          required: true

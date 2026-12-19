@@ -11,7 +11,8 @@ Thanks for helping. Themes, widgets, bug reports and docs are all welcome.
 
 ## Building
 
-You need Xcode 16 or later on a Mac with a Touch Bar (or the Touch Bar simulator in Xcode's debug tools).
+You need Xcode 27 (CI pins 27.3). A Mac with a Touch Bar is best for trying changes; `./build.sh` wraps the
+common commands (debug, run, test, release, dmg).
 
 ```bash
 xcodebuild -project Toque.xcodeproj -scheme Toque -configuration Debug -derivedDataPath build build

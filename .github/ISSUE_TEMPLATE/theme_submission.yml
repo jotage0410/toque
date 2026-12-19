@@ -1,0 +1,73 @@
+name: Theme submission
+description: Share a theme so it can join the example themes
+title: "Theme: "
+labels: [theme, needs triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing. Every key is described in [docs/themes.md](https://github.com/jotage0410/toque/blob/main/docs/themes.md).
+        If you are comfortable with Git, a pull request that adds the file to `examples/themes/` is even
+        better (see CONTRIBUTING.md); this form is for everyone else.
+  - type: input
+    id: name
+    attributes:
+      label: Theme name
+      placeholder: Sunset
+    validations:
+      required: true
+  - type: input
+    id: description
+    attributes:
+      label: One sentence about it
+      placeholder: Warm violet with a coral outline and soft dots.
+    validations:
+      required: true
+  - type: textarea
+    id: theme
+    attributes:
+      label: The theme file
+      description: >-
+        Paste the whole JSON. Refer to fonts by family name, and leave out personal paths, logos and
+        anything you would not publish.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: capture
+    attributes:
+      label: Capture on a real Touch Bar
+      description: >-
+        Run `screencapture -b bar.png` in Terminal and drag the file here. Without a Touch Bar, a capture
+        of the Customizer preview works too; please say so.
+    validations:
+      required: true
+  - type: dropdown
+    id: fonts
+    attributes:
+      label: Fonts
+      options:
+        - Only fonts that come with macOS
+        - A font whose licence allows sharing it (name it below)
+        - No custom font
+    validations:
+      required: true
+  - type: input
+    id: font-licence
+    attributes:
+      label: Font name and licence, if any
+      placeholder: Bricolage Grotesque, SIL Open Font License 1.1
+  - type: input
+    id: credit
+    attributes:
+      label: How should we credit you?
+      placeholder: a name or a GitHub handle
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Licence
+      options:
+        - label: This theme is my own work and I release it under the MIT License
+          required: true
+        - label: It contains no logos, mascots or trademarks that I do not own
+          required: true

@@ -1,0 +1,103 @@
+# SwiftLint for Toque. Run it with `swiftlint` from the repository root (brew install swiftlint).
+#
+# Tuned for the code inherited from MTMR: the default rules stay on, the size limits are wide enough that
+# only the real outliers warn (TouchBarController, the preview views, the Palco item), and a few
+# formatting rules are off until a single `swiftlint --fix` commit cleans them up. CI shows the findings
+# as annotations without failing; tighten this file as the core is rewritten.
+
+included:
+  - Toque
+  - ToqueTests
+
+excluded:
+  - Sparkle.framework
+  - DerivedData
+  - build
+  - Release
+  - site
+  # Slated for removal (personal Codex integration, Yandex scraping): not worth linting.
+  - Toque/Widgets/CodexBarItems.swift
+  - Toque/Widgets/YandexWeatherBarItem.swift
+
+disabled_rules:
+  # Correctable formatting; enable each one together with a `swiftlint --fix` commit.
+  - comment_spacing
+  - statement_position
+  - trailing_semicolon
+  - unneeded_break_in_switch
+  - vertical_whitespace
+  # Fires on `blacklistedAppIds` and friends. Turn it back on once they are renamed to "blocklist".
+  - inclusive_language
+  # Closure parameters named for readability in AppKit callbacks; not worth the churn.
+  - unused_closure_parameter
+
+opt_in_rules:
+  - empty_count
+  - empty_string
+  - first_where
+  - contains_over_first_not_nil
+  - redundant_nil_coalescing
+  - toggle_bool
+  - unowned_variable_capture
+  - weak_delegate
+
+# Inherited code has force casts and tries in places where a crash is the honest outcome; flag them
+# without failing CI.
+force_cast: warning
+force_try: warning
+
+line_length:
+  warning: 200
+  error: 400
+  ignores_comments: true
+  ignores_urls: true
+  ignores_interpolated_strings: true
+  ignores_multiline_strings: true
+
+file_length:
+  warning: 1000
+  error: 2500
+  ignore_comment_only_lines: true
+
+type_body_length:
+  warning: 600
+  error: 1500
+
+function_body_length:
+  warning: 120
+  error: 400
+
+cyclomatic_complexity:
+  warning: 25
+  error: 60
+  ignores_case_statements: true
+
+function_parameter_count:
+  warning: 8
+  error: 12
+
+large_tuple:
+  warning: 5
+  error: 6
+
+nesting:
+  type_level: 3
+  function_level: 5
+  ignore_coding_keys: true
+
+identifier_name:
+  min_length: 1
+  max_length: 60
+  allowed_symbols: ["_"]
+  unallowed_symbols_severity: warning
+  validates_start_with_lowercase: warning
+
+type_name:
+  min_length: 2
+  max_length: 60
+  allowed_symbols: ["_"]
+
+empty_count:
+  severity: warning
+
+reporter: xcode

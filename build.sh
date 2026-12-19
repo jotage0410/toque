@@ -1,147 +1,106 @@
 #!/bin/bash
-# Release build: Developer ID signing + notarization + Sparkle appcast.
+# Local builds of Toque. Nothing here needs an Apple Developer account.
+# Signed and notarized releases are made on GitHub by .github/workflows/release.yml (docs/releasing.md).
 #
-# Usage: ./build.sh "Release notes (HTML or plain text)"
+#   ./build.sh                 Debug build for this Mac
+#   ./build.sh run             Debug build, quit the running Toque, open the new build
+#   ./build.sh test [args]     unit tests (scheme UnitTests); extra args go to xcodebuild,
+#                              for example: ./build.sh test -only-testing:ToqueTests/JSONValueTests
+#   ./build.sh release         universal (arm64 + x86_64) Release build, ad hoc signature, zipped
+#   ./build.sh dmg             the Release build in a disk image
+#   ./build.sh clean           remove the build folder
 #
-# Prerequisites (one-time):
-#   - "Developer ID Application" certificate in the login keychain
-#   - notarytool profile:  xcrun notarytool store-credentials Toque --apple-id <id> --team-id <team>
-#   - npm i -g create-dmg
-#   - Sparkle 2.x tools (bin/sign_update) at $SPARKLE_BIN, EdDSA key in the keychain (bin/generate_keys)
-#   - old DSA key (dsa_priv.pem) at $DSA_KEY: MTMR <= 0.27 shipped Sparkle 1.x with only the DSA public key,
-#     and Sparkle 1.x rejects an update that drops it, so every release must keep dsa_pub.pem
-#     and carry both signatures until no one is left on 0.27.
-#
-# Environment overrides:
-#   TEAM_ID            Apple team ID (default: taken from the Developer ID identity)
-#   NOTARY_PROFILE     notarytool keychain profile (default: Toque)
-#   SPARKLE_BIN        Sparkle 2 bin dir (default: ~/Sparkle2/bin)
-#   DSA_KEY            old DSA private key (default: ~/Sparkle/bin/dsa_priv.pem)
-#   SITE_HOST          ssh host serving mtmr.app (default: hz)
-#   SKIP_NOTARIZE=1    build and sign only (for testing)
+# Environment:
+#   DERIVED_DATA   build folder, default ~/Library/Developer/toque-dd (keep it out of cloud-synced folders)
+#   OUT_DIR        zips, disk images and test results, default $DERIVED_DATA/dist
+#   SIGN_IDENTITY  identity for Debug builds, default "-" (ad hoc). macOS ties the Accessibility permission
+#                  to the signature, so an ad hoc build loses it on every rebuild; a self-signed
+#                  code signing certificate of your own keeps it.
 set -euo pipefail
+# shellcheck source=scripts/common.sh
+. "$(dirname "$0")/scripts/common.sh"
+cd "$ROOT"
 
-NAME='Toque'
-NOTARY_PROFILE="${NOTARY_PROFILE:-Toque}"
-SPARKLE_BIN="${SPARKLE_BIN:-$HOME/Sparkle2/bin}"
-DSA_KEY="${DSA_KEY:-$HOME/Sparkle/bin/dsa_priv.pem}"
-SITE_HOST="${SITE_HOST:-hz}"
-NOTES="${1:-}"
+DEBUG_APP="$DERIVED_DATA/Build/Products/Debug/$APP_NAME.app"
 
-die() { echo "error: $*" >&2; exit 1; }
+debug_build() {
+  note "Building $APP_NAME (Debug, $(uname -m))"
+  xcb build \
+    -project "$PROJECT" \
+    -scheme "$APP_NAME" \
+    -configuration Debug \
+    -destination "platform=macOS,arch=$(uname -m)" \
+    -derivedDataPath "$DERIVED_DATA" \
+    "CODE_SIGN_IDENTITY=${SIGN_IDENTITY:--}" \
+    CODE_SIGN_STYLE=Manual \
+    DEVELOPMENT_TEAM=
+  [ -d "$DEBUG_APP" ] || die "no app at $DEBUG_APP"
+  echo "$DEBUG_APP"
+}
 
-IDENTITY_LINE=$(security find-identity -v -p codesigning | grep '"Developer ID Application' | head -1 || true)
-[ -n "$IDENTITY_LINE" ] || die 'no "Developer ID Application" certificate in the keychain'
-IDENTITY=$(echo "$IDENTITY_LINE" | sed -E 's/.*"(.*)".*/\1/')
-TEAM_ID="${TEAM_ID:-$(echo "$IDENTITY" | sed -E 's/.*\(([A-Z0-9]{10})\)$/\1/')}"
-[ -x "$SPARKLE_BIN/sign_update" ] || die "Sparkle 2 sign_update not found at $SPARKLE_BIN"
-[ -r "$DSA_KEY" ] || die "DSA private key not found at $DSA_KEY"
-/usr/libexec/PlistBuddy -c "Print :SUPublicEDKey" Toque/Info.plist >/dev/null 2>&1 || die "SUPublicEDKey missing in Toque/Info.plist"
-echo "Signing as: $IDENTITY (team $TEAM_ID)"
+run_tests() {
+  local result="$OUT_DIR/UnitTests.xcresult"
+  mkdir -p "$OUT_DIR"
+  rm -rf "$result"
+  note "Running unit tests ($(uname -m))"
+  # The tests are hosted in the app. Without the hardened runtime the ad hoc signed test bundle can be
+  # loaded into the ad hoc signed host; release builds keep the hardened runtime.
+  xcb test \
+    -project "$PROJECT" \
+    -scheme UnitTests \
+    -destination "platform=macOS,arch=$(uname -m)" \
+    -derivedDataPath "$DERIVED_DATA" \
+    -resultBundlePath "$result" \
+    CODE_SIGN_IDENTITY=- \
+    CODE_SIGN_STYLE=Manual \
+    DEVELOPMENT_TEAM= \
+    ENABLE_HARDENED_RUNTIME=NO \
+    "$@"
+}
 
-rm -rf Release
-mkdir Release
+release_build() {
+  "$ROOT/scripts/build-app.sh" | tail -n 1
+}
 
-cat > Release/export-options.plist <<EOF
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-	<key>method</key>
-	<string>developer-id</string>
-	<key>teamID</key>
-	<string>${TEAM_ID}</string>
-	<key>signingStyle</key>
-	<string>manual</string>
-	<key>signingCertificate</key>
-	<string>Developer ID Application</string>
-</dict>
-</plist>
-EOF
+app_version() {
+  plist_value "$1/Contents/Info.plist" CFBundleShortVersionString
+}
 
-xcodebuild archive \
-	-scheme "$NAME" \
-	-configuration Release \
-	-archivePath Release/App.xcarchive \
-	-quiet \
-	ARCHS="arm64 x86_64" \
-	DEVELOPMENT_TEAM="$TEAM_ID"
-
-xcodebuild \
-	-exportArchive \
-	-archivePath Release/App.xcarchive \
-	-exportOptionsPlist Release/export-options.plist \
-	-quiet \
-	-exportPath Release
-
-cd Release
-rm -rf App.xcarchive export-options.plist
-
-codesign --verify --deep --strict --verbose=2 "${NAME}.app"
-
-BUILD=$(/usr/libexec/PlistBuddy -c "Print CFBundleVersion" "${NAME}.app/Contents/Info.plist")
-VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "${NAME}.app/Contents/Info.plist")
-MINIMUM=$(/usr/libexec/PlistBuddy -c "Print LSMinimumSystemVersion" "${NAME}.app/Contents/Info.plist")
-DMG="${NAME} ${VERSION}.dmg"
-
-# create-dmg exits 2 when it could not sign the DMG itself; we sign it below anyway.
-create-dmg "${NAME}.app" || [ $? -eq 2 ]
-[ -f "$DMG" ] || die "create-dmg did not produce '$DMG'"
-codesign --force --sign "$IDENTITY" --timestamp "$DMG"
-
-if [ "${SKIP_NOTARIZE:-0}" != "1" ]; then
-	xcrun notarytool submit "$DMG" --keychain-profile "$NOTARY_PROFILE" --wait
-	xcrun stapler staple "$DMG"
-	spctl --assess --type open --context context:primary-signature --verbose=2 "$DMG"
-fi
-
-# Sparkle signatures must be computed on the final (stapled) file.
-DSA_SIGN=$(/usr/bin/openssl dgst -sha1 -binary < "$DMG" | /usr/bin/openssl dgst -sha1 -sign "$DSA_KEY" | /usr/bin/openssl enc -base64 -A)
-ED_ATTRS=$("$SPARKLE_BIN/sign_update" "$DMG")   # prints: sparkle:edSignature="..." length="..."
-echo "$ED_ATTRS" | grep -q 'sparkle:edSignature=' || die "sign_update failed: $ED_ATTRS"
-SHA256=$(shasum -a 256 "$DMG" | awk '{print $1}')
-DATE=$(LC_ALL=en_US.UTF-8 date +"%a, %d %b %Y %H:%M:%S %z")
-
-cat > appcast.xml <<EOF
-<?xml version="1.0" standalone="yes"?>
-<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
-    <channel>
-		<item>
-			<title>${VERSION}</title>
-			<pubDate>${DATE}</pubDate>
-			<description>
-				${NOTES:-More information: https://github.com/jotage0410/toque/releases/tag/v${VERSION}}
-			</description>
-			<sparkle:minimumSystemVersion>${MINIMUM}</sparkle:minimumSystemVersion>
-			<enclosure url="https://github.com/jotage0410/toque/releases/download/v${VERSION}/Toque-${VERSION}.dmg"
-				sparkle:version="${BUILD}"
-				sparkle:shortVersionString="${VERSION}"
-				${ED_ATTRS}
-				sparkle:dsaSignature="${DSA_SIGN}"
-				type="application/octet-stream"
-			/>
-		</item>
-	</channel>
-</rss>
-EOF
-
-echo ""
-echo "VERSION $VERSION  BUILD $BUILD  MINIMUM $MINIMUM"
-echo "DMG     Release/$DMG"
-echo "SHA256  $SHA256"
-echo ""
-echo "Homebrew   https://github.com/Homebrew/homebrew-cask/edit/master/Casks/m/mtmr.rb"
-echo "  version \"${VERSION}\""
-echo "  sha256 \"${SHA256}\""
-echo ""
-
-read -r -p "Upload '$DMG' and appcast.xml to mtmr.app? [y/N] " ANSWER
-if [ "$ANSWER" = "y" ]; then
-	# mtmr.app is served from $SITE_HOST:/var/www/mtmr. The DMG goes first: clients only see
-	# the update once appcast.xml is replaced. The previous appcast is kept for rollback.
-	scp "$DMG" "$SITE_HOST:/var/www/mtmr/"
-	ssh "$SITE_HOST" 'cp /var/www/mtmr/appcast.xml /var/www/mtmr/appcast-previous.xml'
-	scp appcast.xml "$SITE_HOST:/var/www/mtmr/"
-else
-	echo "Not uploaded. Files are in Release/."
-fi
+case "${1:-debug}" in
+  debug)
+    debug_build
+    ;;
+  run)
+    debug_build >/dev/null
+    # Two apps cannot own the Touch Bar at once: quit the installed Toque first.
+    osascript -e "tell application id \"$BUNDLE_ID\" to quit" >/dev/null 2>&1 || true
+    sleep 1
+    open "$DEBUG_APP"
+    ;;
+  test)
+    shift
+    run_tests "$@"
+    ;;
+  release)
+    APP="$(release_build)"
+    ZIP="$OUT_DIR/$APP_NAME-$(app_version "$APP")-adhoc.zip"
+    rm -f "$ZIP"
+    ditto -c -k --sequesterRsrc --keepParent "$APP" "$ZIP"
+    note "App: $APP"
+    note "Zip: $ZIP"
+    ;;
+  dmg)
+    APP="$(release_build)"
+    "$ROOT/scripts/make-dmg.sh" "$APP" "$OUT_DIR/$APP_NAME-$(app_version "$APP")-adhoc.dmg"
+    ;;
+  clean)
+    rm -rf "$DERIVED_DATA"
+    note "Removed $DERIVED_DATA"
+    ;;
+  -h | --help | help)
+    sed -n '2,18p' "$0" | sed -E 's/^# ?//'
+    ;;
+  *)
+    die "unknown command '$1' (try ./build.sh help)"
+    ;;
+esac

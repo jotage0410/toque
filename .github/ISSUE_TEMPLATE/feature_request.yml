@@ -1,18 +1,30 @@
-name: Idea or widget
-description: Something new for the bar
-labels: [enhancement]
+name: Feature idea
+description: Something new for the app, the editor or the themes (for a new widget, use Widget idea)
+labels: [enhancement, needs triage]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        The [roadmap](https://github.com/jotage0410/toque/blob/main/ROADMAP.md) lists what is planned.
+        If your idea is already there, a thumbs up on a related issue helps us order the work.
   - type: textarea
     id: idea
     attributes:
-      label: What would you like the bar to do?
+      label: What would you like Toque to do?
     validations:
       required: true
   - type: textarea
     id: why
     attributes:
       label: When would you use it?
+      description: The situation matters more than the solution; there may be a simpler way to get there.
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today?
+      description: Another app, a script, a workaround, or not at all.
   - type: textarea
     id: sketch
     attributes:
-      label: How could it look? (a sketch, a JSON idea, a capture)
+      label: How could it look?
+      description: A sketch, a capture, or the JSON you would like to write.

@@ -1,0 +1,74 @@
+# Issue and pull request labels. Edit here, not in the GitHub settings: the "Sync labels" workflow applies
+# this file on main (labels missing from it are left alone). To rename a label, add `from_name`.
+
+# Kind
+- name: bug
+  color: "d73a4a"
+  description: Something on the bar or in the app does not work as it should
+- name: enhancement
+  color: "a2eeef"
+  description: A new feature or an improvement
+- name: question
+  color: "d876e3"
+  description: Help using Toque; often answered by the FAQ
+- name: docs
+  color: "0075ca"
+  description: Documentation, guides and examples
+- name: rfc
+  color: "5319e7"
+  description: A larger change that needs a decision before work starts (see GOVERNANCE.md)
+- name: breaking change
+  color: "b60205"
+  description: Changes a file format, a URL, a command or a behaviour people rely on
+
+# Area
+- name: widget
+  color: "1d76db"
+  description: An item on the bar (new widget or an existing one)
+- name: theme
+  color: "fbca04"
+  description: Themes, colours, fonts, patterns and motion
+- name: integration
+  color: "006b75"
+  description: Channels, the toque command, toque:// links, Claude Code, Ask Claude, httpJson, Shortcuts
+- name: editor
+  color: "0e8a16"
+  description: The Customizer window and its live preview
+- name: site
+  color: "c5def5"
+  description: The website
+- name: build
+  color: "ededed"
+  description: Build, CI, signing, releases and packaging
+- name: dependencies
+  color: "0366d6"
+  description: Updates of pinned actions and libraries
+- name: compatibility
+  color: "f9d0c4"
+  description: Depends on the macOS version, the Mac model or private Touch Bar APIs
+- name: security
+  color: "b60205"
+  description: A security problem or hardening (report vulnerabilities privately, see SECURITY.md)
+- name: mtmr
+  color: "c2e0c6"
+  description: Inherited from MTMR; may also affect the original project
+
+# Triage
+- name: needs triage
+  color: "ffffff"
+  description: Not looked at by a maintainer yet
+- name: needs info
+  color: "fef2c0"
+  description: Waiting for details from the person who opened it
+- name: good first issue
+  color: "7057ff"
+  description: A small, well described task for a first contribution
+- name: help wanted
+  color: "008672"
+  description: A maintainer would welcome a pull request
+- name: duplicate
+  color: "cfd3d7"
+  description: Already reported elsewhere
+- name: wontfix
+  color: "e4e669"
+  description: Will not be worked on; the issue explains why

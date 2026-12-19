@@ -1,0 +1,119 @@
+# Publishes the website (site/), the theme schema and Sparkle's appcast.xml on GitHub Pages.
+#
+# The appcast is not kept in the repository: each signed release attaches appcast.xml to its GitHub
+# Release, and this workflow copies the newest one it finds into the site. The release workflow calls it
+# after a signed release; it also runs when site/ changes on main, or by hand.
+#
+# One-time setup: Settings → Pages → Build and deployment → Source: GitHub Actions.
+# The feed is then https://<owner>.github.io/<repo>/appcast.xml, the SUFeedURL in Toque/Info.plist.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "docs/theme.schema.json"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      release-tag:
+        description: "Release whose appcast.xml is published (default: the newest stable release that has one)"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Assemble the site
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Copy the site
+        run: |
+          mkdir -p _site
+          if [ -f site/package.json ]; then
+            # A site with a build step: it must write its output to site/dist.
+            (cd site && npm ci && npm run build)
+            cp -R site/dist/. _site/
+          elif [ -d site ]; then
+            cp -R site/. _site/
+          else
+            echo "::warning::No site/ folder yet: publishing a placeholder page."
+            cat > _site/index.html <<'HTML'
+          <!doctype html>
+          <html lang="en">
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>Toque</title>
+          <p>Toque: a Touch Bar you can design. <a href="https://github.com/jotage0410/toque">Source and downloads on GitHub</a>.</p>
+          </html>
+          HTML
+          fi
+
+      - name: Add the theme schema
+        run: |
+          if [ -f docs/theme.schema.json ]; then
+            mkdir -p _site/schema
+            cp docs/theme.schema.json _site/schema/theme.schema.json
+          fi
+
+      - name: Add the newest appcast
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ inputs.release-tag }}
+        run: |
+          if [ -n "$RELEASE_TAG" ]; then
+            tags="$RELEASE_TAG"
+          else
+            tags=$(gh release list --limit 30 --exclude-drafts --exclude-pre-releases --json tagName --jq '.[].tagName' || true)
+          fi
+          for tag in $tags; do
+            if gh release download "$tag" --pattern appcast.xml --dir _site --clobber 2>/dev/null; then
+              echo "appcast.xml from $tag"
+              exit 0
+            fi
+          done
+          if [ -n "$RELEASE_TAG" ]; then
+            echo "::error::Release $RELEASE_TAG has no appcast.xml"
+            exit 1
+          fi
+          echo "No signed release with an appcast yet: the site goes out without one."
+
+      - name: Configure Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Upload
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

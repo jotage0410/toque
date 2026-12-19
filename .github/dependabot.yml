@@ -1,0 +1,16 @@
+# Keeps the pinned GitHub Actions (commit SHAs with a version comment) up to date, in one weekly pull
+# request. The app itself has no package manager dependencies yet; add an entry when Sparkle moves to
+# Swift Package Manager (package-ecosystem: swift).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      github-actions:
+        patterns: ["*"]
+    labels: [dependencies, build]
+    commit-message:
+      prefix: ci

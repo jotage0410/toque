@@ -1,12 +1,15 @@
 ## What changes
 
+<!-- One subject per pull request. "Closes #123" links the issue. -->
+
 ## How I tested it
-- [ ] Unit tests (`xcodebuild test -project Toque.xcodeproj -scheme UnitTests`)
+- [ ] Unit tests (`./build.sh test`)
 - [ ] On a real Touch Bar (macOS version, Mac model):
 
 ## Captures
-<!-- screencapture -b bar.png -->
+<!-- For visual changes, before and after: screencapture -b bar.png -->
 
 ## Checklist
-- [ ] Docs updated (`docs/`, `CHANGELOG.md`) when behaviour changes
-- [ ] No secrets, tokens or personal presets in the diff
+- [ ] `CHANGELOG.md` has a line under `[Unreleased]` when people will notice the change
+- [ ] Docs updated (`docs/`, `examples/`) when behaviour changes
+- [ ] No secrets, tokens, personal paths or personal presets in the diff

@@ -1,0 +1,47 @@
+name: Widget idea
+description: Something new to show or control on the bar
+title: "Widget: "
+labels: [widget, enhancement, needs triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Many widgets need no new code. A [channel](https://github.com/jotage0410/toque/blob/main/docs/integrations.md#channels)
+        shows anything a script writes, [`httpJson`](https://github.com/jotage0410/toque/blob/main/docs/integrations.md#json-from-any-url)
+        shows a value from any JSON API, and `shellScriptTitledButton` runs a script on a timer
+        ([widgets](https://github.com/jotage0410/toque/blob/main/docs/widgets.md)).
+        If one of those almost does it, tell us what is missing.
+  - type: textarea
+    id: what
+    attributes:
+      label: What should the widget show or do?
+    validations:
+      required: true
+  - type: textarea
+    id: when
+    attributes:
+      label: When would you reach for it?
+  - type: textarea
+    id: data
+    attributes:
+      label: Where does the data come from?
+      description: >-
+        A macOS API, an app, a web service, a file. Does it need an account, an API key or a permission
+        (Accessibility, Automation, Location, Calendars)?
+  - type: textarea
+    id: actions
+    attributes:
+      label: What happens on tap, double tap or long press?
+  - type: textarea
+    id: sketch
+    attributes:
+      label: How could it look?
+      description: A sketch, a capture of something similar, or the JSON you would like to write.
+  - type: dropdown
+    id: build
+    attributes:
+      label: Would you like to build it?
+      options:
+        - Yes, with some guidance
+        - Maybe
+        - No, it is just an idea

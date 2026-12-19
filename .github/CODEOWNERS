@@ -1,0 +1,11 @@
+# Reviews are requested from the owners below. Until there are more maintainers (see GOVERNANCE.md),
+# the project owner reviews everything; later lines win over earlier ones.
+*                       @jotage0410
+
+# Release pipeline and signing: always the owner, who holds the signing keys.
+/.github/workflows/     @jotage0410
+/scripts/               @jotage0410
+/export-options.plist   @jotage0410
+/packaging/             @jotage0410
+/Toque/Info.plist       @jotage0410
+/Toque/Toque.entitlements @jotage0410

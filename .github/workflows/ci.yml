@@ -1,0 +1,126 @@
+# Build and test every change. No secrets: pull requests from forks run the same jobs.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "site/**"
+      - "packaging/**"
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/labels.yml"
+  pull_request:
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "site/**"
+      - "packaging/**"
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/labels.yml"
+  workflow_dispatch:
+
+# A new push cancels the run of the previous one on the same branch or pull request.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Pinned: the runner image is chosen by Xcode version, and the job prints it. Change both together.
+  XCODE_APP: /Applications/Xcode_27.3.app
+
+jobs:
+  build-and-test:
+    name: Build (universal) and test
+    runs-on: xcode-27
+    timeout-minutes: 45
+    env:
+      DERIVED_DATA: ${{ github.workspace }}/DerivedData
+      OUT_DIR: ${{ github.workspace }}/dist
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select --switch "$XCODE_APP/Contents/Developer"
+          xcodebuild -version
+          sw_vers
+
+      # Fresh checkouts change every file's date, so Xcode recompiles the sources anyway; what is worth
+      # keeping between runs is the module cache (system frameworks) and any Swift packages.
+      - name: Cache DerivedData (modules and packages)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            DerivedData/ModuleCache.noindex
+            DerivedData/SourcePackages
+          key: deriveddata-xcode27.3-${{ hashFiles('Toque.xcodeproj/project.pbxproj', '**/Package.resolved') }}
+          restore-keys: |
+            deriveddata-xcode27.3-
+
+      - name: Build Toque.app (Release, arm64 + x86_64, ad hoc)
+        run: scripts/build-app.sh
+
+      - name: Make a disk image
+        run: scripts/make-dmg.sh "$OUT_DIR/Toque.app" "$OUT_DIR/Toque-ci.dmg"
+
+      - name: Unit tests
+        run: ./build.sh test
+
+      - name: Keep the test results
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results
+          path: dist/UnitTests.xcresult
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Zip the test build
+        run: ditto -c -k --sequesterRsrc --keepParent "$OUT_DIR/Toque.app" "$OUT_DIR/Toque-${GITHUB_SHA::7}-unsigned.zip"
+
+      - name: Upload the test build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Toque-unsigned
+          path: dist/Toque-*-unsigned.zip
+          retention-days: 14
+
+  swiftlint:
+    name: SwiftLint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    container:
+      image: ghcr.io/realm/swiftlint:0.65.1
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Advisory for now: findings show up as annotations but never fail the run. Set the repository
+      # variable SWIFTLINT_BLOCKING to "true" to make errors fail CI once the inherited code is clean.
+      - name: Lint
+        continue-on-error: ${{ vars.SWIFTLINT_BLOCKING != 'true' }}
+        run: swiftlint lint --reporter github-actions-logging
+
+  shellcheck:
+    name: ShellCheck
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the build and release scripts
+        continue-on-error: ${{ vars.SHELLCHECK_BLOCKING != 'true' }}
+        run: shellcheck --external-sources --source-path=SCRIPTDIR build.sh test.sh scripts/*.sh

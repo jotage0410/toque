@@ -1,10 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+	Export options for Developer ID builds (scripts/build-app.sh with SIGNING=developer-id).
+	The team ID is added at build time from TEAM_ID, so no account detail lives in the repository.
+-->
 <plist version="1.0">
 <dict>
-	<key>teamID</key>
-	<string>D6D8BR2QNB</string>
 	<key>method</key>
-	<string>mac-application</string>
+	<string>developer-id</string>
+	<key>destination</key>
+	<string>export</string>
+	<key>signingStyle</key>
+	<string>manual</string>
+	<key>signingCertificate</key>
+	<string>Developer ID Application</string>
 </dict>
 </plist>

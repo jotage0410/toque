@@ -1,0 +1,133 @@
+# Frequently asked questions
+
+## Getting started
+
+### Which Macs does Toque run on?
+
+MacBook Pro models with a Touch Bar (2016 to 2022, Intel and Apple silicon) running macOS 12 or later.
+Toque is developed and tested on macOS 27 with an M2. The minimum version will probably rise to macOS 15
+(the oldest macOS that still gets security updates on every Touch Bar Mac); see the [roadmap](../ROADMAP.md).
+
+### macOS says Toque "cannot be opened" or "cannot be verified". What do I do?
+
+That happens with builds that are not notarized by Apple (their release title says "unsigned").
+Move Toque to Applications and try to open it once. Then open **System Settings → Privacy & Security**,
+scroll down to the message about Toque and click **Open Anyway**. On macOS 15 and later, Control-click →
+Open no longer skips the warning. If you prefer Terminal:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Toque.app
+```
+
+Notarized releases open without any of this. Why some releases are unsigned is explained in
+[releasing.md](releasing.md#without-an-apple-developer-account).
+
+### Why does Toque need Accessibility?
+
+To press keys for you: Esc, the media keys, brightness, volume and any shortcut you put on a button.
+macOS only lets an app send key presses with that permission. Allow it in **System Settings → Privacy &
+Security → Accessibility**. Toque does not read what you type.
+
+### I updated and the buttons stopped pressing keys.
+
+macOS ties Accessibility to the app's signature. Unsigned builds get a new signature with every version,
+so the old permission no longer matches. Remove Toque from the Accessibility list with the minus button,
+add it again and turn it on. Notarized releases keep the permission across updates.
+
+### Why does macOS ask whether Toque may control Music, Spotify or System Events?
+
+Some widgets talk to other apps through AppleScript (the now-playing widget, the dark mode switch, your own
+scripts). macOS asks once per app. Saying no only disables that widget.
+
+## Moving from MTMR
+
+### Does Toque replace MTMR?
+
+It is a fork of [MTMR](https://github.com/Toxblh/MTMR) with its own name, folder and updates, so both can
+stay installed. Only one app can own the Touch Bar at a time: quit MTMR (and take it out of your login
+items) before using Toque.
+
+### What happens to my MTMR preset?
+
+On its first launch, if `~/Library/Application Support/Toque` does not exist yet, Toque copies your MTMR
+preset (`items.json` and other JSON files), images, fonts and themes into it. MTMR's folder is never
+changed, and its other subfolders are left alone. Everything that worked in MTMR keeps working.
+
+## Using it
+
+### Where are my settings?
+
+In `~/Library/Application Support/Toque/`: `items.json` (your bar), `themes/` (your themes and the
+built-in examples), `channels/` (values that scripts put on the bar) and `bin/toque` (the command line
+tool). *Open preset* in the menu opens `items.json`; the Customizer edits it visually.
+
+### The bar shows "bad preset".
+
+`items.json` is not valid. Toque accepts comments and trailing commas, but a missing bracket or quote
+breaks it. Open the Customizer, which validates the file before saving, or check the file in an editor
+with JSON support. Reverting your last change brings the bar back.
+
+### How do I start over?
+
+Quit Toque, rename `~/Library/Application Support/Toque` (for example to `Toque-old`) and open Toque
+again. It starts with the default bar; your old files are still in the renamed folder.
+
+### Can I use Toque on a Mac without a Touch Bar?
+
+Not really: there is nothing to draw on. The Customizer shows a preview of the bar, which is enough to
+design themes and presets for someone else. A full simulator is on the [roadmap](../ROADMAP.md).
+
+### Does the Palco theme drain the battery?
+
+Animated themes cost a little energy, and Palco is the most animated. If you notice it on battery, switch
+to a still theme such as Classic or Midnight from the Theme menu. Pausing animations while the bar is
+hidden, on Low Power Mode or with Reduce motion turned on is planned for v0.1.
+
+## Privacy and security
+
+### Does Toque collect any data?
+
+No. There are no analytics and no accounts. Toque only goes online for the widgets you add (weather,
+currency, `httpJson`, your own scripts) and, once releases have an update feed, to check for updates.
+
+### What does Ask Claude send, and where?
+
+Only when you tap an Ask Claude button: the selected text (or the clipboard, depending on the button) and
+the button's prompt go to the `claude` command line tool on your Mac, which sends them to Anthropic under
+your own Claude Code login. Toque has no API key and does not store the text. See
+[integrations.md](integrations.md#ask-claude).
+
+### Is a preset from the internet safe?
+
+A preset can run shell commands and AppleScript by design. Treat one from a stranger like a script from
+a stranger: read it before you use it, especially `shellScriptTitledButton`, `appleScriptTitledButton`
+and actions that run commands. Themes are only colours, fonts and motion; they cannot run code.
+Report security problems privately, as described in [SECURITY.md](../SECURITY.md).
+
+## The project
+
+### Why is Toque not in the Mac App Store?
+
+Showing a bar of your own over the whole system needs private Touch Bar APIs, and pressing keys and
+running scripts for other apps is incompatible with the App Store sandbox. Toque is distributed from
+GitHub instead.
+
+### Will it keep working on future macOS versions?
+
+As long as Apple keeps the private Touch Bar APIs, which it has done from macOS 10.14 to macOS 27. If a
+future version removes them, no app of this kind can work. Toque will be tested on each macOS beta.
+
+### Is there a Homebrew cask?
+
+Not yet. Homebrew accepts only notarized apps; the cask is ready for the first notarized release.
+
+### How do I report a bug or share a theme?
+
+Open an issue with the forms on GitHub: [bug report, feature idea, widget idea or theme
+submission](https://github.com/jotage0410/toque/issues/new/choose). A capture of the bar helps a lot:
+`screencapture -b bar.png` in Terminal.
+
+### How do I uninstall it?
+
+Quit Toque from its menu, move `/Applications/Toque.app` to the Trash and, if you want your settings gone
+too, delete `~/Library/Application Support/Toque`. With Homebrew: `brew uninstall --zap --cask toque`.
