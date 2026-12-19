@@ -5,24 +5,24 @@
 #
 # Prerequisites (one-time):
 #   - "Developer ID Application" certificate in the login keychain
-#   - notarytool profile:  xcrun notarytool store-credentials MTMR --apple-id <id> --team-id <team>
+#   - notarytool profile:  xcrun notarytool store-credentials Toque --apple-id <id> --team-id <team>
 #   - npm i -g create-dmg
 #   - Sparkle 2.x tools (bin/sign_update) at $SPARKLE_BIN, EdDSA key in the keychain (bin/generate_keys)
-#   - old DSA key (dsa_priv.pem) at $DSA_KEY: MTMR <= 0.27 ship Sparkle 1.x with only the DSA public key,
+#   - old DSA key (dsa_priv.pem) at $DSA_KEY: MTMR <= 0.27 shipped Sparkle 1.x with only the DSA public key,
 #     and Sparkle 1.x rejects an update that drops it, so every release must keep dsa_pub.pem
 #     and carry both signatures until no one is left on 0.27.
 #
 # Environment overrides:
 #   TEAM_ID            Apple team ID (default: taken from the Developer ID identity)
-#   NOTARY_PROFILE     notarytool keychain profile (default: MTMR)
+#   NOTARY_PROFILE     notarytool keychain profile (default: Toque)
 #   SPARKLE_BIN        Sparkle 2 bin dir (default: ~/Sparkle2/bin)
 #   DSA_KEY            old DSA private key (default: ~/Sparkle/bin/dsa_priv.pem)
 #   SITE_HOST          ssh host serving mtmr.app (default: hz)
 #   SKIP_NOTARIZE=1    build and sign only (for testing)
 set -euo pipefail
 
-NAME='MTMR'
-NOTARY_PROFILE="${NOTARY_PROFILE:-MTMR}"
+NAME='Toque'
+NOTARY_PROFILE="${NOTARY_PROFILE:-Toque}"
 SPARKLE_BIN="${SPARKLE_BIN:-$HOME/Sparkle2/bin}"
 DSA_KEY="${DSA_KEY:-$HOME/Sparkle/bin/dsa_priv.pem}"
 SITE_HOST="${SITE_HOST:-hz}"
@@ -36,7 +36,7 @@ IDENTITY=$(echo "$IDENTITY_LINE" | sed -E 's/.*"(.*)".*/\1/')
 TEAM_ID="${TEAM_ID:-$(echo "$IDENTITY" | sed -E 's/.*\(([A-Z0-9]{10})\)$/\1/')}"
 [ -x "$SPARKLE_BIN/sign_update" ] || die "Sparkle 2 sign_update not found at $SPARKLE_BIN"
 [ -r "$DSA_KEY" ] || die "DSA private key not found at $DSA_KEY"
-/usr/libexec/PlistBuddy -c "Print :SUPublicEDKey" MTMR/Info.plist >/dev/null 2>&1 || die "SUPublicEDKey missing in MTMR/Info.plist"
+/usr/libexec/PlistBuddy -c "Print :SUPublicEDKey" Toque/Info.plist >/dev/null 2>&1 || die "SUPublicEDKey missing in Toque/Info.plist"
 echo "Signing as: $IDENTITY (team $TEAM_ID)"
 
 rm -rf Release
@@ -110,10 +110,10 @@ cat > appcast.xml <<EOF
 			<title>${VERSION}</title>
 			<pubDate>${DATE}</pubDate>
 			<description>
-				${NOTES:-More information: https://github.com/Toxblh/MTMR/releases/tag/v${VERSION}}
+				${NOTES:-More information: https://github.com/jotage0410/toque/releases/tag/v${VERSION}}
 			</description>
 			<sparkle:minimumSystemVersion>${MINIMUM}</sparkle:minimumSystemVersion>
-			<enclosure url="https://mtmr.app/MTMR%20${VERSION}.dmg"
+			<enclosure url="https://github.com/jotage0410/toque/releases/download/v${VERSION}/Toque-${VERSION}.dmg"
 				sparkle:version="${BUILD}"
 				sparkle:shortVersionString="${VERSION}"
 				${ED_ATTRS}

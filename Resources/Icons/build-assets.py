@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerates MTMR/Assets.xcassets/Icons/ from Resources/Icons/manifest.json and the *.svg files.
+"""Regenerates Toque/Assets.xcassets/Icons/ from Resources/Icons/manifest.json and the *.svg files.
 
 Run from anywhere:  python3 -I Resources/Icons/build-assets.py [--check]
 
@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-CATALOG = ROOT.parent.parent / "MTMR" / "Assets.xcassets" / "Icons"
+CATALOG = ROOT.parent.parent / "Toque" / "Assets.xcassets" / "Icons"
 INFO = {"author": "xcode", "version": 1}
 
 

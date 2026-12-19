@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Touch Bar theme",
+  "description": "A theme file. Every key is optional; keys on the preset's theme item win over the file.",
+  "type": "object",
+  "additionalProperties": false,
+  "definitions": {
+    "color": { "type": "string", "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$", "description": "#RRGGBB or #RRGGBBAA" }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "name": { "type": "string", "description": "Shown in the status menu." },
+    "description": { "type": "string" },
+    "author": { "type": "string" },
+    "background": { "$ref": "#/definitions/color", "description": "The bar itself, also inside open groups." },
+    "buttonBackground": { "$ref": "#/definitions/color", "description": "Buttons that draw a background (borderless widgets stay borderless)." },
+    "textColor": { "$ref": "#/definitions/color" },
+    "iconColor": { "$ref": "#/definitions/color", "description": "Template icons: SF Symbols and bundled icons." },
+    "borderColor": { "$ref": "#/definitions/color", "description": "Outline of every button." },
+    "borderWidth": { "type": "number", "minimum": 0, "maximum": 6 },
+    "cornerRadius": { "type": "number", "minimum": 0, "maximum": 15 },
+    "accentColor": { "$ref": "#/definitions/color", "description": "The highlight under the finger (palco) and the default slider value colour." },
+    "stampColor": { "$ref": "#/definitions/color", "description": "Palco: buttons with their own background become stamps of this colour." },
+    "characterColor": { "$ref": "#/definitions/color", "description": "Palco: the mascot's body." },
+    "trackColor": { "$ref": "#/definitions/color", "description": "Sliders: the value part." },
+    "trackBackground": { "$ref": "#/definitions/color", "description": "Sliders: the rest." },
+    "pattern": { "enum": ["none", "grid", "dots", "lines"], "description": "Drawn behind the buttons." },
+    "patternColor": { "$ref": "#/definitions/color", "description": "Defaults to textColor." },
+    "patternOpacity": { "type": "number", "minimum": 0, "maximum": 1 },
+    "patternSpacing": { "type": "number", "minimum": 4, "maximum": 30 },
+    "font": { "type": "string", "description": "A font family name (\"Avenir Next\") or a font file: absolute, ~/..., relative to the support folder, in fonts/, or bundled." },
+    "fontWeight": { "type": "number", "minimum": 100, "maximum": 900 },
+    "motion": { "enum": ["standard", "elastica", "palco"], "description": "standard: the system's. elastica: jelly press, ripple, drop-in groups. palco: elastica on paper, marker highlight, stamps, mascot." }
+  }
+}

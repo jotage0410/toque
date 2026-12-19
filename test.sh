@@ -1,14 +1,14 @@
 # xcpretty is no longer required: xcodebuild -quiet prints only warnings/errors.
 set -e
 
-NAME='MTMR'
+NAME='Toque'
 killall $NAME || true
 
 rm -r Release 2>/dev/null
 
 # xcodebuild \
-#     -workspace ./MTMR.xcodeproj/project.xcworkspace \
-#     -scheme MTMR \
+#     -workspace ./Toque.xcodeproj/project.xcworkspace \
+#     -scheme Toque \
 #     -configuration Release CONFIGURATION_BUILD_DIR=./build/Release
 
 xcodebuild archive \

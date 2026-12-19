@@ -1,0 +1,21 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jotage0410/toque/main/docs/theme.schema.json",
+  "name": "Sunset",
+  "description": "Warm violet with a coral outline and soft dots.",
+  "author": "Toque",
+  "background": "#2B1B3D",
+  "buttonBackground": "#FF7A5926",
+  "textColor": "#FFE8D6",
+  "iconColor": "#FFE8D6",
+  "borderColor": "#FF7A59",
+  "borderWidth": 1,
+  "cornerRadius": 12,
+  "accentColor": "#FFB86B",
+  "trackColor": "#FFB86B",
+  "trackBackground": "#3D2A52",
+  "pattern": "dots",
+  "patternOpacity": 0.14,
+  "font": "Avenir Next",
+  "fontWeight": 600,
+  "motion": "elastica"
+}

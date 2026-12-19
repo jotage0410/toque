@@ -1,0 +1,41 @@
+import Foundation
+
+struct AppSettings {
+    @UserDefault(key: "io.github.jotage0410.toque.settings.showControlStrip", defaultValue: false)
+    static var showControlStripState: Bool
+    
+    @UserDefault(key: "io.github.jotage0410.toque.settings.hapticFeedback", defaultValue: true)
+    static var hapticFeedbackState: Bool
+    
+    @UserDefault(key: "io.github.jotage0410.toque.settings.multitouchGestures", defaultValue: true)
+    static var multitouchGestures: Bool
+    
+    @UserDefault(key: "io.github.jotage0410.toque.blackListedApps", defaultValue: [])
+    static var blacklistedAppIds: [String]
+    
+    @UserDefault(key: "io.github.jotage0410.toque.dock.persistent", defaultValue: [])
+    static var dockPersistentAppIds: [String]
+
+    /// App language: follow the system (default), English or Simplified Chinese. Stored under
+    /// `L10n.languageDefaultsKey`; setting it also syncs `AppleLanguages` and refreshes the UI
+    /// immediately (see Localization.swift).
+    static var language: AppLanguage {
+        get { L10n.language }
+        set { L10n.setLanguage(newValue) }
+    }
+}
+
+@propertyWrapper
+struct UserDefault<T> {
+    let key: String
+    let defaultValue: T
+    var wrappedValue: T {
+        get {
+            return UserDefaults.standard.object(forKey: key) as? T ?? defaultValue
+        }
+        set {
+            UserDefaults.standard.set(newValue, forKey: key)
+            UserDefaults.standard.synchronize()
+        }
+    }
+}
