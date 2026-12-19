@@ -270,9 +270,18 @@ class CustomButtonTouchBarItem: NSCustomTouchBarItem, NSGestureRecognizerDelegat
             ], range: all)
             return styled
         }
-        guard let color = textColor, base.length > 0 else { return base }
+        // A theme with a font sets it on every title, keeping the size the title already has.
+        let themeFont = Theme.current.font
+        guard textColor != nil || themeFont != nil, base.length > 0 else { return base }
         let recolored = NSMutableAttributedString(attributedString: base)
-        recolored.addAttribute(.foregroundColor, value: color, range: NSRange(location: 0, length: recolored.length))
+        let all = NSRange(location: 0, length: recolored.length)
+        if let color = textColor { recolored.addAttribute(.foregroundColor, value: color, range: all) }
+        if themeFont != nil {
+            let size = (base.attribute(.font, at: 0, effectiveRange: nil) as? NSFont)?.pointSize ?? 15
+            if let font = ThemeFont.font(themeFont, size: size, weight: Theme.current.fontWeight) {
+                recolored.addAttribute(.font, value: font, range: all)
+            }
+        }
         return recolored
     }
 

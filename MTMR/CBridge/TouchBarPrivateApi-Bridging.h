@@ -9,7 +9,6 @@
 #import "AMR_ANSIEscapeHelper.h"
 #import "TouchBarPrivateApi.h"
 #import "TouchBarSupport.h"
-#import "DeprecatedCarbonAPI.h"
 #import "CBBlueLightClient.h"
 #import "LaunchAtLoginController.h"
 

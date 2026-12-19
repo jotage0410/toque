@@ -6,6 +6,7 @@
 //  Copyright © 2018 Anton Palgunov. All rights reserved.
 //
 
+import Carbon
 import Cocoa
 
 class InputSourceBarItem: CustomButtonTouchBarItem {

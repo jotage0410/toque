@@ -336,7 +336,7 @@ enum ItemType: Decodable {
         case .weather:
             let interval = try container.decodeIfPresent(Double.self, forKey: .refreshInterval) ?? 1800.0
             let units = try container.decodeIfPresent(String.self, forKey: .units) ?? "metric"
-            let api_key = try container.decodeIfPresent(String.self, forKey: .api_key) ?? "32c4256d09a4c52b38aecddba7a078f6"
+            let api_key = try container.decodeIfPresent(String.self, forKey: .api_key) ?? ""
             let icon_type = try container.decodeIfPresent(String.self, forKey: .icon_type) ?? "text"
             self = .weather(interval: interval, units: units, api_key: api_key, icon_type: icon_type)
             
@@ -683,9 +683,25 @@ struct GeneralParameters: Decodable {
         case motion
         /// What the button is to the bar ("esc", "simbolo", "fechar", "mudo", "siri"), for the palco mascot.
         case role
+        /// Theme item: the theme file to start from ("palco", "elastica", a file in themes/ or a path).
+        case use
+        /// Theme: highlight under the finger and slider values; stamps (buttons with their own colour); the mascot.
+        case accentColor
+        case stampColor
+        case characterColor
+        /// Theme: the paper behind the buttons ("grid", "dots", "lines" or "none") and how it is drawn.
+        case pattern
+        case patternColor
+        case patternOpacity
+        case patternSpacing
+        /// Theme: a font family name or a font file (.ttf, .otf, .woff2), and its weight (100...900).
+        case font
+        case fontWeight
 
-        static let colorKeys: [CodingKeys] = [.textColor, .iconColor, .borderColor, .trackColor, .trackBackground, .buttonBackground]
-        static let numberKeys: [CodingKeys] = [.borderWidth, .cornerRadius]
+        static let colorKeys: [CodingKeys] = [.textColor, .iconColor, .borderColor, .trackColor, .trackBackground, .buttonBackground,
+                                              .accentColor, .stampColor, .characterColor, .patternColor]
+        static let numberKeys: [CodingKeys] = [.borderWidth, .cornerRadius, .patternOpacity, .patternSpacing, .fontWeight]
+        static let textKeys: [CodingKeys] = [.motion, .role, .use, .pattern, .font]
     }
 
     init(from decoder: Decoder) throws {
@@ -731,12 +747,10 @@ struct GeneralParameters: Decodable {
             }
         }
 
-        if let motion = try container.decodeIfPresent(String.self, forKey: .motion) {
-            result[.motion] = .text(motion)
-        }
-
-        if let role = try container.decodeIfPresent(String.self, forKey: .role) {
-            result[.role] = .text(role)
+        for key in CodingKeys.textKeys {
+            if let value = try container.decodeIfPresent(String.self, forKey: key) {
+                result[key] = .text(value)
+            }
         }
 
         parameters = result

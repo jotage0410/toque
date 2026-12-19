@@ -17,9 +17,28 @@ import QuartzCore
 enum Palco {
     static let mata = NSColor(srgbRed: 12 / 255, green: 43 / 255, blue: 33 / 255, alpha: 1)
     static let papel = NSColor(srgbRed: 246 / 255, green: 248 / 255, blue: 241 / 255, alpha: 1)
-    static let amarelo = NSColor(srgbRed: 1, green: 225 / 255, blue: 74 / 255, alpha: 1)
-    static let manga = NSColor(srgbRed: 1, green: 122 / 255, blue: 47 / 255, alpha: 1)
-    static let folha = NSColor(srgbRed: 30 / 255, green: 158 / 255, blue: 90 / 255, alpha: 1)
+    // The theme recolours these (accentColor, stampColor, characterColor): see aplicar(_:).
+    static var amarelo = amareloPadrao
+    static var manga = mangaPadrao
+    static var folha = folhaPadrao
+    static let amareloPadrao = NSColor(srgbRed: 1, green: 225 / 255, blue: 74 / 255, alpha: 1)
+    static let mangaPadrao = NSColor(srgbRed: 1, green: 122 / 255, blue: 47 / 255, alpha: 1)
+    static let folhaPadrao = NSColor(srgbRed: 30 / 255, green: 158 / 255, blue: 90 / 255, alpha: 1)
+    /// The theme's font for titles drawn on the paper (the wordmark, esc, slider numbers) and its weight.
+    static var fonte: String?
+    static var pesoFonte: CGFloat = 800
+
+    /// Called when a preset loads, before any item is made (reading the controller from an item while it is
+    /// still being created crashed the app: recursive dispatch_once).
+    static func aplicar(_ theme: Theme) {
+        Theme.current = theme
+        tinta = theme.textColor ?? mata
+        amarelo = theme.accentColor ?? amareloPadrao
+        manga = theme.stampColor ?? mangaPadrao
+        folha = theme.characterColor ?? folhaPadrao
+        fonte = theme.font
+        pesoFonte = theme.fontWeight ?? 800
+    }
 
     /// A tinta do tema (texto, ícones, réguas, grade): mata no papel, papel na versão Noite. Definida quando o tema
     /// é lido (TouchBarController.loadItemDefinitions): ler o controlador daqui, enquanto ele ainda está sendo criado
@@ -28,7 +47,9 @@ enum Palco {
 
     /// A Bricolage Grotesque da landing, lida de Application Support/MTMR/fontes (fonte variável: peso e tamanho
     /// óptico, como o navegador usa). Sem o arquivo, a fonte do sistema no peso mais forte.
-    static func bricolage(_ size: CGFloat, peso: CGFloat = 800) -> NSFont {
+    static func bricolage(_ size: CGFloat, peso: CGFloat? = nil) -> NSFont {
+        let peso = peso ?? pesoFonte
+        if let doTema = ThemeFont.font(fonte, size: size, weight: peso) { return doTema }
         guard let base = bricolageBase else { return NSFont.systemFont(ofSize: size, weight: .heavy) }
         let eixos: [NSNumber: NSNumber] = [
             NSNumber(value: 0x7767_6874): NSNumber(value: Double(peso)), // wght

@@ -7,6 +7,7 @@
 //
 
 import Cocoa
+import Combine
 import ServiceManagement
 import Sparkle
 import UniformTypeIdentifiers
@@ -17,6 +18,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     var isBlockedApp: Bool = false
 
     private var fileSystemSource: DispatchSourceFileSystemObject?
+    private var themeSubscription: AnyCancellable?
 
     /// Version found by a background update check that the user hasn't looked at yet (shown in the status menu).
     private var pendingUpdateVersion: String?
@@ -25,13 +27,18 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     // The controller is created un-started so the settings below are applied before the first scheduled check.
     private lazy var updaterController = SPUStandardUpdaterController(startingUpdater: false, updaterDelegate: self, userDriverDelegate: nil)
 
+    static var hasUpdateFeed: Bool {
+        Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") != nil && Bundle.main.object(forInfoDictionaryKey: "SUPublicEDKey") != nil
+    }
+
     func applicationDidFinishLaunching(_: Notification) {
         L10n.configure()
-        // Configure Sparkle
-        updaterController.updater.automaticallyDownloadsUpdates = false
-        updaterController.updater.automaticallyChecksForUpdates = true
-        updaterController.startUpdater()
-        updaterController.updater.checkForUpdatesInBackground()
+        // Updates only from our own feed: until Info.plist has SUFeedURL and SUPublicEDKey, Sparkle never
+        // starts (the inherited MTMR feed and key would replace this app with upstream MTMR).
+        if Self.hasUpdateFeed {
+            updaterController.updater.automaticallyDownloadsUpdates = false
+            updaterController.startUpdater()
+        }
 
         AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeRetainedValue() as NSString: true] as NSDictionary)
         DoNotDisturb.startObserving()
@@ -44,6 +51,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         createMenu()
 
         reloadOnDefaultConfigChanged()
+
+        // Themes: examples and schema in themes/, reload when a theme file is saved, keep the menu current.
+        ThemeLibrary.installExamples()
+        ThemeWatcher.shared.watch(file: TouchBarController.shared.theme.sourceFile)
+        themeSubscription = TouchBarController.shared.themeChanges.receive(on: DispatchQueue.main).sink { [weak self] in
+            ThemeWatcher.shared.watch(file: TouchBarController.shared.theme.sourceFile)
+            self?.createMenu()
+        }
 
         NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(updateIsBlockedApp), name: NSWorkspace.didLaunchApplicationNotification, object: nil)
         NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(updateIsBlockedApp), name: NSWorkspace.didTerminateApplicationNotification, object: nil)
@@ -219,7 +234,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(withTitle: NSLocalizedString("Customize Touch Bar…", bundle: L10n.bundle, comment: "Status menu"), action: #selector(openCustomizer(_:)), keyEquivalent: ",")
         menu.addItem(withTitle: NSLocalizedString("Edit Preset File…", bundle: L10n.bundle, comment: "Status menu"), action: #selector(openPreferences(_:)), keyEquivalent: "")
         menu.addItem(withTitle: NSLocalizedString("Open preset", bundle: L10n.bundle, comment: "Status menu"), action: #selector(openPreset(_:)), keyEquivalent: "O")
-        menu.addItem(withTitle: NSLocalizedString("Check for Updates...", bundle: L10n.bundle, comment: "Status menu"), action: #selector(SPUStandardUpdaterController.checkForUpdates(_:)), keyEquivalent: "").target = updaterController
+        menu.addItem(themeMenuItem())
+        if Self.hasUpdateFeed {
+            menu.addItem(withTitle: NSLocalizedString("Check for Updates...", bundle: L10n.bundle, comment: "Status menu"), action: #selector(SPUStandardUpdaterController.checkForUpdates(_:)), keyEquivalent: "").target = updaterController
+        }
 
         menu.addItem(NSMenuItem.separator())
         menu.addItem(settingSeparator)

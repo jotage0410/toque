@@ -118,6 +118,8 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
     private var isTouchBarPresented = false
     /// From the preset's "theme" item; the default theme changes nothing.
     private(set) var theme = Theme()
+    /// After every preset load: AppDelegate re-watches the theme file and rebuilds the Theme menu.
+    let themeChanges = PassthroughSubject<Void, Never>()
 
     var blacklistAppIdentifiers: [String] = []
     var frontmostApplicationIdentifier: String? {
@@ -330,7 +332,8 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
         let time = dateFormatter.string(from: Date())
         theme = Theme(definition: jsonItems.first { if case .theme = $0.type { return true } else { return false } })
         TouchBarMotion.palco = theme.motion == "palco"
-        Palco.tinta = theme.textColor ?? Palco.mata
+        Palco.aplicar(theme)
+        themeChanges.send()
         TouchBarMotion.style = theme.motion == "elastica" || TouchBarMotion.palco ? .elastica : .standard
         TouchBarMotion.pressedTint = TouchBarMotion.palco ? Palco.mata : theme.barBackground ?? .black
         for item in jsonItems {
@@ -817,6 +820,9 @@ extension BarItemDefinition {
 /// defaults for every item that does not set its own: `buttonBackground`, `textColor`, `iconColor`, `borderColor`,
 /// `borderWidth`, `cornerRadius`, `trackColor`, `trackBackground`.
 struct Theme {
+    /// The theme of the preset being shown, set when it loads (before its items are made).
+    static var current = Theme()
+
     var barBackground: NSColor?
     var buttonBackground: NSColor?
     var textColor: NSColor?
@@ -827,11 +833,33 @@ struct Theme {
     var trackColor: NSColor?
     var trackBackground: NSColor?
     /// "elastica": rings that squash like jelly, a ripple through the neighbours, groups that drop in.
+    /// "palco": elastica on paper, a marker highlight, stamps and the mascot.
     var motion: String?
+    /// Highlight under the finger and default slider value; stamps; the palco mascot.
+    var accentColor: NSColor?
+    var stampColor: NSColor?
+    var characterColor: NSColor?
+    /// Paper behind the buttons: "grid", "dots", "lines" or "none".
+    var pattern: String?
+    var patternColor: NSColor?
+    var patternOpacity: CGFloat?
+    var patternSpacing: CGFloat?
+    /// A font family or font file, and its weight, for titles drawn by the theme (palco).
+    var font: String?
+    var fontWeight: CGFloat?
+    /// The theme file it came from, to watch it for changes.
+    var sourceFile: URL?
 
     init() {}
 
+    /// The preset's theme item, filled in from its theme file (`"use"`). A theme picked in the status menu
+    /// replaces the preset's theme altogether.
     init(definition: BarItemDefinition?) {
+        if let picked = ThemeLibrary.override, let dict = ThemeLibrary.load(picked) {
+            fill(from: dict)
+            sourceFile = ThemeLibrary.fileURL(for: picked)
+            return
+        }
         guard let definition = definition else { return }
         barBackground = definition.background
         buttonBackground = definition.color(.buttonBackground)
@@ -842,38 +870,66 @@ struct Theme {
         cornerRadius = definition.number(.cornerRadius)
         trackColor = definition.color(.trackColor)
         trackBackground = definition.color(.trackBackground)
-        if case let .text(value)? = definition.additionalParameters[.motion] { motion = value }
+        accentColor = definition.color(.accentColor)
+        stampColor = definition.color(.stampColor)
+        characterColor = definition.color(.characterColor)
+        patternColor = definition.color(.patternColor)
+        patternOpacity = definition.number(.patternOpacity)
+        patternSpacing = definition.number(.patternSpacing)
+        fontWeight = definition.number(.fontWeight)
+        motion = definition.text(.motion)
+        pattern = definition.text(.pattern)
+        font = definition.text(.font)
+        if let use = definition.text(.use), let dict = ThemeLibrary.load(use) {
+            fill(from: dict)
+            sourceFile = ThemeLibrary.fileURL(for: use)
+        }
     }
 
     func applyBarBackground(to view: NSView) {
         guard let color = barBackground else { return }
         view.wantsLayer = true
         view.layer?.backgroundColor = color.cgColor
-        if TouchBarMotion.palco, let layer = view.layer { Self.addGrid(to: layer, ink: textColor ?? Palco.mata) }
+        if let layer = view.layer { addPattern(to: layer) }
     }
 
-    /// Palco: the landing's squared paper, a 10 pt grid of hairlines in the ink at 7.5% (5% at night), under
-    /// everything (zPosition -1), wide enough for the whole bar.
-    private static func addGrid(to layer: CALayer, ink: NSColor) {
+    /// The paper: hairlines every `patternSpacing` pt (grid, lines) or dots, in the pattern colour at
+    /// `patternOpacity`, under everything (zPosition -1), wide enough for the whole bar. Palco defaults to
+    /// the landing's squared paper (10 pt, ink at 7.5%, 5% on dark paper).
+    private func addPattern(to layer: CALayer) {
         layer.sublayers?.filter { $0.name == "mtmr.grade" }.forEach { $0.removeFromSuperlayer() }
+        let kind = pattern ?? (motion == "palco" ? "grid" : "none")
+        guard kind != "none" else { return }
+        let ink = patternColor ?? textColor ?? Palco.mata
+        let spacing = max(4, patternSpacing ?? 10)
         let grid = CAShapeLayer()
         grid.name = "mtmr.grade"
         grid.zPosition = -1
         let width: CGFloat = 2400
         let height = TouchBarMetrics.height
-        let path = CGMutablePath()
-        var x: CGFloat = -1
-        while x < width { path.addRect(CGRect(x: x, y: 0, width: 1, height: height)); x += 10 }
-        // Rows 4 pt below the top and every 10 pt after, as on the landing (background-position -1px 4px).
         let flipped = layer.contentsAreFlipped()
+        let path = CGMutablePath()
+        // Rows 4 pt below the top and every `spacing` after, as on the landing (background-position -1px 4px).
+        var rows: [CGFloat] = []
         var y: CGFloat = 4
-        while y < height {
-            path.addRect(CGRect(x: 0, y: flipped ? y : height - y - 1, width: width, height: 1))
-            y += 10
+        while y < height { rows.append(flipped ? y : height - y - 1); y += spacing }
+        switch kind {
+        case "dots":
+            var x: CGFloat = spacing / 2
+            while x < width {
+                for row in rows { path.addEllipse(in: CGRect(x: x - 0.75, y: row - 0.25, width: 1.5, height: 1.5)) }
+                x += spacing
+            }
+        case "lines":
+            for row in rows { path.addRect(CGRect(x: 0, y: row, width: width, height: 1)) }
+        default:
+            var x: CGFloat = -1
+            while x < width { path.addRect(CGRect(x: x, y: 0, width: 1, height: height)); x += spacing }
+            for row in rows { path.addRect(CGRect(x: 0, y: row, width: width, height: 1)) }
         }
         grid.path = path
         let dark = (ink.usingColorSpace(.sRGB)?.brightnessComponent ?? 0) > 0.6
-        grid.fillColor = ink.withAlphaComponent(dark ? 0.05 : 0.075).cgColor
+        grid.fillColor = ink.withAlphaComponent(patternOpacity ?? (dark ? 0.05 : 0.075)).cgColor
         grid.frame = CGRect(x: 0, y: 0, width: width, height: height)
         grid.contentsScale = 2
         grid.actions = ["position": NSNull(), "bounds": NSNull()]
@@ -1006,6 +1062,11 @@ extension BarItemDefinition {
 
     func number(_ key: GeneralParameters.CodingKeys) -> CGFloat? {
         if case let .number(value)? = additionalParameters[key] { return value }
+        return nil
+    }
+
+    func text(_ key: GeneralParameters.CodingKeys) -> String? {
+        if case let .text(value)? = additionalParameters[key] { return value }
         return nil
     }
 }
