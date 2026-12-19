@@ -84,8 +84,8 @@ there, but keys and media keys still need the Accessibility permission.
 ### Does the Palco theme drain the battery?
 
 Animated themes cost a little energy, and Palco is the most animated. If you notice it on battery, switch
-to a still theme such as Classic or Midnight from the Theme menu. Pausing animations while the bar is
-hidden, on Low Power Mode or with Reduce motion turned on is planned for v0.1.
+to a still theme such as Classic or Midnight from the Theme menu. The mascot already stays still while the
+bar is hidden, on Low Power Mode and with Reduce motion turned on; it still reacts when you touch the bar.
 
 ## Privacy and security
 

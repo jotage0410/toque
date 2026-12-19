@@ -121,6 +121,8 @@ enum Palco {
     }
 
     static var reduzMovimento: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
+    /// Pouca Energia: o mascote para de passear e de gritar o nome sozinho; continua reagindo ao toque.
+    static var poupar: Bool { ProcessInfo.processInfo.isLowPowerModeEnabled }
 }
 
 /// Uma curva cubic-bezier do CSS avaliada à mão, para o que é desenhado quadro a quadro (o grifo dos botões).
@@ -1197,7 +1199,7 @@ final class PalcoView: NSView {
 
     /// A cada 6,5 s: ele vira para o nome e grita; a onda entra pelas letras do lado dele.
     private func cicloDoNome() {
-        guard window != nil, Date().timeIntervalSince(ultimoToque) > 1.5 else { return }
+        guard window != nil, !Palco.poupar, !Palco.reduzMovimento, Date().timeIntervalSince(ultimoToque) > 1.5 else { return }
         gritarONome()
     }
 
@@ -1213,8 +1215,8 @@ final class PalcoView: NSView {
 
     /// À toa: anda pela barra, olha em volta, pula, acena, dá pirueta ou só fica. Dorme no escuro.
     private func brincar() {
-        guard !ocupado, caminhada == nil, naBarra, Date() > proximaBrincadeira,
-              Date().timeIntervalSince(ultimoToque) > 2.5, !boa.dormindo, !Palco.reduzMovimento else { return }
+        guard window != nil, !ocupado, caminhada == nil, naBarra, Date() > proximaBrincadeira,
+              Date().timeIntervalSince(ultimoToque) > 2.5, !boa.dormindo, !Palco.reduzMovimento, !Palco.poupar else { return }
         ocupado = true
         let pronto: () -> Void = { [weak self] in
             self?.ocupado = false

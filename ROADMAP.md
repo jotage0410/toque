@@ -68,7 +68,8 @@ To do:
 - [ ] Built-in themes System, Elástica and Palco (Paper and Night) rebuilt as data; the mascot isolated in
       its own component
 - [ ] Scripts with a time limit; scripts in imported files reviewed before they run
-- [ ] Animations pause when the bar is hidden, the screen is locked or the Mac is on low power
+- [x] The Palco mascot rests while the bar is hidden, on Low Power Mode and with Reduce motion
+- [ ] Every animation pauses when the screen is locked
 
 Done when:
 

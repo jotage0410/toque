@@ -62,8 +62,9 @@ that needs it.
   `{"type": "palco", "title": "acme.dev", "highlight": "acme", "dim": ".dev"}` puts `acme` in the marker
   and dims `.dev`. The mascot reacts to the volume and brightness sliders and speaks `toque toast` messages.
 
-The system setting **Reduce Motion** turns off the squash, ripple and spring of presses and sliders. The Palco
-mascot keeps walking for now; pausing it is on the [roadmap](../ROADMAP.md).
+The system setting **Reduce Motion** turns off the squash, ripple and spring of presses and sliders, and the
+Palco mascot stops wandering and waving the name on its own (it still answers your touches). Low Power
+Mode quiets the mascot the same way.
 
 ## A theme in a preset
 
