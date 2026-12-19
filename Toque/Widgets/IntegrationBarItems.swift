@@ -289,6 +289,9 @@ enum Integrations {
             default: TouchBarController.shared.toggleScreenBar()
             }
             (NSApp.delegate as? AppDelegate)?.createMenu()
+        case "customize":
+            // The editor window (Customize Touch Bar).
+            (NSApp.delegate as? AppDelegate)?.openCustomizer(nil)
         case "ask":
             guard let prompt = query["prompt"] else { return }
             AskClaude.run(prompt: prompt, model: query["model"], input: query["input"] ?? "clipboard",

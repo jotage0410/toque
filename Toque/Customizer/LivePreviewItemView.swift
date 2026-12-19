@@ -19,6 +19,12 @@ enum PreviewItemStatus: Equatable {
 
 /// Preserves the last rendered appearance of a live item so editing a property or reordering
 /// siblings does not collapse sliders, widgets or docks into generic 28-pt placeholders.
+/// A view that draws itself with sublayers rather than `draw(_:)` (the Palco stage, the volume cord): the
+/// customizer pictures it with `CALayer.render(in:)`.
+protocol PreviewDrawnByLayers: NSView {}
+extension PalcoView: PreviewDrawnByLayers {}
+extension CordView: PreviewDrawnByLayers {}
+
 struct PreviewItemSnapshot {
     let width: CGFloat
     let title: String?
@@ -134,6 +140,9 @@ final class LivePreviewItemView: NSView, TouchBarPreviewObserver {
     private var indicators: [NSView] = []
     private var slider: CustomSlider?
     private var picture: NSImageView?
+    /// What the hardware shows for this item, when it is on the Touch Bar: drawn over the mirrors, which stay for
+    /// hit testing and for items that are not mounted.
+    private let livePicture = NSImageView()
     private var updateQueued = false
     private var connected = true
     private var trackingAreaRef: NSTrackingArea?
@@ -192,6 +201,10 @@ final class LivePreviewItemView: NSView, TouchBarPreviewObserver {
         } else {
             addSubview(faces)
         }
+        livePicture.imageScaling = .scaleNone
+        livePicture.imageAlignment = .alignCenter
+        livePicture.isHidden = true
+        addSubview(livePicture)
         (source as? TouchBarPreviewSource)?.previewChanges.observer = self
         refresh()
     }
@@ -435,6 +448,21 @@ final class LivePreviewItemView: NSView, TouchBarPreviewObserver {
         }
 
         faces.setFrameSize(NSSize(width: contentWidth, height: TouchBarMetrics.height))
+
+        // Groups and stage widgets are shown as the Touch Bar draws them (Palco decorations, level lines, the
+        // stage and its mascot); buttons keep their mirrors, which draw the same way and can be tested.
+        let rendered: NSImage?
+        switch source {
+        case let group as GroupBarItem where status == .live && scroller == nil:
+            rendered = Self.picture(ofMounted: group.view)
+        case let widget? where status == .live && scroller == nil && widget.view is PreviewDrawnByLayers:
+            rendered = Self.picture(ofMounted: widget.view)
+        default:
+            rendered = nil
+        }
+        livePicture.image = rendered
+        livePicture.isHidden = rendered == nil
+        faces.isHidden = rendered != nil
 
         let nextWidth: CGFloat
         if status.isHiddenByRuntime && !shouldShowGhost {
@@ -757,6 +785,51 @@ final class LivePreviewItemView: NSView, TouchBarPreviewObserver {
             slider?.frame = faces.bounds
             picture?.frame = faces.bounds
         }
+        livePicture.frame = bounds
+    }
+
+    /// The item's view as it is on the Touch Bar. Views that draw with sublayers (the stage, the cord) go through
+    /// `render(in:)`, minus the masked layers of RGB effects that it would draw whole; the rest through
+    /// `cacheDisplay`, which keeps AppKit's own drawing the right way up.
+    static func picture(ofMounted view: NSView?) -> NSImage? {
+        guard let view, view.window != nil, !view.isHiddenOrHasHiddenAncestor,
+              view.bounds.width >= 1, view.bounds.height >= 1 else { return nil }
+        view.layoutSubtreeIfNeeded()
+        guard view is PreviewDrawnByLayers, let layer = view.layer else {
+            guard let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return nil }
+            view.cacheDisplay(in: view.bounds, to: bitmap)
+            let image = NSImage(size: view.bounds.size)
+            image.addRepresentation(bitmap)
+            return image
+        }
+        view.displayIfNeeded()
+        let size = view.bounds.size
+        let scale = max(2, view.window?.backingScaleFactor ?? 2)
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let ctx = CGContext(data: nil, width: Int((size.width * scale).rounded(.up)), height: Int((size.height * scale).rounded(.up)),
+                                  bitsPerComponent: 8, bytesPerRow: 0, space: space,
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        var masked: [CALayer] = []
+        func collect(_ l: CALayer) {
+            if l.mask != nil && !l.isHidden { masked.append(l); return }
+            l.sublayers?.forEach(collect)
+        }
+        func effects(in v: NSView) {
+            for sub in v.subviews {
+                if sub is ButtonEffectOverlay || sub is BarBackdropView, let l = sub.layer { collect(l) } else { effects(in: sub) }
+            }
+        }
+        effects(in: view)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        masked.forEach { $0.isHidden = true }
+        ctx.scaleBy(x: scale, y: scale)
+        ctx.translateBy(x: -layer.bounds.minX, y: -layer.bounds.minY)
+        layer.render(in: ctx)
+        masked.forEach { $0.isHidden = false }
+        CATransaction.commit()
+        guard let image = ctx.makeImage() else { return nil }
+        return NSImage(cgImage: image, size: size)
     }
 
     override func updateTrackingAreas() {

@@ -345,10 +345,12 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
         TouchBarMotion.style = theme.motion == "elastica" || TouchBarMotion.palco ? .elastica : .standard
         TouchBarMotion.pressedTint = TouchBarMotion.palco ? Palco.mata : theme.barBackground ?? .black
         for item in jsonItems {
-            if case .theme = item.type { continue }
             let identifierString = item.type.identifierBase.appending(time + "--" + UUID().uuidString)
             let identifier = NSTouchBarItem.Identifier(identifierString)
+            // The theme is not a bar item, but it keeps its place: a position in items.json must be the same
+            // position here, since the customizer finds an item on the bar by its index (rootItem(at:)).
             sourceIdentifiers.append(identifier)
+            if case .theme = item.type { continue }
             itemDefinitions[identifier] = item
             if item.align == .left {
                 leftIdentifiers.append(identifier)

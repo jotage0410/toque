@@ -676,10 +676,15 @@ private final class EdgeFadeView: NSView {
         wantsLayer = true
         gradient.startPoint = CGPoint(x: 0, y: 0.5)
         gradient.endPoint = CGPoint(x: 1, y: 0.5)
-        let dark = NSColor.black.withAlphaComponent(0.92).cgColor
-        let clear = NSColor.black.withAlphaComponent(0).cgColor
-        gradient.colors = leading ? [dark, clear] : [clear, dark]
+        paint(.black)
         layer?.addSublayer(gradient)
+    }
+
+    /// The fade goes into the bar's own colour (paper on Palco, black on the system look).
+    func paint(_ color: NSColor) {
+        let dark = color.withAlphaComponent(0.92).cgColor
+        let clear = color.withAlphaComponent(0).cgColor
+        gradient.colors = isLeading ? [dark, clear] : [clear, dark]
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
@@ -703,6 +708,9 @@ private final class PreviewZone: NSScrollView {
 
     var tiles: [LivePreviewItemView] = []
     var spacing = TouchBarMetrics.stackSpacing
+    var fadeColor: NSColor = .black {
+        didSet { [leadingFade, trailingFade].forEach { $0.paint(fadeColor) } }
+    }
     var onScroll: (() -> Void)?
     private var lastMountedOffset: CGFloat?
 
@@ -977,6 +985,21 @@ final class LivePreviewStrip: NSView {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
+    /// The bar's own background behind the items: the theme's colour, gradient, pattern and bar-wide effect,
+    /// as on the Touch Bar, so dark ink on paper (Palco) or a light theme reads as it does there.
+    private func paintTheme() {
+        let application = surface.application
+        application.subviews.filter { $0 is BarBackdropView }.forEach { $0.removeFromSuperview() }
+        application.layer?.sublayers?.filter { $0.name == "mtmr.grade" }.forEach { $0.removeFromSuperlayer() }
+        application.layer?.backgroundColor = nil
+        let identifier = application.identifier
+        Theme.current.applyBarBackground(to: application)
+        application.identifier = identifier
+        application.layer?.cornerRadius = 4
+        let housing = Theme.current.housingColor
+        for zone in [left, center, right] { zone.fadeColor = housing ?? .black }
+    }
+
     deinit {
         if let monitor = activeDrag?.escapeMonitor {
             NSEvent.removeMonitor(monitor)
@@ -1056,6 +1079,7 @@ final class LivePreviewStrip: NSView {
             tiles.removeAll()
             groups.removeAll()
         }
+        if generation != controller.generation { paintTheme() }
         generation = controller.generation
         runtime = controller
         let width = controller.panelWidth
@@ -1095,7 +1119,7 @@ final class LivePreviewStrip: NSView {
         right.tiles = []
         let isTopLevel = groupIDs.isEmpty
 
-        for item in siblings where !item.isGesture {
+        for item in siblings where !item.isGesture && item.type != "theme" {
             var source: NSTouchBarItem?
             let livePath: [Int]?
             if chain.count == groupIDs.count {
