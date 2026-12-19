@@ -149,6 +149,40 @@ final class ScreenBarTests: XCTestCase {
         _ = Boa()
     }
 
+    func testFaceReadsOnLightAndDarkBodies() {
+        let saved = (PalcoCharacter.current, Palco.tinta, Palco.folha)
+        defer { (PalcoCharacter.current, Palco.tinta, Palco.folha) = saved }
+        PalcoCharacter.current = .toque
+        Palco.folha = Palco.amareloPadrao
+        Palco.tinta = Palco.papel // Palco Night: light ink
+        XCTAssertEqual(Boa.rostoCor, Palco.mata, "dark face on the yellow key at night")
+        Palco.tinta = Palco.mata
+        XCTAssertEqual(Boa.rostoCor, Palco.mata)
+        Palco.folha = Palco.mata
+        XCTAssertEqual(Boa.rostoCor, Palco.papel, "light face on a dark body")
+        var outlined = PalcoCharacter.toque
+        outlined.contorno = Palco.manga
+        PalcoCharacter.current = outlined
+        XCTAssertEqual(Boa.rostoCor, Palco.manga, "a file's outline keeps its face colour")
+    }
+
+    func testPalcoTitleTakesTheLightInkBackAfterAPress() {
+        let saved = (TouchBarMotion.palco, Palco.tinta)
+        defer { (TouchBarMotion.palco, Palco.tinta) = saved }
+        TouchBarMotion.palco = true
+        Palco.tinta = Palco.papel // Palco Night
+        let item = CustomButtonTouchBarItem(identifier: NSTouchBarItem.Identifier("t.palco.night"), title: "build")
+        item.textColor = Palco.papel
+        func ink() -> NSColor? {
+            item.button.attributedTitle.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? NSColor
+        }
+        item.setPressedFill(true)
+        XCTAssertEqual(ink(), Palco.mata, "dark under the marker")
+        item.setPressedFill(false)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.8))
+        XCTAssertEqual(ink(), Palco.papel, "light again once the marker has left")
+    }
+
     func testPalcoCharacterNeedsParts() {
         XCTAssertNil(PalcoCharacter(json: ["colors": ["body": "#FFFFFF"]]))
     }

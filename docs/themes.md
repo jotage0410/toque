@@ -108,7 +108,8 @@ the shoes).
 
 Pivots are optional: `"pivots": {"whole": [100, 190], "frontLeg": [114, 146], "backLeg": [88, 146],
 "arm": [150, 116], "prop": [150, 95], "eye": [99, 92], "mouthOpen": [99, 116], "sound": [164, 95]}`.
-Colours: `outline`, `body`, `shoes`, `eyeStar` and `sound` (a list of three).
+Colours: `outline`, `face` (eyes and mouth; by default the outline when you set one, otherwise dark on a light
+body and light on a dark one), `body`, `shoes`, `eyeStar` and `sound` (a list of three).
 
 The system setting **Reduce Motion** turns off the squash, ripple and spring of presses and sliders, and the
 Palco mascot stops wandering and waving the name on its own (it still answers your touches). Low Power

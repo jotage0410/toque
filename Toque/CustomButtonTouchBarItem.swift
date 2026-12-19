@@ -242,6 +242,7 @@ class CustomButtonTouchBarItem: NSCustomTouchBarItem, NSGestureRecognizerDelegat
             let t = CACurrentMediaTime() - start - delay
             guard t >= 0 else { return }
             if !coming { self.highlightLeaving = true }
+            let inkBefore = self.palcoIconColor
             let k = CGFloat(curve.y(t / duration))
             self.highlight = coming ? from + (1 - from) * k : from * (1 - k)
             if t >= duration {
@@ -250,6 +251,11 @@ class CustomButtonTouchBarItem: NSCustomTouchBarItem, NSGestureRecognizerDelegat
                 timer.invalidate()
             }
             self.applyImage()
+            // The title takes the dark ink while the marker is under it and the theme's ink again once it has
+            // left; without this it stayed dark on Palco Night after a press.
+            if self.palcoIconColor != inkBefore, self.attributedTitle.length > 0 {
+                self.button?.attributedTitle = self.styledTitle
+            }
             self.button?.needsDisplay = true
         }
         RunLoop.main.add(timer, forMode: .common)

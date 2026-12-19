@@ -48,6 +48,13 @@ enum Palco {
     /// e monta a barra, travava o app (dispatch_once recursivo).
     static var tinta: NSColor = mata
 
+    /// Relative luminance (sRGB), 0 black to 1 white.
+    static func luminancia(_ cor: NSColor) -> CGFloat {
+        guard let c = cor.usingColorSpace(.sRGB) else { return 0.5 }
+        func linear(_ v: CGFloat) -> CGFloat { v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4) }
+        return 0.2126 * linear(c.redComponent) + 0.7152 * linear(c.greenComponent) + 0.0722 * linear(c.blueComponent)
+    }
+
     /// A Bricolage Grotesque da landing, lida de Application Support/Toque/fontes (fonte variável: peso e tamanho
     /// óptico, como o navegador usa). Sem o arquivo, a fonte do sistema no peso mais forte.
     static func bricolage(_ size: CGFloat, peso: CGFloat? = nil) -> NSFont {
@@ -358,6 +365,7 @@ struct PalcoCharacter {
     var oSom = CGPoint(x: 164, y: 95)
 
     var contorno: NSColor?
+    var rosto: NSColor?
     var corpoCor: NSColor?
     var tenis: NSColor?
     var sons: [NSColor?] = [nil, nil, nil]
@@ -478,6 +486,7 @@ struct PalcoCharacter {
 
         let colors = json["colors"] as? [String: Any] ?? [:]
         contorno = (colors["outline"] as? String)?.hexColor
+        rosto = (colors["face"] as? String)?.hexColor
         corpoCor = (colors["body"] as? String)?.hexColor
         tenis = (colors["shoes"] as? String)?.hexColor
         estrela = (colors["eyeStar"] as? String)?.hexColor
@@ -502,6 +511,14 @@ final class Boa {
     static var corpoCor: NSColor { c.corpoCor ?? Palco.folha }
     static var tenisCor: NSColor { c.tenis ?? Palco.manga }
     static var estrelaCor: NSColor { c.estrela ?? Palco.papel }
+    /// Eyes, mouth and the inner ring: the file's "face", else its "outline", else dark ink on a light body and
+    /// light ink on a dark one, so the face reads on Palco Night too.
+    static var rostoCor: NSColor {
+        if let rosto = c.rosto ?? c.contorno { return rosto }
+        let escura = Palco.luminancia(Palco.tinta) < Palco.luminancia(Palco.mata) ? Palco.tinta : Palco.mata
+        let clara = Palco.luminancia(Palco.tinta) > Palco.luminancia(Palco.papel) ? Palco.tinta : Palco.papel
+        return Palco.luminancia(corpoCor) > 0.45 ? escura : clara
+    }
     static func somCor(_ i: Int) -> NSColor { c.sons[i] ?? (i == 1 ? Palco.tinta : Palco.manga) }
 
     enum Olho { case normal, sono, estrela }
@@ -523,9 +540,9 @@ final class Boa {
     private let s1 = Boa.forma(Boa.c.s1, fill: Boa.somCor(0))
     private let s2 = Boa.forma(Boa.c.s2, fill: Boa.somCor(1))
     private let s3 = Boa.forma(Boa.c.s3, fill: Boa.somCor(2))
-    private let olhoEstrela = Boa.forma(Boa.c.olhoEstrela, fill: Boa.estrelaCor, stroke: Boa.contorno, largura: 5)
-    private let olhoFechado = Boa.traco(Boa.c.olhoFechado)
-    private let boca = Boa.traco(Boa.c.boca)
+    private let olhoEstrela = Boa.forma(Boa.c.olhoEstrela, fill: Boa.estrelaCor, stroke: Boa.rostoCor, largura: 5)
+    private let olhoFechado = Boa.traco(Boa.c.olhoFechado, cor: Boa.rostoCor)
+    private let boca = Boa.traco(Boa.c.boca, cor: Boa.rostoCor)
     private let bocaGrito = Boa.grupo(Boa.c.oBocaGrito)
 
     private(set) var esquerda = false
@@ -565,15 +582,15 @@ final class Boa {
         todo.addSublayer(cone)
         todo.addSublayer(Self.forma(Boa.c.corpoSombra, fill: Boa.contorno))
         todo.addSublayer(Self.forma(Boa.c.corpo, fill: Boa.corpoCor, stroke: Boa.contorno, largura: 8))
-        todo.addSublayer(Self.forma(Boa.c.detalhe, stroke: Boa.contorno.withAlphaComponent(0.2), largura: 5))
-        olhoGrupo.addSublayer(Self.forma(Boa.c.olho, fill: Boa.contorno))
+        todo.addSublayer(Self.forma(Boa.c.detalhe, stroke: Boa.rostoCor.withAlphaComponent(0.2), largura: 5))
+        olhoGrupo.addSublayer(Self.forma(Boa.c.olho, fill: Boa.rostoCor))
         todo.addSublayer(olhoGrupo)
         olhoEstrela.opacity = 0
         olhoFechado.opacity = 0
         todo.addSublayer(olhoEstrela)
         todo.addSublayer(olhoFechado)
         todo.addSublayer(boca)
-        bocaGrito.addSublayer(Self.forma(Boa.c.bocaGrito, fill: Boa.contorno))
+        bocaGrito.addSublayer(Self.forma(Boa.c.bocaGrito, fill: Boa.rostoCor))
         bocaGrito.opacity = 0
         todo.addSublayer(bocaGrito)
         pernaFrente.addSublayer(Self.traco(Boa.c.pernaFrente))
@@ -607,8 +624,8 @@ final class Boa {
         return s
     }
 
-    private static func traco(_ caminho: CGPath) -> CAShapeLayer {
-        forma(caminho, stroke: Boa.contorno, largura: 9)
+    private static func traco(_ caminho: CGPath, cor: NSColor = Boa.contorno) -> CAShapeLayer {
+        forma(caminho, stroke: cor, largura: 9)
     }
 
     // MARK: Estados
@@ -831,21 +848,22 @@ final class Boa {
     /// Desenha o mascote com `ctx` já nas coordenadas do viewBox, com y para baixo.
     static func desenhar(_ ctx: CGContext, pose: Pose) {
         let mata = Boa.contorno.cgColor
-        func traco(_ p: CGPath) {
+        let rosto = Boa.rostoCor
+        func traco(_ p: CGPath, _ cor: CGColor? = nil) {
             ctx.addPath(p)
-            ctx.setStrokeColor(mata)
+            ctx.setStrokeColor(cor ?? mata)
             ctx.setLineWidth(9)
             ctx.setLineCap(.round)
             ctx.setLineJoin(.round)
             ctx.strokePath()
         }
-        func preencher(_ p: CGPath, _ cor: NSColor, contorno: CGFloat = 0) {
+        func preencher(_ p: CGPath, _ cor: NSColor, contorno: CGFloat = 0, borda: CGColor? = nil) {
             ctx.addPath(p)
             ctx.setFillColor(cor.cgColor)
             ctx.fillPath()
             guard contorno > 0 else { return }
             ctx.addPath(p)
-            ctx.setStrokeColor(mata)
+            ctx.setStrokeColor(borda ?? mata)
             ctx.setLineWidth(contorno)
             ctx.setLineJoin(.round)
             ctx.strokePath()
@@ -876,15 +894,15 @@ final class Boa {
         preencher(Boa.c.corpoSombra, Boa.contorno)
         preencher(Boa.c.corpo, Boa.corpoCor, contorno: 8)
         ctx.addPath(Boa.c.detalhe)
-        ctx.setStrokeColor(Boa.contorno.withAlphaComponent(0.2).cgColor)
+        ctx.setStrokeColor(rosto.withAlphaComponent(0.2).cgColor)
         ctx.setLineWidth(5)
         ctx.strokePath()
         switch pose.olho {
-        case .normal: preencher(Boa.c.olho, Boa.contorno)
-        case .sono: traco(Boa.c.olhoFechado)
-        case .estrela: preencher(Boa.c.olhoEstrela, Boa.estrelaCor, contorno: 5)
+        case .normal: preencher(Boa.c.olho, rosto)
+        case .sono: traco(Boa.c.olhoFechado, rosto.cgColor)
+        case .estrela: preencher(Boa.c.olhoEstrela, Boa.estrelaCor, contorno: 5, borda: rosto.cgColor)
         }
-        if pose.boca { preencher(Boa.c.bocaGrito, Boa.contorno) } else { traco(Boa.c.boca) }
+        if pose.boca { preencher(Boa.c.bocaGrito, rosto) } else { traco(Boa.c.boca, rosto.cgColor) }
         girar(Boa.c.oPernaFrente, pose.passo) {
             traco(Boa.c.pernaFrente)
             preencher(Boa.c.tenisFrente, Boa.tenisCor, contorno: 7)
