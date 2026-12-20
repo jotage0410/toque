@@ -143,9 +143,8 @@ Back up a theme file the same way before you change one that is already there.
 
 **A new theme** is `themes/<name>.json` in the support folder: copy the closest one and change it (the
 built-in ones are copied, as files, to the support folder's `themes/examples/`; a copy moved up to `themes/`
-needs its `"$schema"` changed to `"./theme.schema.json"`). Every
-key is in `docs/themes.md`. Use it with `{"type": "theme", "use": "<name>"}` at the top of the bar. Keys
-worth knowing: `material` (`native`, `liquidGlass`, `frosted`, `outline`, `flat`, `solid`),
+needs its `"$schema"` changed to `"./theme.schema.json"`). Every key is in `docs/themes.md`. Use it with
+`{"type": "theme", "use": "<name>"}` at the top of the bar. Keys worth knowing: `material` (`native`, `liquidGlass`, `frosted`, `outline`, `flat`, `solid`),
 `backgroundGradient`, `buttonGradient`, `textColor`, `accentColor`, `cornerRadius`, `font`, `motion`
 (`standard`, `elastica`, `palco`) and `effect` (`"aurora"`, or `{"type": "chase", "colors": […],
 "target": "borders"}`; types spectrum, breathing, wave, aurora, chase, starlight, ripple, reactive).
@@ -197,9 +196,9 @@ name a menu item in theirs, for example *Sugestões de digitação ao digitar* f
 typing*.
 
 - **The capture is black:** most often the screen is locked (only the person can unlock it; ask them to
-  touch the keyboard and try again), or the display is asleep. Otherwise Toque stepped aside, either because a text
-  field has the focus (it makes way for the typing suggestions; `toque://reload` brings it back) or because
-  the front app is set to use its own Touch Bar (menu bar icon → *Use …'s own Touch Bar*).
+  touch the keyboard and try again), or the display is asleep. Otherwise Toque stepped aside, either because
+  a text field has the focus (it makes way for the typing suggestions; `toque://reload` brings it back) or
+  because the front app is set to use its own Touch Bar (menu bar icon → *Use …'s own Touch Bar*).
 - **No file, or an error:** the Mac has no Touch Bar. Turn on the bar on screen and capture only its
   window, never the whole screen (other windows are theirs):
 
