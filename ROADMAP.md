@@ -94,6 +94,8 @@ for each app.**
 - [x] Character format v1: the Palco character as data in `palco/character.json` (SVG paths, pivots, colours)
 - [ ] Character import from an SVG file; reactions tested with sample values
 - [x] The bar steps aside while you type, and an app can keep its own Touch Bar
+- [x] Designed by asking: Claude Code (or any coding agent) installs Toque, writes the bar, theme or
+      character, applies it and checks the real Touch Bar (`CLAUDE.md`, `.claude/skills/touchbar`)
 - [ ] Per-app bars: replace or extend the main bar for an app; "simulate this app" in the preview
 - [ ] Conditions on items (time of day, battery, external display…)
 - [ ] Hold and slide inside groups, if the gesture proves reliable

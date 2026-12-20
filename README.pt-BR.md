@@ -8,7 +8,8 @@
 <h3 align="center">Uma Touch Bar que você desenha.</h3>
 
 <p align="center">
-  Temas em poucas linhas de JSON que mudam na hora em que você salva. Botões que rodam qualquer coisa.<br>
+  Abra no Claude Code e peça a barra que quiser, ou escreva um tema em poucas linhas de JSON e veja mudar
+  na hora em que salva. Botões que rodam qualquer coisa.<br>
   Claude Code, o seu CI e qualquer script ou API debaixo dos dedos. Grátis e de código aberto.
 </p>
 
@@ -32,6 +33,27 @@
 <p align="center">
   <img src="docs/images/hero.gif" alt="Uma Touch Bar de verdade trocando entre temas do Toque e depois o tema Palco, com o mascote avisando que o build passou" width="100%">
 </p>
+
+## Do seu jeito, pedindo ao Claude
+
+O Toque foi feito para ser mudado pedindo. Clone, abra no
+[Claude Code](https://docs.claude.com/en/docs/claude-code) e diga o que quer:
+
+```bash
+git clone https://github.com/jotage0410/toque.git
+cd toque
+claude
+```
+
+> *faz uma barra pra edição de vídeo, escura, com as teclas da linha do tempo só no Final Cut*<br>
+> *um tema igual ao do meu VS Code*<br>
+> *troca o mascote que anda por um gato*<br>
+> *põe o status do GitHub Actions na barra*
+
+O Claude instala o Toque se você não tiver, escreve a sua barra, aplica e olha a sua Touch Bar de verdade
+antes de dizer que terminou. Os passos que ele segue estão em [`.claude/skills/touchbar`](.claude/skills/touchbar/SKILL.md);
+Codex, Cursor e outros agentes seguem os mesmos ([AGENTS.md](AGENTS.md)). Você não precisa abrir nenhum JSON,
+e tudo o que ele escreve é um arquivo pequeno que dá para ler e desfazer.
 
 ## Por que o Toque
 

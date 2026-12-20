@@ -87,7 +87,7 @@
     <div class="wrap hero-grid">
       <h1 id="hero-title" class="hero-title">A Touch Bar you can design.</h1>
       <div class="hero-side">
-        <p class="hero-lede">Liquid glass, Apple's own keys or RGB light that moves, written in a few lines of JSON. Buttons that run anything, and Claude Code under your fingers. Free and open source.</p>
+        <p class="hero-lede">Open it in Claude Code and ask for the bar you want: liquid glass, Apple's own keys or RGB light that moves, buttons that run anything. Claude writes it, applies it and checks your real Touch Bar. Free and open source.</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="#install">Get Toque</a>
           <a class="btn btn-ghost" href="https://github.com/jotage0410/toque">
@@ -492,16 +492,15 @@ open -g "toque://toast?text=Standup&amp;seconds=4"</code></pre>
 
       <div class="install-grid">
         <div class="install-main">
-          <h3 class="h3">Build from source</h3>
+          <h3 class="h3">Ask Claude</h3>
           <figure class="code">
             <figcaption><span>Terminal</span><button class="tool" type="button" data-copy><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button></figcaption>
             <pre><code data-lang="sh">git clone https://github.com/jotage0410/toque.git
 cd toque
-xcodebuild -project Toque.xcodeproj -scheme Toque -configuration Release \
-  -derivedDataPath build CODE_SIGN_IDENTITY="-" build
-open build/Build/Products/Release/Toque.app</code></pre>
+claude</code></pre>
           </figure>
-          <p>Move <code>Toque.app</code> to Applications and allow it in <span class="menu-path">System Settings <span aria-hidden="true">›</span><span class="sr-only">then</span> Privacy &amp; Security <span aria-hidden="true">›</span><span class="sr-only">then</span> Accessibility</span>. If you used MTMR, quit it first: Toque imports your preset, fonts and images on its first launch.</p>
+          <p>Then say what you want, in your own words: <em>"a bar for editing video, dark, with the timeline keys only in Final Cut"</em>. Claude Code installs Toque if it is missing, writes your bar, applies it and looks at the real Touch Bar before it says it's done. Rather do it by hand? <code>./build.sh install</code> builds Toque and puts it in Applications.</p>
+          <p>Allow Toque in <span class="menu-path">System Settings <span aria-hidden="true">›</span><span class="sr-only">then</span> Privacy &amp; Security <span aria-hidden="true">›</span><span class="sr-only">then</span> Accessibility</span>. If you used MTMR, quit it first: Toque imports your preset, fonts and images on its first launch.</p>
           <p class="req">macOS 12 or later, on a MacBook Pro with a Touch Bar or any Mac with the bar on screen. Developed and tested on macOS 27.</p>
         </div>
 

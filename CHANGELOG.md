@@ -5,6 +5,21 @@ All notable changes to Toque are written here. The format follows
 
 ## [Unreleased]
 
+### Added
+- **Make it yours by asking.** Open the repository in Claude Code and ask for the bar you want: `CLAUDE.md`
+  and the `touchbar` skill (`.claude/skills/touchbar`) teach it to install Toque, start from a preset, write
+  the bar, a theme or a character, apply it and look at the real Touch Bar. `AGENTS.md` points other coding
+  agents to the same steps.
+- `./build.sh install`: a Release build for this Mac, copied to Applications and opened.
+
+### Changed
+- `toque://reload` and `toque://theme` bring the bar back if it had stepped aside for typing, so a change
+  shows at once.
+
+### Fixed
+- Customize Touch Bar no longer offers a title, image, width, position or "only in app" for the theme item,
+  which is never drawn.
+
 ## [0.1.0] - 2026-12-19
 
 First version as Toque, forked from MTMR 0.29.1.

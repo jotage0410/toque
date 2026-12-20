@@ -278,9 +278,11 @@ enum Integrations {
             let name = query["use"].flatMap { $0.isEmpty || $0 == "preset" ? nil : $0 }
             ThemeLibrary.override = name
             TouchBarController.shared.scheduleReload(path: standardConfigPath)
+            TouchBarController.shared.bringBackAfterChange()
             (NSApp.delegate as? AppDelegate)?.createMenu()
         case "reload":
             TouchBarController.shared.scheduleReload(path: standardConfigPath)
+            TouchBarController.shared.bringBackAfterChange()
         case "bar":
             // The bar on screen; show=on|off|toggle, toggle when missing.
             switch query["show"]?.lowercased() {

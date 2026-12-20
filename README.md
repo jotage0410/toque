@@ -8,7 +8,8 @@
 <h3 align="center">A Touch Bar you can design.</h3>
 
 <p align="center">
-  Themes you write in a few lines of JSON and watch change as you save. Buttons that run anything.<br>
+  Open it in Claude Code and ask for the bar you want, or write a theme in a few lines of JSON and watch it
+  change as you save. Buttons that run anything.<br>
   Claude Code, your CI and any script or API, right under your fingers. Free and open source.
 </p>
 
@@ -32,6 +33,27 @@
 <p align="center">
   <img src="docs/images/hero.gif" alt="A real Touch Bar switching between Toque themes, then the Palco theme with its mascot announcing that the build passed" width="100%">
 </p>
+
+## Make it yours with Claude
+
+Toque is made to be changed by asking. Clone it, open it in
+[Claude Code](https://docs.claude.com/en/docs/claude-code) and say what you want:
+
+```bash
+git clone https://github.com/jotage0410/toque.git
+cd toque
+claude
+```
+
+> *make me a bar for editing video, dark, with the timeline keys only in Final Cut*<br>
+> *a theme that matches my VS Code*<br>
+> *swap the walking mascot for a cat*<br>
+> *put my GitHub Actions status on the bar*
+
+Claude installs Toque if you don't have it, writes your bar, applies it and looks at your real Touch Bar
+before it says it's done. The steps it follows are in [`.claude/skills/touchbar`](.claude/skills/touchbar/SKILL.md);
+Codex, Cursor and other agents follow the same ones ([AGENTS.md](AGENTS.md)). You never have to open a JSON
+file, and everything it writes is a small file you can read and undo.
 
 ## Why Toque
 

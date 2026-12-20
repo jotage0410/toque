@@ -440,6 +440,14 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
         presentTouchBar()
     }
 
+    /// A script just changed the bar (`toque://reload`, `toque://theme`): if the bar stepped aside for
+    /// typing, bring it back until the focus moves, so the person (or Claude) sees the change.
+    func bringBackAfterChange() {
+        guard TypingWatcher.shared.isTyping else { return }
+        TypingWatcher.shared.userBroughtBarBack()
+        updateActiveApp()
+    }
+
     /// What the bar shows right now: the open group or the main bar.
     private var presentedRoot: NSView? { presentedGroups.last?.contentView ?? basicView?.view }
 

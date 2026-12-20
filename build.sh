@@ -4,6 +4,8 @@
 #
 #   ./build.sh                 Debug build for this Mac
 #   ./build.sh run             Debug build, quit the running Toque, open the new build
+#   ./build.sh install         Release build for this Mac, copied to /Applications and opened
+#                              (INSTALL_DIR changes the folder)
 #   ./build.sh test [args]     unit tests (scheme UnitTests); extra args go to xcodebuild,
 #                              for example: ./build.sh test -only-testing:ToqueTests/JSONValueTests
 #   ./build.sh release         universal (arm64 + x86_64) Release build, ad hoc signature, zipped
@@ -58,6 +60,22 @@ run_tests() {
     "$@"
 }
 
+native_release_build() {
+  note "Building $APP_NAME (Release, $(uname -m))"
+  xcb build \
+    -project "$PROJECT" \
+    -scheme "$APP_NAME" \
+    -configuration Release \
+    -destination "platform=macOS,arch=$(uname -m)" \
+    -derivedDataPath "$DERIVED_DATA" \
+    "CODE_SIGN_IDENTITY=${SIGN_IDENTITY:--}" \
+    CODE_SIGN_STYLE=Manual \
+    DEVELOPMENT_TEAM=
+  local app="$DERIVED_DATA/Build/Products/Release/$APP_NAME.app"
+  [ -d "$app" ] || die "no app at $app"
+  echo "$app"
+}
+
 release_build() {
   "$ROOT/scripts/build-app.sh" | tail -n 1
 }
@@ -76,6 +94,16 @@ case "${1:-debug}" in
     osascript -e "tell application id \"$BUNDLE_ID\" to quit" >/dev/null 2>&1 || true
     sleep 1
     open "$DEBUG_APP"
+    ;;
+  install)
+    APP="$(native_release_build | tail -n 1)"
+    DEST="${INSTALL_DIR:-/Applications}/$APP_NAME.app"
+    osascript -e "tell application id \"$BUNDLE_ID\" to quit" >/dev/null 2>&1 || true
+    sleep 1
+    rm -rf "$DEST"
+    ditto "$APP" "$DEST"
+    open "$DEST"
+    note "Installed $DEST"
     ;;
   test)
     shift
