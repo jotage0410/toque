@@ -47,8 +47,8 @@ All keys are optional: what you leave out comes from the system look.
 
 Colours are `#RRGGBB` or `#RRGGBBAA` (`#FF7A5926` is orange at 15 %).
 
-Keep `buttonBackground` opaque when the theme uses sliders: a translucent button colour also makes the
-slider thumb translucent. The full gallery of themes, with captures, is in [gallery.md](gallery.md).
+A translucent `buttonBackground` also makes the slider thumb translucent, so the track shows through its
+icon. Minimal does that on purpose; keep it opaque for a solid thumb. The full gallery of themes, with captures, is in [gallery.md](gallery.md).
 
 ### Fonts
 
