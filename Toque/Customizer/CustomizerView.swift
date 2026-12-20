@@ -308,7 +308,7 @@ struct CustomizerView: View {
             .tag(item.id)
             .contextMenu {
                 Button("Duplicate") { if let copy = document.duplicate(id: item.id) { selection = copy } }
-                if canMoveZone && !item.isGesture {
+                if canMoveZone && item.isDrawnOnBar {
                     Menu("Move to") {
                         ForEach(PresetAlign.allCases) { align in
                             // The app forces Escape to the left (ItemsParsing "escape" parameters override "align").

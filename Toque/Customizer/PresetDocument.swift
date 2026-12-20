@@ -77,6 +77,12 @@ struct PresetItem: Identifiable, Equatable {
     /// Gestures ("swipe") have no visual on the Touch Bar.
     var isGesture: Bool { type == "swipe" }
 
+    /// The theme item: it sets the look of the whole bar and is never drawn as a button.
+    var isTheme: Bool { type == "theme" }
+
+    /// Gestures and the theme have no button of their own: no title, image, width, position or "only in app".
+    var isDrawnOnBar: Bool { !isGesture && !isTheme }
+
     /// Optional frontmost-app bundle identifier regex (`"matchAppId"`).
     var matchAppIdPattern: String? {
         guard let pattern = json["matchAppId"]?.stringValue, !pattern.isEmpty else { return nil }

@@ -619,6 +619,12 @@ final class PresetDocumentTests: XCTestCase {
         }
     }
 
+    func testThemeAndGesturesHaveNoButtonOfTheirOwn() throws {
+        let doc = try document(#"[{"type": "theme", "use": "palco"}, {"type": "escape"}, {"type": "swipe", "fingers": 2}]"#)
+        XCTAssertEqual(doc.items.map(\.isDrawnOnBar), [false, true, false])
+        XCTAssertTrue(doc.items[0].isTheme)
+    }
+
     func testCatalogFieldKeysAreUniquePerType() {
         for info in ItemCatalog.all {
             let keys = info.fields.map(\.key)

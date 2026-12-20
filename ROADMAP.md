@@ -19,9 +19,9 @@ Making the fork a project of its own and safe to open.
 - [x] CI, release and website workflows; free, unsigned releases (Toque has no paid Apple account; a fork
       with one signs and notarizes with the same workflow, see [releasing](docs/releasing.md))
 - [x] Public repository
-- [ ] First release (v0.1.0, unsigned), and a "new version" notice that links to it (Sparkle updates need
-      notarized builds)
-- [ ] Toque's own icon (the app still uses MTMR's)
+- [x] First release: [v0.1.0](https://github.com/jotage0410/toque/releases/tag/v0.1.0), free and unsigned
+- [ ] A "new version" notice that links to the release (Sparkle updates need notarized builds)
+- [x] Toque's own icon
 - [ ] Every private API looked up at run time, so a future macOS without one loses a widget instead of
       refusing to launch; "Copy compatibility report" in the menu for bug reports
 - [ ] Minimum macOS decided (macOS 15 is recommended: it runs on every Touch Bar Mac that still gets
@@ -91,8 +91,10 @@ for each app.**
       editor with drawn curves and a "play" button, character, variants, preview capture, export
 - [ ] Theme packages: one folder or zip with `theme.json`, fonts (with their licences), images and a
       preview; data only, never code
-- [ ] Character format v1: the Palco mascot moved to data; SVG import; reactions tested with sample values
-- [ ] Per-app bars: replace, extend or hide the main bar for an app; "simulate this app" in the preview
+- [x] Character format v1: the Palco character as data in `palco/character.json` (SVG paths, pivots, colours)
+- [ ] Character import from an SVG file; reactions tested with sample values
+- [x] The bar steps aside while you type, and an app can keep its own Touch Bar
+- [ ] Per-app bars: replace or extend the main bar for an app; "simulate this app" in the preview
 - [ ] Conditions on items (time of day, battery, external display…)
 - [ ] Hold and slide inside groups, if the gesture proves reliable
 - [ ] Script protocol v2 (rich JSON output), a separate runner, trust by hash, script editor with "run now"

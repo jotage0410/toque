@@ -39,7 +39,7 @@ struct ItemInspectorView: View {
                 header(item, info: info)
                 Divider()
                 Form {
-                    if !item.isGesture {
+                    if item.isDrawnOnBar {
                         Section(header: Text("Appearance")) {
                             AppearanceEditor(json: jsonBinding, showsAlign: isTopLevel)
                         }
@@ -54,7 +54,7 @@ struct ItemInspectorView: View {
                             ActionsEditor(json: jsonBinding)
                         }
                     }
-                    if !item.isGesture {
+                    if item.isDrawnOnBar {
                         Section(header: Text("Visibility")) {
                             LabeledRow(label: NSLocalizedString("Only in app", bundle: L10n.bundle, comment: "Inspector field"), help: NSLocalizedString("Regular expression matched against the frontmost app’s bundle identifier, e.g. com\\.apple\\.Safari. Leave empty to show everywhere.", bundle: L10n.bundle, comment: "Inspector help"), onReset: nil) {
                                 TextField("", text: stringBinding(jsonBinding, "matchAppId"), prompt: Text("Bundle identifier pattern"))

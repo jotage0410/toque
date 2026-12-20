@@ -951,7 +951,7 @@ final class LivePreviewItemView: NSView, TouchBarPreviewObserver {
         dupItem.target = self
         menu.addItem(dupItem)
 
-        if canMoveZone && !item.isGesture {
+        if canMoveZone && item.isDrawnOnBar {
             let moveItem = NSMenuItem(title: L10n.preview("Move to"), action: nil, keyEquivalent: "")
             let sub = NSMenu()
             for align in PresetAlign.allCases {
