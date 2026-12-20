@@ -169,7 +169,7 @@ Check each file you wrote, apply, wake the bar and capture it:
 ```bash
 plutil -p ~/Library/Application\ Support/Toque/items.json >/dev/null   # then each theme or character file
 open -g "toque://reload"
-caffeinate -u -t 2 & sleep 1.5      # the Touch Bar sleeps after about a minute without a key press
+caffeinate -u -t 2 & sleep 1.5      # wakes the display if it slept; the bar reads fine while idle
 screencapture -b -x "$TMPDIR/toque-bar.png"
 ```
 
@@ -196,8 +196,8 @@ in their app and in the others. Toque's menus are in the Mac's language (English
 name a menu item in theirs, for example *Sugestões de digitação ao digitar* for *Typing suggestions while
 typing*.
 
-- **The capture is black:** the Touch Bar is asleep, or the screen is locked (only the person can unlock
-  it; ask them to touch the keyboard and try again). Otherwise Toque stepped aside, either because a text
+- **The capture is black:** most often the screen is locked (only the person can unlock it; ask them to
+  touch the keyboard and try again), or the display is asleep. Otherwise Toque stepped aside, either because a text
   field has the focus (it makes way for the typing suggestions; `toque://reload` brings it back) or because
   the front app is set to use its own Touch Bar (menu bar icon → *Use …'s own Touch Bar*).
 - **No file, or an error:** the Mac has no Touch Bar. Turn on the bar on screen and capture only its
