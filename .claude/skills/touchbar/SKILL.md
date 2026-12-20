@@ -34,7 +34,11 @@ If the request is vague, ask one question: what they do all day and in which app
 
 Start from the preset closest to the request, keep what they asked for and drop the rest (a video
 *editing* bar does not need the streaming buttons of `video`). Keep what they rely on from their current
-bar, such as Esc and volume.
+bar, such as Esc and volume. When it does not all fit, cut in this order: what they did not ask for, then
+what the system's own Control Strip already gives (brightness, battery), then labels (an icon alone is
+narrower). Two presets can be joined: take the items you need from each.
+
+Write the bar's titles and Ask Claude prompts in the person's language, not the preset's.
 
 | Preset (`examples/presets`) | For | Theme | Theme built in? |
 | --- | --- | --- | --- |
@@ -56,12 +60,20 @@ are files in this clone's `examples/themes/`; to use one, copy it into the suppo
 first. A `use` that names a theme that is neither built in nor in `themes/` is ignored without an error, so
 the bar keeps the plain look. Pictures: `docs/gallery.md` (themes), `docs/templates.md` (presets).
 
+A theme picked in the menu bar icon wins over the bar's `use`. Check with
+`defaults read io.github.jotage0410.Toque io.github.jotage0410.toque.settings.themeOverride` (an error
+means none); after writing the bar, `open -g "toque://theme?use=preset"` hands the choice back to it.
+
 ## 3. Back up, then write
 
 ```bash
 cd ~/Library/Application\ Support/Toque
-cp items.json "items.before-claude-$(date +%Y%m%d-%H%M%S).json"
+stamp=$(date +%Y%m%d-%H%M%S)
+cp items.json "items.before-claude-$stamp.json"
+[ -f palco/character.json ] && cp palco/character.json "palco/character.before-claude-$stamp.json"
 ```
+
+Back up a theme file the same way before you change one that is already there.
 
 **The bar** is `items.json`, a JSON array. The full reference of item types and options is
 `docs/widgets.md`; the presets are the best examples. The essentials:
@@ -80,7 +92,8 @@ cp items.json "items.before-claude-$(date +%Y%m%d-%H%M%S).json"
 
 - `align` is `left`, `center` or `right`; `width` is in points. The bar is about 1000 pt wide. Items without
   a `width` take the room their content needs (count about 60 pt each), and there are a few points between
-  items; keep the total under about 900 so nothing is cut.
+  items; keep the total under about 900 so nothing is cut. The `palco` item is the exception: it takes at
+  least 200 pt and stretches to fill whatever is left in the middle.
 - Icons are SF Symbols (`"image": {"systemName": "…"}`) or a file (`"image": {"filePath": "~/x.png"}`).
   A name that does not exist draws no icon, so check the capture.
 - **One action on the item itself:** `"action"` with its keys, run by a tap. `keyCombo` takes `keycode` and
@@ -101,17 +114,22 @@ cp items.json "items.before-claude-$(date +%Y%m%d-%H%M%S).json"
   (`docs/integrations.md`, `examples/scripts`). Claude Code status: `{"type": "claudeCode"}`; its hooks
   are installed from the menu, only if they agree.
 
-**A new theme** is `themes/<name>.json` in the support folder: copy the closest one and change it. Every
+**A new theme** is `themes/<name>.json` in the support folder: copy the closest one and change it (the
+built-in ones are copied, as files, to the support folder's `themes/examples/`; a copy moved up to `themes/`
+needs its `"$schema"` changed to `"./theme.schema.json"`). Every
 key is in `docs/themes.md`. Use it with `{"type": "theme", "use": "<name>"}` at the top of the bar. Keys
 worth knowing: `material` (`native`, `liquidGlass`, `frosted`, `outline`, `flat`, `solid`),
 `backgroundGradient`, `buttonGradient`, `textColor`, `accentColor`, `cornerRadius`, `font`, `motion`
 (`standard`, `elastica`, `palco`) and `effect` (`"aurora"`, or `{"type": "chase", "colors": […],
 "target": "borders"}`; types spectrum, breathing, wave, aurora, chase, starlight, ripple, reactive).
 
-**A character** walks the bar with the `palco` or `palco-night` theme (or `"motion": "palco"`) and a
-`{"type": "palco"}` item. Draw it in `palco/character.json`: SVG path data in a 234 × 168 box, parts such
-as `body`, `eye`, `mouth`, `frontLeg`, `arm` and `prop`, and their colours. The format and a full example:
-`docs/themes.md`, "Your own character". Without the file, the built-in Toque key walks.
+**A character** walks on a `{"type": "palco"}` item, with any theme. `"motion": "palco"` (the `palco` and
+`palco-night` themes) goes further: the whole bar becomes ink on paper, so buttons lose their outlines and
+materials, and the character also rides the volume knob. To keep a theme's look, such as
+Neon's pink outlines, keep its own motion and just add the `palco` item. Draw the character in
+`palco/character.json`: SVG path data in a 234 × 168 box, about 23 pt tall on the bar, so bold shapes
+read and fine detail does not. The format, the drawing order and a full example: `docs/themes.md`, "Your
+own character". Without the file, the built-in Toque key walks.
 
 Write plain JSON: no comments and no trailing commas, even though Toque accepts them, so the check below
 can read the file.
@@ -153,13 +171,14 @@ in their app and in the others.
   the front app is set to use its own Touch Bar (menu bar icon → *Use …'s own Touch Bar*).
 - **No file, or an error:** the Mac has no Touch Bar. Turn on the bar on screen and capture the screen
   instead (`screencapture -x "$TMPDIR/screen.png"`); the bar is the strip above the Dock.
-- **The bar did not change:** a file has a JSON error (`plutil -p` says where), Toque is not running, or
-  the theme named in `use` does not exist (see Themes above).
+- **The bar did not change:** a file has a JSON error (`plutil -p` says where), Toque is not running, the
+  theme named in `use` does not exist, or a theme picked in the menu wins over it (see Themes above).
 
 ## 5. Undo
 
-Copy the backup back over `items.json` and reload. The menu's **Presets** also keeps a backup before it
-changes anything.
+Copy the backups back (`items.json`, and `palco/character.json` if you drew one) and reload. With no older
+character to bring back, delete `palco/character.json` and the Toque key returns. The menu's **Presets**
+also keeps a backup before it changes anything.
 
 ## Never
 

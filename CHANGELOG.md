@@ -15,6 +15,10 @@ All notable changes to Toque are written here. The format follows
 ### Changed
 - `toque://reload` and `toque://theme` bring the bar back if it had stepped aside for typing, so a change
   shows at once.
+- A drawn character without `eyeClosed` or `eyeStar` keeps its open eyes in the dark and at full
+  brightness, instead of losing them.
+- The character docs give the size on the bar, line widths, drawing order and a full example with shoes
+  and every eye; the `palco` item is documented as working with any motion, so a theme keeps its outlines.
 - When typing is judged from the rhythm of the keys, the bar stays in an app it has its own buttons for, so
   J K L in a video editor no longer hide it.
 - `docs/widgets.md` is Toque's reference now: MTMR's install steps, links and tracking pixel are gone, and

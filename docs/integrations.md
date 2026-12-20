@@ -104,7 +104,7 @@ The item shows the most urgent of your Claude Code sessions:
 | idle | `Claude`, with the number of open sessions |
 
 **Tap** brings the session's terminal or editor to the front. **Long press** forgets finished sessions.
-With the Palco theme the mascot also says "Claude terminou!" or "Claude chamou!".
+With a `palco` item on the bar the mascot also says "Claude finished!" or "Claude needs you!".
 
 ### Setting it up
 

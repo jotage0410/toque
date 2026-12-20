@@ -236,7 +236,7 @@ class CustomSliderCell: NSSliderCell {
         pose.mudo = muted
         pose.boca = showsSound && level > 0.9
         let brightness = showsSound ? mac.brilho : v
-        pose.olho = brightness < 0.2 ? .sono : brightness > 0.94 ? .estrela : .normal
+        pose.olho = Boa.olho(brilho: brightness)
         let facesLeft = tracking && now - movedAt < 0.6 ? walksLeft : nearEnd
 
         ctx.saveGState()

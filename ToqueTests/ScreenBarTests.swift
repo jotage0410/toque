@@ -183,6 +183,17 @@ final class ScreenBarTests: XCTestCase {
         XCTAssertEqual(ink(), Palco.papel, "light again once the marker has left")
     }
 
+    func testACharacterWithoutClosedOrStarEyesKeepsItsEyes() throws {
+        let json = #"{"parts": {"body": {"rect": [48, 52, 102, 94, 28]}, "eye": {"ellipse": [80, 83, 13, 18]}}}"#
+        let dict = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])
+        let drawn = try XCTUnwrap(PalcoCharacter(json: dict))
+        XCTAssertEqual(Boa.olho(brilho: 0.1, personagem: drawn), .normal, "no eyeClosed: the eyes stay open in the dark")
+        XCTAssertEqual(Boa.olho(brilho: 1, personagem: drawn), .normal, "no eyeStar: the eyes stay at full brightness")
+        XCTAssertEqual(Boa.olho(brilho: 0.1, personagem: .toque), .sono)
+        XCTAssertEqual(Boa.olho(brilho: 1, personagem: .toque), .estrela)
+        XCTAssertEqual(Boa.olho(brilho: 0.6, personagem: .toque), .normal)
+    }
+
     func testPalcoCharacterNeedsParts() {
         XCTAssertNil(PalcoCharacter(json: ["colors": ["body": "#FFFFFF"]]))
     }

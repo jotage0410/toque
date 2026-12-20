@@ -38,7 +38,7 @@ All keys are optional: what you leave out comes from the system look.
 | `font` | text | a family name (`"Avenir Next"`) or a font file (see below) |
 | `fontWeight` | 100–900 | weight, also for variable fonts |
 | `motion` | `standard` `elastica` `palco` | how things move (below) |
-| `stampColor`, `characterColor` | colour | Palco only: stamp buttons and the body of the character |
+| `stampColor`, `characterColor` | colour | Palco: buttons with their own background become stamps in `stampColor`; the body and shoes of the character |
 | `material` | `solid` `native` `liquidGlass` `frosted` `outline` `flat` | what every button is made of (below) |
 | `backgroundGradient`, `backgroundAngle` | colours, degrees | the bar as a gradient, replacing `background`; 90 runs top to bottom |
 | `buttonGradient`, `borderGradient` | colours | button fill and outline as gradients, top to bottom |
@@ -62,8 +62,13 @@ that needs it.
 - `standard` — the system's own feel.
 - `elastica` — presses squash like jelly, a ripple follows your finger, groups drop in with a spring,
   sliders stretch.
-- `palco` — Elástica on paper, with a marker highlight and the Palco stage (the `palco` item: name and
-  mascot). The name is `"toque"` unless the item says otherwise:
+- `palco` — Elástica as ink on paper: buttons lose their outlines and materials (one with its own
+  background becomes a stamp in `stampColor`), a marker highlight follows your finger, and the mascot
+  rides the volume and brightness knobs.
+
+The Palco stage is an item, `{"type": "palco"}`, and works with any motion: a theme with `elastica` keeps
+its outlines and still has the walking mascot. It takes at least 200 pt and stretches to fill the free room
+in the middle. The name is `"toque"` unless the item says otherwise:
   `{"type": "palco", "title": "acme.dev", "highlight": "acme", "dim": ".dev"}` puts `acme` in the marker
   and dims `.dev`. The mascot, the Toque key, reacts to the volume and brightness sliders and shouts
   `toque toast` messages.
@@ -71,14 +76,17 @@ that needs it.
 #### Your own character
 
 The Toque key can be swapped for any character you draw. Put a file at
-`~/Library/Application Support/Toque/palco/character.json` and reload the preset: the stage and the slider
-knobs draw your character with the same animations (walk, jump, spin, wave, blink, shout).
+`~/Library/Application Support/Toque/palco/character.json` and reload (`open -g "toque://reload"`): the
+stage and the slider knobs draw your character with the same animations (walk, jump, spin, wave, blink,
+shout). Delete the file to bring the Toque key back.
 
-Draw in a 234 × 168 box that starts at (14, 28), with y going down and the feet on y 190. Each part is SVG
+Draw in a 234 × 168 box that starts at (14, 28), with y going down; the shoes end around y 186 and the
+character stands on y 190. The box is drawn 23 pt tall, so one unit is about 0.14 pt: bold shapes read,
+fine detail does not. Lines are 9 units thick, the body outline 8, the shoes' outline 7. Each part is SVG
 path data (`M L H V C S Q Z`, upper or lower case), an `{"ellipse": [x, y, w, h]}`, a
-`{"rect": [x, y, w, h, radius]}` or a list of those. Leave a part out and it is not drawn; leave a colour out
-and it comes from the theme (`textColor` for the outline, `characterColor` for the body, `stampColor` for
-the shoes).
+`{"rect": [x, y, w, h, radius]}` or a list of those. Leave a part out and it is not drawn, except the eyes:
+without `eyeClosed` or `eyeStar` the open eyes stay. Leave a colour out and it comes from the theme
+(`textColor` for the outline, `characterColor` for the body, `stampColor` for the shoes).
 
 ```json
 {
@@ -86,9 +94,12 @@ the shoes).
     "body": {"rect": [48, 52, 102, 94, 28]},
     "bodyShadow": {"rect": [55, 59, 102, 94, 28]},
     "eye": [{"ellipse": [79.5, 83, 13, 18]}, {"ellipse": [105.5, 83, 13, 18]}],
+    "eyeClosed": "M79 94c4 5 10 5 14 0M105 94c4 5 10 5 14 0",
+    "eyeStar": "M86 82c1.4 5 3.6 7.6 9 9-5.4 1.4-7.6 4-9 9-1.4-5-3.6-7.6-9-9 5.4-1.4 7.6-4 9-9ZM112 82c1.4 5 3.6 7.6 9 9-5.4 1.4-7.6 4-9 9-1.4-5-3.6-7.6-9-9 5.4-1.4 7.6-4 9-9Z",
     "mouth": "M90 114c4 6 14 6 18 0",
     "mouthOpen": {"ellipse": [92, 107, 14, 17]},
     "backLeg": "M88 146c-1 9-2 16-3 24", "frontLeg": "M114 146c1 9 2 16 3 24",
+    "backShoe": {"ellipse": [71, 169, 27, 17]}, "frontShoe": {"ellipse": [106, 169, 28, 17]},
     "arm": "M150 116c9 3 15 9 17 18",
     "sound": [{"rect": [164, 72, 18, 10, 5]}, {"rect": [170, 90, 18, 10, 5]}, {"rect": [164, 108, 18, 10, 5]}]
   },
@@ -98,13 +109,16 @@ the shoes).
 
 | Part | Drawn | Moves |
 | --- | --- | --- |
-| `body`, `bodyShadow`, `detail` | filled with outline; shadow in the outline colour; detail as a faint line | breathes, squashes |
+| `body`, `bodyShadow`, `detail` | filled with outline; shadow in the outline colour; detail as a faint line (the face colour at 20%) | breathes, squashes |
 | `eye`, `eyeClosed`, `eyeStar` | eyes; closed when the brightness is low, stars at full brightness | blinks around `eye` |
 | `mouth`, `mouthOpen` | smile; open when loud, talking or shouting | `mouthOpen` |
 | `backLeg`, `frontLeg`, `backShoe`, `frontShoe` | lines; filled shoes | walk around `backLeg`, `frontLeg` |
-| `arm`, `tail` | lines | `arm` waves |
+| `arm`, `tail` | lines in the outline colour; `tail` is drawn behind the body (the Toque key's antenna; whiskers work too) | `arm` waves |
 | `sound` (three parts) | the sound marks, one per volume level | shout around `sound` |
 | `prop`, `propShadow`, `propMouth` | an object it holds (a megaphone, a sign) | tips over on mute around `prop` |
+
+From back to front: back leg and shoe, `tail`, the prop and the sound marks (they tip over together on
+mute), body shadow, body, detail, eyes, mouth, front leg and shoe, arm.
 
 Pivots are optional: `"pivots": {"whole": [100, 190], "frontLeg": [114, 146], "backLeg": [88, 146],
 "arm": [150, 116], "prop": [150, 95], "eye": [99, 92], "mouthOpen": [99, 116], "sound": [164, 95]}`.

@@ -523,6 +523,14 @@ final class Boa {
 
     enum Olho { case normal, sono, estrela }
 
+    /// Closed eyes in the dark and stars at full brightness, when the character has them; a drawn character
+    /// without `eyeClosed` or `eyeStar` keeps its open eyes instead of losing them.
+    static func olho(brilho: CGFloat, personagem: PalcoCharacter = c) -> Olho {
+        if brilho < 0.2 { return personagem.olhoFechado.isEmpty ? .normal : .sono }
+        if brilho > 0.94 { return personagem.olhoEstrela.isEmpty ? .normal : .estrela }
+        return .normal
+    }
+
     // De fora para dentro: palco (posição na barra), voo (nascer, ser engolido, cair), vira (olhar para os lados),
     // pulo (pular, pirueta), svg (a escala do viewBox).
     let palco = CALayer()
@@ -668,7 +676,7 @@ final class Boa {
         gritando = volume > 0.9 && !mudo
         atualizarBoca()
 
-        let olho: Olho = brilho < 0.2 ? .sono : brilho > 0.94 ? .estrela : .normal
+        let olho = Boa.olho(brilho: brilho)
         sem {
             olhoGrupo.opacity = olho == .normal ? 1 : 0
             olhoFechado.opacity = olho == .sono ? 1 : 0
