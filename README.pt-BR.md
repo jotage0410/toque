@@ -55,6 +55,13 @@ antes de dizer que terminou. Os passos que ele segue estão em [`.claude/skills/
 Codex, Cursor e outros agentes seguem os mesmos ([AGENTS.md](AGENTS.md)). Você não precisa abrir nenhum JSON,
 e tudo o que ele escreve é um arquivo pequeno que dá para ler e desfazer.
 
+Esta barra saiu de uma frase, *"quero uma barra pra programar com o Claude, tema neon, e troca o mascote
+por um gato"*, dita a um Claude que nunca tinha visto o projeto. Uma captura da Touch Bar de verdade:
+
+<p align="center"><img src="docs/images/asked-neon-cat.png" alt="Touch Bar preta em rosa neon: esc, Claude, respostas, o nome toque, um gato andando, o botão Explicar, o volume com o gato no botão, a hora" width="100%"></p>
+
+O gato está em [examples/characters](examples/characters/cat.json), pronto para usar.
+
 ## Por que o Toque
 
 A Touch Bar é uma faixa de vidro que podia ser qualquer coisa e quase sempre mostrava os mesmos botões.

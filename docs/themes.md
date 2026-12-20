@@ -78,7 +78,8 @@ in the middle. The name is `"toque"` unless the item says otherwise:
 The Toque key can be swapped for any character you draw. Put a file at
 `~/Library/Application Support/Toque/palco/character.json` and reload (`open -g "toque://reload"`): the
 stage and the slider knobs draw your character with the same animations (walk, jump, spin, wave, blink,
-shout). Delete the file to bring the Toque key back.
+shout). Delete the file to bring the Toque key back. A cat to start from, or to use as it is:
+[examples/characters/cat.json](../examples/characters/cat.json).
 
 Draw in a 234 × 168 box that starts at (14, 28), with y going down; the shoes end around y 186 and the
 character stands on y 190. The box is drawn 23 pt tall, so one unit is about 0.14 pt: bold shapes read,

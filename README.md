@@ -55,6 +55,13 @@ before it says it's done. The steps it follows are in [`.claude/skills/touchbar`
 Codex, Cursor and other agents follow the same ones ([AGENTS.md](AGENTS.md)). You never have to open a JSON
 file, and everything it writes is a small file you can read and undo.
 
+This bar came from one sentence, *"a bar for coding with Claude, neon theme, and swap the mascot for a
+cat"*, given to a Claude that had never seen the project. A capture of the real Touch Bar:
+
+<p align="center"><img src="docs/images/asked-neon-cat.png" alt="A black Touch Bar in neon pink: esc, Claude, answers, the name toque, a cat walking, an Explain button, volume with the cat on the knob, the time" width="100%"></p>
+
+The cat is in [examples/characters](examples/characters/cat.json), ready to use.
+
 ## Why Toque
 
 The Touch Bar was a strip of glass that could have been anything, and mostly showed the same buttons.

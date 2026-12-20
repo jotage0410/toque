@@ -11,6 +11,8 @@ All notable changes to Toque are written here. The format follows
   the bar, a theme or a character, apply it and look at the real Touch Bar. `AGENTS.md` points other coding
   agents to the same steps.
 - `./build.sh install`: a Release build for this Mac, copied to Applications and opened.
+- A cat in `examples/characters/cat.json`, and a capture in the README of the bar a fresh Claude made from
+  one sentence.
 
 ### Changed
 - `toque://reload` and `toque://theme` bring the bar back if it had stepped aside for typing, so a change

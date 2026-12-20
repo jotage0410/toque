@@ -129,7 +129,8 @@ materials, and the character also rides the volume knob. To keep a theme's look,
 Neon's pink outlines, keep its own motion and just add the `palco` item. Draw the character in
 `palco/character.json`: SVG path data in a 234 × 168 box, about 23 pt tall on the bar, so bold shapes
 read and fine detail does not. The format, the drawing order and a full example: `docs/themes.md`, "Your
-own character". Without the file, the built-in Toque key walks.
+own character". Without the file, the built-in Toque key walks. `examples/characters/` has ready ones (a
+cat); start from the closest.
 
 Write plain JSON: no comments and no trailing commas, even though Toque accepts them, so the check below
 can read the file.
