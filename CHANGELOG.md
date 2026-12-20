@@ -12,6 +12,7 @@ All notable changes to Toque are written here. The format follows
   agents to the same steps.
 - `./build.sh install`: a Release build for this Mac, copied to Applications and opened.
 - The README and the site show the real bar a fresh Claude made from one sentence.
+- On a Mac without a Touch Bar, the skill captures only the on-screen bar's window, not the whole screen.
 - A cat in `examples/characters/cat.json`, ready to use.
 
 ### Changed

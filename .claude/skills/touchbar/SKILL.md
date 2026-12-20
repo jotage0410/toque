@@ -200,8 +200,16 @@ typing*.
   it; ask them to touch the keyboard and try again). Otherwise Toque stepped aside, either because a text
   field has the focus (it makes way for the typing suggestions; `toque://reload` brings it back) or because
   the front app is set to use its own Touch Bar (menu bar icon → *Use …'s own Touch Bar*).
-- **No file, or an error:** the Mac has no Touch Bar. Turn on the bar on screen and capture the screen
-  instead (`screencapture -x "$TMPDIR/screen.png"`); the bar is the strip above the Dock.
+- **No file, or an error:** the Mac has no Touch Bar. Turn on the bar on screen and capture only its
+  window, never the whole screen (other windows are theirs):
+
+  ```bash
+  open -g "toque://bar?show=on"; sleep 2
+  id=$(osascript -l JavaScript -e 'ObjC.import("CoreGraphics"); ObjC.deepUnwrap(ObjC.castRefToObject($.CGWindowListCopyWindowInfo($.kCGWindowListOptionOnScreenOnly, 0))).filter(w => w.kCGWindowOwnerName === "Toque" && w.kCGWindowBounds.Width > 300 && w.kCGWindowBounds.Height < 100).map(w => w.kCGWindowNumber)[0]')
+  screencapture -x -o -l"$id" "$TMPDIR/toque-bar.png"
+  ```
+
+  Leave the bar on screen if they want it there; `toque://bar?show=off` hides it.
 - **The bar did not change:** a file has a JSON error (`plutil -p` says where), Toque is not running, the
   theme named in `use` does not exist, or a theme picked in the menu wins over it (see Themes above).
 
