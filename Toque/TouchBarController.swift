@@ -263,7 +263,27 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
     /// The front app keeps its own Touch Bar (the per-app list) or a text field of it has the focus.
     var stepsAside: Bool {
         if let app = frontmostApplicationIdentifier, blacklistAppIdentifiers.contains(app) { return true }
-        return TypingWatcher.shared.isTyping
+        guard TypingWatcher.shared.isTyping else { return false }
+        // Typing guessed from the rhythm of the keys (no Accessibility, or an app that does not say where the
+        // focus is): in an app the bar has its own buttons for, a burst is shortcuts (J K L in a video
+        // editor), not text.
+        if TypingWatcher.shared.isGuessingFromKeys, barHasButtonsForFrontmostApp { return false }
+        return true
+    }
+
+    /// Whether some item of the bar is meant only for the front app (its `matchAppId` matches it).
+    private var barHasButtonsForFrontmostApp: Bool {
+        guard let frontApp = frontmostApplicationIdentifier else { return false }
+        return itemDefinitions.values.contains { definition in
+            guard case let .matchAppId(pattern)? = definition.additionalParameters[.matchAppId] else { return false }
+            return Self.appId(frontApp, matches: pattern)
+        }
+    }
+
+    /// `matchAppId` is a regular expression searched anywhere in the bundle identifier.
+    static func appId(_ appId: String, matches pattern: String) -> Bool {
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return false }
+        return regex.firstMatch(in: appId, range: NSRange(appId.startIndex..., in: appId)) != nil
     }
 
     func updateActiveApp() {
@@ -384,12 +404,9 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
             var show = true
             
             if let frontApp = frontmostApplicationIdentifier {
-                if case let .matchAppId(regexString)? = definition.additionalParameters[.matchAppId] {
-                    let regex = try? NSRegularExpression(pattern: regexString)
-                    let range = NSRange(frontApp.startIndex..., in: frontApp)
-                    if regex?.firstMatch(in: frontApp, range: range) == nil {
-                        show = false
-                    }
+                if case let .matchAppId(regexString)? = definition.additionalParameters[.matchAppId],
+                   !Self.appId(frontApp, matches: regexString) {
+                    show = false
                 }
             }
             

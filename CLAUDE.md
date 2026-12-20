@@ -17,14 +17,15 @@ the file.
 | What | Where |
 | --- | --- |
 | The bar (items, order, widths, its theme) | `~/Library/Application Support/Toque/items.json` |
-| Themes | `~/Library/Application Support/Toque/themes/*.json` (built-in ones to copy in `themes/examples/`) |
+| Themes | `~/Library/Application Support/Toque/themes/*.json`; 14 are built into the app, 20 more are in this clone's `examples/themes/` (copy one into `themes/` to use it) |
 | The Palco character | `~/Library/Application Support/Toque/palco/character.json` |
 | Values that scripts put on the bar | `toque set …` or `toque://set?…` ([integrations](docs/integrations.md)) |
 | Every item type and action | [docs/widgets.md](docs/widgets.md) |
 | Every theme key, materials, effects, the character format | [docs/themes.md](docs/themes.md) |
-| Ready-made bars and 34 themes to start from | [examples/presets](examples/presets), [examples/themes](examples/themes) |
+| Ready-made bars to start from (11) | [examples/presets](examples/presets), pictured in [docs/templates.md](docs/templates.md) |
 
-- Apply a change: `open -g "toque://reload"`. Switch theme: `open -g "toque://theme?use=<name>"`.
+- Apply a change: `open -g "toque://reload"` (the `toque` command does the same, but it may not be on the
+  `PATH`). Switch theme: `open -g "toque://theme?use=<name>"`.
 - See the bar: `screencapture -b -x "$TMPDIR/toque-bar.png"`, then read the image.
 - Install or update Toque from this clone: `./build.sh install` (Xcode, a few minutes; run it in the background).
 

@@ -5,8 +5,9 @@ description: Design the person's own Touch Bar with Toque. Install Toque if it i
 
 # Make someone's Touch Bar
 
-You change the person's files in `~/Library/Application Support/Toque/`, apply them and look at the
-result on the real bar. You are done when you have seen it, not when the JSON is written.
+You change the person's files in `~/Library/Application Support/Toque/` (called *the support folder*
+below), apply them and look at the result on the real bar. You are done when you have seen it, not when the
+JSON is written.
 
 ## 1. Toque running?
 
@@ -20,8 +21,9 @@ pgrep -x Toque >/dev/null && echo running; ls -d /Applications/Toque.app 2>/dev/
   first time and the person allows it in **System Settings → Privacy & Security → Open Anyway**.
 - **MTMR running** (`pgrep -x MTMR`): ask them to quit it; both want the bar. Toque copies MTMR's bar on its
   first launch.
-- **Accessibility:** Toque needs it to press keys (Esc, media keys, shortcuts) and to notice typing. Only
-  the person can turn it on, in **System Settings → Privacy & Security → Accessibility**. Tell them; never
+- **Accessibility:** Toque needs it to press keys (Esc, media keys, every `keyPress` or `keyCombo` button)
+  and to see where the focus is. Only the person can turn it on, in **System Settings → Privacy & Security →
+  Accessibility**; the welcome window (menu bar icon → *Welcome…*) shows whether it is on. Tell them; never
   click it for them.
 - **Mac without a Touch Bar:** the bar shows on screen (`open -g "toque://bar?show=on"`, or ⌃⌥⌘T).
 
@@ -30,23 +32,29 @@ pgrep -x Toque >/dev/null && echo running; ls -d /Applications/Toque.app 2>/dev/
 If the request is vague, ask one question: what they do all day and in which apps, and a look they like.
 "Something cool" is enough to start: pick a preset and a theme, show it, then adjust.
 
-Start from what exists rather than a blank file:
+Start from the preset closest to the request, keep what they asked for and drop the rest (a video
+*editing* bar does not need the streaming buttons of `video`). Keep what they rely on from their current
+bar, such as Esc and volume.
 
-| Preset (`examples/presets`) | For | Theme |
-| --- | --- | --- |
-| `claude-dev` | Claude Code status, CI, Ask Claude buttons | graphite |
-| `design` | Figma tools and colour | porcelain |
-| `video` | editing and streaming | native-night |
-| `music` | playback | oxide |
-| `meetings` | mute, camera, leave | capsule |
-| `writing` | focus | vellum |
-| `everyday` | the usual keys, tidier | minimal |
-| `gamer` | RGB | rgb |
-| `status-board` | many values at once | paper |
-| `palco` | the walking character | palco |
-| `control-strip` | close to Apple's own bar | classic |
+| Preset (`examples/presets`) | For | Theme | Theme built in? |
+| --- | --- | --- | --- |
+| `claude-dev` | Claude Code status, CI, Ask Claude buttons | graphite | no, copy it |
+| `design` | Figma tools and colour | porcelain | no, copy it |
+| `video` | editing (J K L, In, Out) and streaming | native-night | no, copy it |
+| `music` | playback | oxide | no, copy it |
+| `meetings` | mute, camera, leave | capsule | no, copy it |
+| `writing` | focus | vellum | no, copy it |
+| `everyday` | the usual keys, tidier | minimal | yes |
+| `gamer` | RGB | rgb | yes |
+| `status-board` | many values at once | paper | yes |
+| `palco` | the walking character | palco | yes |
+| `control-strip` | close to Apple's own bar | classic | yes |
 
-Pictures of every preset are in `docs/templates.md`; of every theme in `docs/gallery.md`.
+**Themes.** Fourteen are built into the app: aurora, classic, elastica, frost, liquid-glass,
+liquid-glass-light, midnight, minimal, native, neon, palco, palco-night, paper and rgb. The other twenty
+are files in this clone's `examples/themes/`; to use one, copy it into the support folder's `themes/`
+first. A `use` that names a theme that is neither built in nor in `themes/` is ignored without an error, so
+the bar keeps the plain look. Pictures: `docs/gallery.md` (themes), `docs/templates.md` (presets).
 
 ## 3. Back up, then write
 
@@ -55,56 +63,89 @@ cd ~/Library/Application\ Support/Toque
 cp items.json "items.before-claude-$(date +%Y%m%d-%H%M%S).json"
 ```
 
-**The bar** is `items.json`, a JSON array. Item types and every option: `docs/widgets.md`. The essentials:
+**The bar** is `items.json`, a JSON array. The full reference of item types and options is
+`docs/widgets.md`; the presets are the best examples. The essentials:
 
 ```json
 [
   { "type": "theme", "use": "midnight" },
   { "type": "escape", "align": "left", "width": 64 },
   { "type": "staticButton", "title": "Build", "image": { "systemName": "hammer" }, "align": "left", "width": 90,
-    "action": "keyCombo", "keycode": 11, "modifiers": ["command"], "matchAppId": "com.apple.dt.Xcode" },
+    "action": "keyCombo", "keycode": 11, "modifiers": ["command"], "matchAppId": "com\\.apple\\.dt\\.Xcode" },
   { "type": "channel", "id": "ci", "title": "CI", "align": "center", "width": 150 },
   { "type": "claudeCode", "align": "right", "width": 210 },
   { "type": "timeButton", "align": "right", "formatTemplate": "HH:mm", "bordered": false }
 ]
 ```
 
-- `align` is `left`, `center` or `right`; `width` is in points. The whole bar is about 1000 pt; keep the
-  sum under about 900 so nothing is cut.
+- `align` is `left`, `center` or `right`; `width` is in points. The bar is about 1000 pt wide. Items without
+  a `width` take the room their content needs (count about 60 pt each), and there are a few points between
+  items; keep the total under about 900 so nothing is cut.
 - Icons are SF Symbols (`"image": {"systemName": "…"}`) or a file (`"image": {"filePath": "~/x.png"}`).
-- Buttons that press letters or shortcuts get a `matchAppId` (a bundle identifier pattern), so they show
-  only in that app and never type into another one.
-- Actions: `keyCombo`, `keyPress`, `hidKey`, `openUrl`, `shellScript`, `appleScript`, `shortcut` (a
-  Shortcuts shortcut), on `singleTap`, `doubleTap` or `longTap`. Use scripts only for what they asked, and
-  tell them what each one runs.
-- Live values: a `channel` item, filled by `toque set <id> …` or `toque://set?id=…` from any script
+  A name that does not exist draws no icon, so check the capture.
+- **One action on the item itself:** `"action"` with its keys, run by a tap. `keyCombo` takes `keycode` and
+  `modifiers` (`command`, `shift`, `option`, `control`); `keyPress` takes a `keycode` alone; also `openUrl`
+  (`url`), `shellScript` (`executablePath`, `shellArguments`), `appleScript` and `shortcut` (the name of a
+  Shortcuts shortcut). **Several actions or other gestures:** an `"actions"` array of
+  `{"trigger": "singleTap" | "doubleTap" | "tripleTap" | "longTap", "action": …}`.
+- **Key codes** are physical key positions on a US layout: a 0, s 1, d 2, f 3, h 4, g 5, z 6, x 7, c 8, v 9,
+  b 11, q 12, w 13, e 14, r 15, y 16, t 17, 1 18, 2 19, 3 20, 4 21, 6 22, 5 23, = 24, 9 25, 7 26, - 27, 8 28,
+  0 29, ] 30, o 31, u 32, [ 33, i 34, p 35, return 36, l 37, j 38, ' 39, k 40, ; 41, \ 42, , 43, / 44, n 45,
+  m 46, . 47, tab 48, space 49, ` 50, delete 51, esc 53, left 123, right 124, down 125, up 126.
+- **Buttons for one app** get a `matchAppId`: a regular expression searched anywhere in the front app's
+  bundle identifier (`com\\.apple\\.FinalCut` in JSON, or simply `FinalCut`). They show only while that
+  app is in front, so a letter key never types into another app. Find an app's identifier with
+  `osascript -e 'id of app "Final Cut Pro"'`. Look up the app's own shortcuts rather than guessing them.
+- Scripts run with the person's rights: write only what they asked for and tell them what each one runs.
+- **Live values:** a `channel` item, filled by `toque set <id> …` or `toque://set?id=…` from any script
   (`docs/integrations.md`, `examples/scripts`). Claude Code status: `{"type": "claudeCode"}`; its hooks
   are installed from the menu, only if they agree.
 
-**A theme** is `themes/<name>.json`. Every key is in `docs/themes.md`; copy one from `examples/themes` or
-`themes/examples/` and change it. Use it with `{"type": "theme", "use": "<name>"}` at the top of the bar,
-or `open -g "toque://theme?use=<name>"`. Keys worth knowing: `material` (`native`, `liquidGlass`,
-`frosted`, `outline`, `flat`, `solid`), `backgroundGradient`, `buttonGradient`, `textColor`, `accentColor`,
-`cornerRadius`, `font`, `motion` (`standard`, `elastica`, `palco`) and `effect` (spectrum, breathing, wave,
-aurora, chase, starlight, ripple, reactive).
+**A new theme** is `themes/<name>.json` in the support folder: copy the closest one and change it. Every
+key is in `docs/themes.md`. Use it with `{"type": "theme", "use": "<name>"}` at the top of the bar. Keys
+worth knowing: `material` (`native`, `liquidGlass`, `frosted`, `outline`, `flat`, `solid`),
+`backgroundGradient`, `buttonGradient`, `textColor`, `accentColor`, `cornerRadius`, `font`, `motion`
+(`standard`, `elastica`, `palco`) and `effect` (`"aurora"`, or `{"type": "chase", "colors": […],
+"target": "borders"}`; types spectrum, breathing, wave, aurora, chase, starlight, ripple, reactive).
 
-**A character** walks the bar with `"motion": "palco"` and a `palco` item. Draw it in
-`palco/character.json`: SVG path data in a 234 × 168 box, parts such as `body`, `eye`, `mouth`, `frontLeg`,
-`arm` and `prop`, and their colours. The format and a full example: `docs/themes.md`, "Your own character".
-Without the file, the built-in Toque key walks.
+**A character** walks the bar with the `palco` or `palco-night` theme (or `"motion": "palco"`) and a
+`{"type": "palco"}` item. Draw it in `palco/character.json`: SVG path data in a 234 × 168 box, parts such
+as `body`, `eye`, `mouth`, `frontLeg`, `arm` and `prop`, and their colours. The format and a full example:
+`docs/themes.md`, "Your own character". Without the file, the built-in Toque key walks.
+
+Write plain JSON: no comments and no trailing commas, even though Toque accepts them, so the check below
+can read the file.
 
 ## 4. Apply and look
 
+Check each file you wrote, apply, wake the bar and capture it:
+
 ```bash
-plutil -p ~/Library/Application\ Support/Toque/items.json >/dev/null   # checks the JSON; also themes, character
+plutil -p ~/Library/Application\ Support/Toque/items.json >/dev/null   # then each theme or character file
 open -g "toque://reload"
 caffeinate -u -t 2 & sleep 1.5      # the Touch Bar sleeps after about a minute without a key press
 screencapture -b -x "$TMPDIR/toque-bar.png"
 ```
 
-Read `$TMPDIR/toque-bar.png` (2008 × 60 pixels: the whole Touch Bar at 2×) and check it the way the person
-will: text cut off, buttons missing, poor contrast, too crowded, the wrong theme. Fix and look again. When
-it looks right, show them the picture if your client can show files, and describe it in one line.
+`toque://reload` is the way to apply; saving the file alone is not always seen. Read
+`$TMPDIR/toque-bar.png` (2008 × 60 pixels: the whole Touch Bar at 2×) and check it the way the person
+will: text cut off, missing icons, poor contrast, too crowded, the wrong theme, a button that says
+**unknown** (a `type` Toque does not know). Fix and look again.
+
+**Buttons with a `matchAppId` are hidden in the capture**, because the app in front is yours, not theirs.
+To check them without opening the app, apply a copy of the bar without the `matchAppId` lines, capture,
+then put the real file back and reload:
+
+```bash
+cd ~/Library/Application\ Support/Toque
+cp items.json "$TMPDIR/items-real.json"
+sed -E 's/, *"matchAppId": *"[^"]*"//' "$TMPDIR/items-real.json" > items.json
+open -g "toque://reload"; caffeinate -u -t 2 & sleep 1.5; screencapture -b -x "$TMPDIR/toque-app.png"
+cp "$TMPDIR/items-real.json" items.json; open -g "toque://reload"
+```
+
+When it looks right, show them the picture if your client can show files, and describe the bar in one line,
+in their app and in the others.
 
 - **The capture is black:** the Touch Bar is asleep, or the screen is locked (only the person can unlock
   it; ask them to touch the keyboard and try again). Otherwise Toque stepped aside, either because a text
@@ -112,7 +153,8 @@ it looks right, show them the picture if your client can show files, and describ
   the front app is set to use its own Touch Bar (menu bar icon → *Use …'s own Touch Bar*).
 - **No file, or an error:** the Mac has no Touch Bar. Turn on the bar on screen and capture the screen
   instead (`screencapture -x "$TMPDIR/screen.png"`); the bar is the strip above the Dock.
-- **The bar did not change:** the JSON has an error (`plutil -p` says where) or Toque is not running.
+- **The bar did not change:** a file has a JSON error (`plutil -p` says where), Toque is not running, or
+  the theme named in `use` does not exist (see Themes above).
 
 ## 5. Undo
 
@@ -124,4 +166,4 @@ changes anything.
 - Grant a permission or click through a macOS dialog for them.
 - Put a password, token or key in any file here: read secrets from the Keychain or an environment variable
   inside the script instead.
-- Edit MTMR's folder, or files outside `~/Library/Application Support/Toque/` and this clone.
+- Edit MTMR's folder, or files outside the support folder and this clone.

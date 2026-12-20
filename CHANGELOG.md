@@ -15,6 +15,10 @@ All notable changes to Toque are written here. The format follows
 ### Changed
 - `toque://reload` and `toque://theme` bring the bar back if it had stepped aside for typing, so a change
   shows at once.
+- When typing is judged from the rhythm of the keys, the bar stays in an app it has its own buttons for, so
+  J K L in a video editor no longer hide it.
+- `docs/widgets.md` is Toque's reference now: MTMR's install steps, links and tracking pixel are gone, and
+  it documents `keyCombo`, `shortcut`, actions written on the item, key codes and how `matchAppId` matches.
 
 ### Fixed
 - Customize Touch Bar no longer offers a title, image, width, position or "only in app" for the theme item,

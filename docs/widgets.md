@@ -1,74 +1,35 @@
 # Widgets and actions reference
 
-> Inherited from MTMR's README and still accurate for Toque: every item type, parameter and action below
-> works in `~/Library/Application Support/Toque/items.json`. Toque's own additions (themes, channels,
-> Claude Code, Ask Claude, httpJson, shortcuts) are in [themes.md](themes.md) and [integrations.md](integrations.md).
+Every item type, parameter and action of `~/Library/Application Support/Toque/items.json`, the file that
+holds your bar. Toque's own additions (themes, channels, Claude Code, Ask Claude, httpJson, Shortcuts) are in
+[themes.md](themes.md) and [integrations.md](integrations.md). The quickest way to a bar is to start from
+one in [examples/presets](../examples/presets) ([pictures](templates.md)), or to ask Claude Code from a clone
+of this repository ([CLAUDE.md](../CLAUDE.md)).
 
+The format comes from [MTMR](https://github.com/Toxblh/MTMR), and MTMR presets work unchanged.
 
+## The file
 
-My idea is to create a platform for creating plugins to customize the TouchBar. I very much like BTT and having a full custom TouchBar (my BTT preset), and I wanted to create it.
+`items.json` is a JSON array; each object is one item, drawn left to right within its zone:
 
-**Share your presets [here](https://github.com/Toxblh/MTMR-presets)**
+```json
+[
+  { "type": "theme", "use": "midnight" },
+  { "type": "escape", "align": "left", "width": 64 },
+  { "type": "staticButton", "title": "Docs", "image": { "systemName": "book" }, "width": 90,
+    "action": "openUrl", "url": "https://github.com/jotage0410/toque" },
+  { "type": "volume", "align": "right", "width": 120 }
+]
+```
 
-**Visial editor for MTMR** -> [MTMR Designer](https://josmanvis.github.io/mtmr-designer)</br>
-All thanks to [@josetwentyfour](https://github.com/josmanvis)
+Toque accepts comments and trailing commas, but plain JSON is easier to check (`plutil -p items.json`).
+Changes apply when the file is saved in place, from **Customize Touch Bar…**, or at once with
+`open -g "toque://reload"`.
 
-<p align="center">
-  <img src="./Resources/aaaaa-acc6-17fee7572ed0.png" alt="Mackbook with touchbar" width="800">
-</p>
-
-<p align="center">
-<a href="https://discord.gg/CmNcDuQ"><img height="20px" src="https://assets-global.website-files.com/6257adef93867e50d84d30e2/62fddf0fde45a8baedcc7ee5_847541504914fd33810e70a0ea73177e%20(2)-1.png"> Discord</a>
-<a href="https://t.me/joinchat/AmVYGg8vW38c13_3MxdE_g"><img height="20px" src="https://telegram.org/img/t_logo.png" /> Telegram</a>
-</p>
-
-<p align="center"><a href="https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=WUAAG2HH58WE4" title="Donate via Paypal"><img height="36px" src="../Resources/support_paypal.svg" alt="PayPal donate button" /></a>
-<a href="https://www.buymeacoffee.com/toxblh" target="_blank"><img src="https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png" alt="Buy Me A Coffee" height="36px" ></a>
-<a href="https://www.patreon.com/bePatron?u=9900748"><img height="36px"  src="https://c5.patreon.com/external/logo/become_a_patron_button.png" srcset="https://c5.patreon.com/external/logo/become_a_patron_button@2x.png 2x"></a>
-<a href="https://www.producthunt.com/posts/my-touchbar-my-rules-mtmr">
-    <img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=my-touchbar-my-rules-mtmr&theme=light" alt="My TouchBar My Rules (MTMR)" height="36px" style="max-width:100%">
-</a></p>
-
-## Installation
-
-- Download latest [release](https://github.com/Toxblh/MTMR/releases) (.dmg) from github
-- Or via Homebrew `brew install --cask mtmr`
-- Requires macOS 12 or later. The app is a universal binary and runs natively on Apple Silicon (M1 and later) as well as on Intel MacBook Pros with a Touch Bar.
-- [Dario Prski](https://medium.com/@urdigitalpulse) has written a [fantastic article on medium](https://medium.com/@urdigitalpulse/customise-your-macbook-pro-touch-bar-966998e606b5) that goes into more detail on installing MTMR
-
-**On first install** you need to allow access for MTMR in Accessibility otherwise buttons like <kbd>Esc</kbd>, <kbd>Volume</kbd>, <kbd>Brightness</kbd> and other system keys won't work.
-
-<p align="center">
-<img width="450" alt="screenshot 2019-02-24 at 23 19 20" src="https://user-images.githubusercontent.com/2198153/53307057-2b078200-388c-11e9-8212-8c2b1aff0aa6.png">
-</p>
-
-<p align="center">
-🍏→ System Preferences → Security and Privacy → tab Privacy → Accessibility → MTMR
-</p>
-
-## Examples
-
-[MTMR presets](https://github.com/Toxblh/MTMR-presets)
-
-<p align="center">
-  <img src="./Resources/Artboard.png" alt="Presets for touchbar" width="800">
-</p>
-
-## Customization
-
-Click the MTMR icon in the menu bar and choose **Customize Touch Bar…** (<kbd>⌘</kbd><kbd>,</kbd>).
-The window shows a live preview of your Touch Bar. You can add items from a searchable catalog,
-reorder them by dragging, move them between the left, center and right zones, and edit titles,
-images, widths, colors, widget settings and tap actions. **Save** (<kbd>⌘</kbd><kbd>S</kbd>) updates
-the Touch Bar immediately; the editor checks the preset with the app's own parser first, so it
-cannot write a preset MTMR would reject.
-
-MTMR preferences are stored in `~/Library/Application\ Support/MTMR/items.json`. Everything below
-describes that JSON format. It is still supported for hand editing: use **Edit Preset File…** in
-the menu or the editor's *Advanced* section. Saving from the editor writes plain JSON; if your file
-contained comments, it is backed up once to `items.backup.json` first.
-
-The pre-installed configuration contains less or more than you'll probably want, try to configure:
+**Customize Touch Bar…** in the menu bar icon (<kbd>⌘</kbd><kbd>,</kbd>) edits the same file with a live
+preview: add items from a catalog, drag them between the left, center and right zones, and change titles,
+images, widths, colours, settings and tap actions. It checks the bar with the app's own parser before
+saving, so it cannot write a file Toque would reject. *Edit Preset File…* opens the file in your editor.
 
 ## Built-in button types:
 
@@ -125,40 +86,16 @@ The pre-installed configuration contains less or more than you'll probably want,
 - appleScriptTitledButton
 - shellScriptTitledButton
 
-### Codex preset
+> Added by Toque
 
-`Resources/CodexPreset.json` provides a native-looking Touch Bar for the Codex
-desktop app. It is scoped with `matchAppId`, so MTMR is dismissed and the
-system Touch Bar returns when another app becomes active.
-
-The preset includes SF Symbol buttons and key combinations, an animated and
-interactive Clawd usage widget, and a color-coded Codex allowance meter. The
-usage widget mirrors TokenTracker's top companion: tapping its speech bubble
-cycles through today, 7-day and 30-day totals, active days, conversations,
-quota status, and personality messages while Clawd cycles through all 20
-official TokenTracker states and five physical tap reactions. This includes
-the wizard outfit and staff, juggling, typing, ultrathink, overheating,
-sleep/wake, and mini variants. It prefers TokenTracker's read-only localhost API when TokenTracker
-is running, then falls back to local `~/.codex/sessions` logs. The allowance
-widget performs the required two-stage handshake with the locally authenticated
-`codex app-server` every 10 seconds. If live quota data is unavailable it shows
-an unavailable state instead of guessing from stale session logs. No usage data
-is sent by MTMR.
-
-To install it:
-
-```sh
-cp Resources/CodexPreset.json ~/Library/Application\ Support/MTMR/items.json
-```
-
-The shortcut buttons require Accessibility permission. `systemName` may be
-used in any image source to render an SF Symbol, and `keyCombo` accepts a
-virtual `keycode` plus any of `command`, `option`, `control`, and `shift` in
-its `modifiers` array.
+- theme (the look of the whole bar, [themes.md](themes.md))
+- palco (the stage where the character walks, [themes.md](themes.md#motion))
+- channel (a value any script puts on the bar), claudeCode, askClaude, httpJson ([integrations.md](integrations.md))
+- volumeCord (volume as a cord you pull)
 
 ## Gestures
 
-By default you can enable basic gestures from application menu (status bar -> MTMR icon -> Volume/Brightness gestures):
+Basic gestures can be turned on in the menu bar icon (*Volume/Brightness gestures*):
 - two finger slide: change you Volume
 - three finger slide: change you Brightness
 
@@ -207,7 +144,7 @@ You may create as many `swipe` objects in the preset as you want.
     "type": "appleScriptTitledButton",
     "refreshInterval": 60, //optional
     "source": {
-      "filePath": "~/Library/Application Support/MTMR/iTunes.nowPlaying.scpt",
+      "filePath": "~/Library/Application Support/Toque/now-playing.scpt",
       // or
       "inline": "tell application \"Finder\"\rif not (exists window 1) then\rmake new Finder window\rset target of front window to path to home folder as string\rend if\ractivate\rend tell",
       // or
@@ -344,7 +281,7 @@ A group can also be closed with this button:
 > Provider: https://openweathermap.org \
 > Note: Register at https://openweathermap.org to get your API key \
 > Note: Wait for 20 minutes or so for Openweathermap to activate your API key.\
-> Note: Enable MTMR in "Location Services" in the "Security & Privacy" System Preferences pane
+> Note: allow Toque in **System Settings → Privacy & Security → Location Services**
 
 ```js
   "type": "weather",
@@ -357,7 +294,7 @@ A group can also be closed with this button:
 #### `yandexWeather` (experimental)
 
 > Provider: https://yandex.ru/pogoda. One click to open up weather forecast in your browser. \
-> Note: Enable MTMR in "Location Services" in the "Security & Privacy" System Preferences pane
+> Note: allow Toque in **System Settings → Privacy & Security → Location Services**
 
 ```js
   "type": "yandexWeather",
@@ -506,6 +443,14 @@ Displays upcoming events from macOS Calendar.  Does not display current event.
 
 ## Actions:
 
+A button with one action can carry it directly, and a tap runs it:
+
+```json
+{ "type": "staticButton", "title": "Save", "action": "keyCombo", "keycode": 1, "modifiers": ["command"] }
+```
+
+For more than one action, or another gesture, use an `actions` array; each entry has a `trigger`:
+
 ### Example:
 
 ```js
@@ -569,6 +514,27 @@ Displays upcoming events from macOS Calendar.  Does not display current event.
  "url": "https://google.com",
 ```
 
+- `keyCombo`: a key with modifiers (`command`, `shift`, `option` or `alternate`, `control`)
+
+```json
+ "action": "keyCombo",
+ "keycode": 11,
+ "modifiers": ["command"]
+```
+
+- `shortcut`: runs a shortcut of the Shortcuts app by its name
+
+```json
+ "action": "shortcut",
+ "shortcut": "Lights Off"
+```
+
+Key codes are physical key positions on a US layout (on another layout, the key in the same place): a 0,
+s 1, d 2, f 3, h 4, g 5, z 6, x 7, c 8, v 9, b 11, q 12, w 13, e 14, r 15, y 16, t 17, 1 18, 2 19, 3 20,
+4 21, 6 22, 5 23, = 24, 9 25, 7 26, - 27, 8 28, 0 29, ] 30, o 31, u 32, [ 33, i 34, p 35, return 36, l 37,
+j 38, ' 39, k 40, ; 41, \ 42, , 43, / 44, n 45, m 46, . 47, tab 48, space 49, ` 50, delete 51, esc 53,
+left 123, right 124, down 125, up 126.
+
 ## Theme and styles
 
 A `theme` item (anywhere in the preset, it is not drawn) colours the whole bar and sets defaults for every item:
@@ -608,7 +574,7 @@ them too, in both styles, and a slider's knob is drawn on a pill in the button c
 - `bordered` you can do button without border
 
 ```js
-  "bordered": "false" // "true" or "false"
+  "bordered": false // true or false
 ```
 
 - `background` allow to specify you button background color
@@ -635,31 +601,30 @@ by using background with color "#000000" and bordered == false you can create bu
   }
 ```
 
-- `matchAppId` displays the button only when active app's id matches given regexp
+- `matchAppId` shows the item only while the front app's bundle identifier matches: a regular expression
+  searched anywhere in it, so `FinalCut` and `com\\.apple\\.FinalCut` both match Final Cut Pro (in JSON a
+  backslash is written twice). Use it for every button that presses letters, so they never type into another
+  app. `osascript -e 'id of app "Final Cut Pro"'` prints an app's identifier.
 
 ```json
-  "matchAppId": "Safari"
+  "matchAppId": "com\\.apple\\.Safari|org\\.mozilla\\.firefox"
 ```
 
 
 ## Troubleshooting
 
-#### If "Edit Preset File…" doesn't open the preset:
-- Opening another program which can't edit text
-    1. Open Terminal.app
-    2. Put `open -a TextEdit ~/Library/Application\ Support/MTMR/items.json` command and press <kbd>Enter</kbd>
-
-
-#### Buttons or gestures doesn't work:
-- "After the last update my mtmr is not working anymore!"
-- "Buttons sometimes do not trigger action"
-- "ESC don't work"
-- "Gestures don't work"
-
-Re-tick or check a tick for access 🍏→ System Preferences → Security and Privacy → tab Privacy → Accessibility → MTMR
+- **The bar did not change:** check the file (`plutil -p ~/Library/Application\ Support/Toque/items.json`
+  shows where the JSON breaks), then `open -g "toque://reload"`. A theme named in `use` that is neither built
+  in nor in `themes/` is ignored without an error.
+- **A button says "unknown":** its `type` is not one Toque knows; check the spelling against this page.
+- **Esc, volume, brightness or shortcut buttons do nothing:** Toque needs **System Settings → Privacy &
+  Security → Accessibility**. Builds without a stable signature (the free downloads, your own ad hoc builds)
+  lose it on every update: remove Toque from the list and add it again.
+- **The bar disappears while you type:** Toque makes way for the typing suggestions and the app's own
+  buttons, and comes back when the focus leaves the text field. *Typing suggestions while typing* in the menu
+  turns it off ([FAQ](faq.md)).
 
 ## Credits
 
-Built by [@Toxblh](https://patreon.com/toxblh) and [@ReDetection](http://patreon.com/ReDetection).
-
-[![Analytics](https://ga-beacon.appspot.com/UA-96373624-2/mtmr?pixel)](https://github.com/igrigorik/ga-beacon)
+The format, most widgets and this reference come from [MTMR](https://github.com/Toxblh/MTMR), built by
+[@Toxblh](https://github.com/Toxblh) and [@ReDetection](https://github.com/ReDetection).

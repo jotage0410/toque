@@ -94,7 +94,9 @@ Turn it off with *Typing suggestions while typing* in the menu.
 With the Accessibility permission Toque asks the app where the focus is (a text field, never its text);
 password fields never count. Without the permission, and in apps that do not tell (Chrome and Electron
 apps such as Slack or VS Code), it goes by the rhythm of the keys: a few keys in a row and it steps aside,
-four seconds without a key and it comes back. It never sees which keys.
+four seconds without a key and it comes back. It never sees which keys. In an app your bar has its own
+buttons for (a `matchAppId`), a run of keys counts as shortcuts, such as J K L in a video editor, and the bar
+stays.
 
 An app you always want with its own Touch Bar can keep it: with that app in front, choose *Use (app)'s own
 Touch Bar* in the menu.
@@ -153,4 +155,4 @@ submission](https://github.com/jotage0410/toque/issues/new/choose). A capture of
 ### How do I uninstall it?
 
 Quit Toque from its menu, move `/Applications/Toque.app` to the Trash and, if you want your settings gone
-too, delete `~/Library/Application Support/Toque`. With Homebrew: `brew uninstall --zap --cask toque`.
+too, delete `~/Library/Application Support/Toque`.

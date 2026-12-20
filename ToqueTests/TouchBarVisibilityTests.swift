@@ -47,6 +47,14 @@ final class TouchBarVisibilityTests: XCTestCase {
         XCTAssertTrue(TypingWatcher.isTextInput(role: "AXGroup", subrole: nil) { true }, "a rich editor with an editable value")
     }
 
+    func testMatchAppIdIsSearchedAnywhereInTheBundleIdentifier() {
+        XCTAssertTrue(TouchBarController.appId("com.apple.FinalCut", matches: "FinalCut"))
+        XCTAssertTrue(TouchBarController.appId("com.apple.FinalCutTrial", matches: #"com\.apple\.FinalCut"#))
+        XCTAssertTrue(TouchBarController.appId("com.blackmagic-design.DaVinciResolve", matches: "FinalCut|DaVinciResolve"))
+        XCTAssertFalse(TouchBarController.appId("com.apple.Safari", matches: "FinalCut"))
+        XCTAssertFalse(TouchBarController.appId("com.apple.Safari", matches: "("), "an invalid pattern matches nothing")
+    }
+
     func testOnlyABurstOfKeysMeansTyping() {
         XCTAssertFalse(TypingWatcher.burstMeansTyping(keysInLastSecond: 1), "a shortcut")
         XCTAssertFalse(TypingWatcher.burstMeansTyping(keysInLastSecond: 2))
