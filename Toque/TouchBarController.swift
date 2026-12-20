@@ -262,13 +262,19 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
 
     /// The front app keeps its own Touch Bar (the per-app list) or a text field of it has the focus.
     var stepsAside: Bool {
-        if let app = frontmostApplicationIdentifier, blacklistAppIdentifiers.contains(app) { return true }
-        guard TypingWatcher.shared.isTyping else { return false }
-        // Typing guessed from the rhythm of the keys (no Accessibility, or an app that does not say where the
-        // focus is): in an app the bar has its own buttons for, a burst is shortcuts (J K L in a video
-        // editor), not text.
-        if TypingWatcher.shared.isGuessingFromKeys, barHasButtonsForFrontmostApp { return false }
-        return true
+        Self.stepsAside(
+            appUsesOwnTouchBar: frontmostApplicationIdentifier.map(blacklistAppIdentifiers.contains) ?? false,
+            typing: TypingWatcher.shared.isTyping,
+            barHasButtonsForApp: barHasButtonsForFrontmostApp
+        )
+    }
+
+    /// Typing makes way for the typing suggestions, except in an app the bar has its own buttons for: those
+    /// buttons are for the moment you type (B I U in Word) or are shortcuts that only look like typing
+    /// (J K L in a video editor).
+    static func stepsAside(appUsesOwnTouchBar: Bool, typing: Bool, barHasButtonsForApp: Bool) -> Bool {
+        if appUsesOwnTouchBar { return true }
+        return typing && !barHasButtonsForApp
     }
 
     /// Whether some item of the bar is meant only for the front app (its `matchAppId` matches it).

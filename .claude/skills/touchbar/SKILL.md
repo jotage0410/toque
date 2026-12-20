@@ -29,14 +29,16 @@ pgrep -x Toque >/dev/null && echo running; ls -d /Applications/Toque.app 2>/dev/
 
 ## 2. What is the bar for?
 
-If the request is vague, ask one question: what they do all day and in which apps, and a look they like.
-"Something cool" is enough to start: pick a preset and a theme, show it, then adjust.
+If the request says neither what the bar is for (apps, tasks) nor a look, ask one question: what they do
+all day and in which apps, and a look they like. "Something cool" is enough to start: pick a preset and a
+theme, show it, then adjust. Keep their current theme unless they asked for a new look.
 
 Start from the preset closest to the request, keep what they asked for and drop the rest (a video
 *editing* bar does not need the streaming buttons of `video`). Keep what they rely on from their current
-bar, such as Esc and volume. When it does not all fit, cut in this order: what they did not ask for, then
-what the system's own Control Strip already gives (brightness, battery), then labels (an icon alone is
-narrower). Two presets can be joined: take the items you need from each.
+bar, such as Esc, volume and brightness: Toque covers the whole Touch Bar, so it is the only place left
+for them. When it does not all fit, cut in this order: what they did not ask for, then what the menu bar
+already shows (battery), then labels (an icon alone is narrower). Two presets can be joined: take the items
+you need from each.
 
 Write the bar's titles and Ask Claude prompts in the person's language, not the preset's.
 
@@ -58,11 +60,18 @@ Write the bar's titles and Ask Claude prompts in the person's language, not the 
 liquid-glass-light, midnight, minimal, native, neon, palco, palco-night, paper and rgb. The other twenty
 are files in this clone's `examples/themes/`; to use one, copy it into the support folder's `themes/`
 first. A `use` that names a theme that is neither built in nor in `themes/` is ignored without an error, so
-the bar keeps the plain look. Pictures: `docs/gallery.md` (themes), `docs/templates.md` (presets).
+the bar keeps the plain look. `use` is the file name without `.json`, not the theme's `name`. Copies from
+the clone keep their `$schema` as it is. Pictures: `docs/gallery.md` (themes), `docs/templates.md`
+(presets).
+
+For a look in words: *clean* or *minimal*: minimal, hairline, minimal-light, paper; *like Apple's*: native,
+native-glass, classic; *dark*: midnight, graphite, native-night; *glass*: liquid-glass, frost; *warm or
+paper*: vellum, porcelain, paper; *fun*: palco, elastica, neon, synthwave; *gamer*: rgb, led-strip.
 
 A theme picked in the menu bar icon wins over the bar's `use`. Check with
 `defaults read io.github.jotage0410.Toque io.github.jotage0410.toque.settings.themeOverride` (an error
-means none); after writing the bar, `open -g "toque://theme?use=preset"` hands the choice back to it.
+means none). When they asked for a new look, `open -g "toque://theme?use=preset"` after writing hands the
+choice back to the bar; otherwise leave their menu choice alone.
 
 ## 3. Back up, then write
 
@@ -93,7 +102,8 @@ Back up a theme file the same way before you change one that is already there.
 - `align` is `left`, `center` or `right`; `width` is in points. The bar is about 1000 pt wide. Items without
   a `width` take the room their content needs (count about 60 pt each), and there are a few points between
   items; keep the total under about 900 so nothing is cut. The `palco` item is the exception: it takes at
-  least 200 pt and stretches to fill whatever is left in the middle.
+  least 200 pt and stretches to fill whatever is left in the middle. Buttons for different apps never show
+  together, so count the widest app's set plus what is always there.
 - Icons are SF Symbols (`"image": {"systemName": "…"}`) or a file (`"image": {"filePath": "~/x.png"}`).
   A name that does not exist draws no icon, so check the capture.
 - **One action on the item itself:** `"action"` with its keys, run by a tap. `keyCombo` takes `keycode` and
@@ -101,14 +111,31 @@ Back up a theme file the same way before you change one that is already there.
   (`url`), `shellScript` (`executablePath`, `shellArguments`), `appleScript` and `shortcut` (the name of a
   Shortcuts shortcut). **Several actions or other gestures:** an `"actions"` array of
   `{"trigger": "singleTap" | "doubleTap" | "tripleTap" | "longTap", "action": …}`.
-- **Key codes** are physical key positions on a US layout: a 0, s 1, d 2, f 3, h 4, g 5, z 6, x 7, c 8, v 9,
+- **Key codes** are physical key positions on a US layout, so letters, numbers, arrows, return, tab, space
+  and esc are safe everywhere, but punctuation keys (`[ ] ; ' , . / - =`) land elsewhere on other layouts
+  (Brazilian ABNT2, European ones). Their layout:
+  `defaults read com.apple.HIToolbox AppleSelectedInputSources | grep -i 'layout name'`. Off a US layout,
+  prefer a shortcut without punctuation. The codes: a 0, s 1, d 2, f 3, h 4, g 5, z 6, x 7, c 8, v 9,
   b 11, q 12, w 13, e 14, r 15, y 16, t 17, 1 18, 2 19, 3 20, 4 21, 6 22, 5 23, = 24, 9 25, 7 26, - 27, 8 28,
   0 29, ] 30, o 31, u 32, [ 33, i 34, p 35, return 36, l 37, j 38, ' 39, k 40, ; 41, \ 42, , 43, / 44, n 45,
   m 46, . 47, tab 48, space 49, ` 50, delete 51, esc 53, left 123, right 124, down 125, up 126.
 - **Buttons for one app** get a `matchAppId`: a regular expression searched anywhere in the front app's
   bundle identifier (`com\\.apple\\.FinalCut` in JSON, or simply `FinalCut`). They show only while that
   app is in front, so a letter key never types into another app. Find an app's identifier with
-  `osascript -e 'id of app "Final Cut Pro"'`. Look up the app's own shortcuts rather than guessing them.
+  `osascript -e 'id of app "Final Cut Pro"'`. If the app is not on this Mac: Word `com.microsoft.Word`,
+  Excel `com.microsoft.Excel`, PowerPoint `com.microsoft.Powerpoint`, VS Code `com.microsoft.VSCode`,
+  Chrome `com.google.Chrome`, Firefox `org.mozilla.firefox`, Safari `com.apple.Safari`, Spotify
+  `com.spotify.client`, Music `com.apple.Music`, Final Cut Pro `com.apple.FinalCut`, Xcode
+  `com.apple.dt.Xcode`, Figma `com.figma.Desktop`, Slack `com.tinyspeck.slackmacgap`, Zoom `us.zoom.xos`,
+  Notion `notion.id`, Pages, Keynote and Numbers `com.apple.iWork.Pages` (`.Keynote`, `.Numbers`), WhatsApp
+  `net.whatsapp.WhatsApp`, Telegram `ru.keepcoder.Telegram`, Discord `com.hnc.Discord`, Obsidian
+  `md.obsidian`. Take shortcuts from the app's own help or its vendor's shortcut page; leave out one you
+  cannot confirm.
+- **Buttons for one app stay while the person types in it.** Elsewhere Toque makes way for the typing
+  suggestions whenever a text field has the focus, so a button meant for writing (B I U, a footnote) only
+  works inside an app it is scoped to.
+- **Music:** the `music` item follows the first player running (Music before Spotify) and is blank when
+  nothing plays. Tell them macOS asks once whether Toque may control the player.
 - Scripts run with the person's rights: write only what they asked for and tell them what each one runs.
 - **Live values:** a `channel` item, filled by `toque set <id> …` or `toque://set?id=…` from any script
   (`docs/integrations.md`, `examples/scripts`). Claude Code status: `{"type": "claudeCode"}`; its hooks
@@ -152,19 +179,22 @@ will: text cut off, missing icons, poor contrast, too crowded, the wrong theme, 
 **unknown** (a `type` Toque does not know). Fix and look again.
 
 **Buttons with a `matchAppId` are hidden in the capture**, because the app in front is yours, not theirs.
-To check them without opening the app, apply a copy of the bar without the `matchAppId` lines, capture,
-then put the real file back and reload:
+Check them one app at a time, without opening the app: keep the real file aside, write a temporary
+`items.json` where that app's items lose their `matchAppId` and the other apps' items are left out, apply,
+capture, and put the real file back even if something failed (the backup from step 3 is the safety net):
 
 ```bash
 cd ~/Library/Application\ Support/Toque
 cp items.json "$TMPDIR/items-real.json"
-sed -E 's/, *"matchAppId": *"[^"]*"//' "$TMPDIR/items-real.json" > items.json
+# write the temporary items.json for one app here, then:
 open -g "toque://reload"; caffeinate -u -t 2 & sleep 1.5; screencapture -b -x "$TMPDIR/toque-app.png"
 cp "$TMPDIR/items-real.json" items.json; open -g "toque://reload"
 ```
 
 When it looks right, show them the picture if your client can show files, and describe the bar in one line,
-in their app and in the others.
+in their app and in the others. Toque's menus are in the Mac's language (English, Português, 简体中文):
+name a menu item in theirs, for example *Sugestões de digitação ao digitar* for *Typing suggestions while
+typing*.
 
 - **The capture is black:** the Touch Bar is asleep, or the screen is locked (only the person can unlock
   it; ask them to touch the keyboard and try again). Otherwise Toque stepped aside, either because a text

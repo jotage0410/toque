@@ -26,9 +26,6 @@ final class TypingWatcher {
     /// True while Toque should step aside for typing.
     var isTyping: Bool { typing && !heldBack }
 
-    /// True while typing is judged from the rhythm of the keys, because the focus cannot be read.
-    var isGuessingFromKeys: Bool { keyPoll != nil }
-
     private var typing = false
     /// The user brought the bar back from the Control Strip while typing: it stays until the focus moves.
     private var heldBack = false

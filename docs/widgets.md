@@ -316,6 +316,11 @@ A group can also be closed with this button:
 
 #### `music`
 
+> The song playing, with the player's icon. Tap: play or pause; double tap: previous; long press: next. It
+> follows the first player that is running, in this order: Music, iTunes, Spotify, VOX, Chrome, Safari (so an
+> open Music app wins over Spotify), and is blank when nothing plays. The first time, macOS asks whether
+> Toque may control that player.
+
 ```js
 {
   "type": "music",

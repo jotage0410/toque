@@ -11,8 +11,8 @@ All notable changes to Toque are written here. The format follows
   the bar, a theme or a character, apply it and look at the real Touch Bar. `AGENTS.md` points other coding
   agents to the same steps.
 - `./build.sh install`: a Release build for this Mac, copied to Applications and opened.
-- A cat in `examples/characters/cat.json`, and a capture in the README of the bar a fresh Claude made from
-  one sentence.
+- The README and the site show the real bar a fresh Claude made from one sentence.
+- A cat in `examples/characters/cat.json`, ready to use.
 
 ### Changed
 - `toque://reload` and `toque://theme` bring the bar back if it had stepped aside for typing, so a change
@@ -21,8 +21,8 @@ All notable changes to Toque are written here. The format follows
   brightness, instead of losing them.
 - The character docs give the size on the bar, line widths, drawing order and a full example with shoes
   and every eye; the `palco` item is documented as working with any motion, so a theme keeps its outlines.
-- When typing is judged from the rhythm of the keys, the bar stays in an app it has its own buttons for, so
-  J K L in a video editor no longer hide it.
+- The bar stays while you type in an app it has its own buttons for: B I U in Word work while you write,
+  and J K L in a video editor no longer hide it. Elsewhere it still makes way for the typing suggestions.
 - `docs/widgets.md` is Toque's reference now: MTMR's install steps, links and tracking pixel are gone, and
   it documents `keyCombo`, `shortcut`, actions written on the item, key codes and how `matchAppId` matches.
 

@@ -47,6 +47,16 @@ final class TouchBarVisibilityTests: XCTestCase {
         XCTAssertTrue(TypingWatcher.isTextInput(role: "AXGroup", subrole: nil) { true }, "a rich editor with an editable value")
     }
 
+    func testTypingStepsAsideExceptInAnAppTheBarHasButtonsFor() {
+        XCTAssertTrue(TouchBarController.stepsAside(appUsesOwnTouchBar: false, typing: true, barHasButtonsForApp: false),
+                      "typing in an app without buttons of its own: make way for the suggestions")
+        XCTAssertFalse(TouchBarController.stepsAside(appUsesOwnTouchBar: false, typing: true, barHasButtonsForApp: true),
+                       "typing in Word with B I U on the bar: the bar stays")
+        XCTAssertFalse(TouchBarController.stepsAside(appUsesOwnTouchBar: false, typing: false, barHasButtonsForApp: false))
+        XCTAssertTrue(TouchBarController.stepsAside(appUsesOwnTouchBar: true, typing: false, barHasButtonsForApp: true),
+                      "an app set to use its own Touch Bar always gets it")
+    }
+
     func testMatchAppIdIsSearchedAnywhereInTheBundleIdentifier() {
         XCTAssertTrue(TouchBarController.appId("com.apple.FinalCut", matches: "FinalCut"))
         XCTAssertTrue(TouchBarController.appId("com.apple.FinalCutTrial", matches: #"com\.apple\.FinalCut"#))

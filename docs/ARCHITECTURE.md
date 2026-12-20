@@ -55,7 +55,7 @@ CoreAudio callbacks.
 | `SupportNSTouchBar.swift`, `CBridge/TouchBarPrivateApi*.h` | | private presentation calls: system-modal bar, Control Strip button |
 | `HapticFeedback.swift`, `KeyPress.swift`, `CBridge/TouchBarSupport.m` | | haptic actuator, key presses and combinations, media and brightness keys |
 | `IconLibrary.swift` | | bundled icons, tinted for the bar |
-| `Localization.swift`, `*.lproj` | | `L10n`: English and Simplified Chinese, language switch at run time |
+| `Localization.swift`, `*.lproj` | | `L10n`: English, Brazilian Portuguese and Simplified Chinese, language switch at run time |
 | `AppSettings.swift` | | settings in `UserDefaults` (`io.github.jotage0410.toque.*`) |
 
 ## Launch
