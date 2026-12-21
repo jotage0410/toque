@@ -660,3 +660,7 @@
 "Sort" = "排序";
 "Current Song" = "当前歌曲";
 "Mini Player" = "迷你播放器";
+
+/* Pomodoro notifications */
+"Time to rest your mind." = "该让大脑休息一下了。";
+"Time to get back to work." = "该回去工作了。";

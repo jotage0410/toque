@@ -108,7 +108,9 @@ class PomodoroBarItem: CustomButtonTouchBarItem, Widget {
         let center = UNUserNotificationCenter.current()
         let content = UNMutableNotificationContent()
         content.title = "Pomodoro"
-        content.body = isWork ? "it's time to rest your mind!" : "It's time to work!"
+        content.body = isWork
+            ? NSLocalizedString("Time to rest your mind.", bundle: L10n.bundle, comment: "Pomodoro: the notification when work time ends")
+            : NSLocalizedString("Time to get back to work.", bundle: L10n.bundle, comment: "Pomodoro: the notification when rest time ends")
         center.requestAuthorization(options: [.alert]) { granted, _ in
             guard granted else { return }
             center.add(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil))

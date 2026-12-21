@@ -660,3 +660,7 @@
 "Sort" = "Sort";
 "Current Song" = "Current Song";
 "Mini Player" = "Mini Player";
+
+/* Pomodoro notifications */
+"Time to rest your mind." = "Time to rest your mind.";
+"Time to get back to work." = "Time to get back to work.";
