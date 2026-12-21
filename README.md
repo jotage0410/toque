@@ -210,8 +210,9 @@ have, with no tools and no saved session, so there is no API key to manage. Deta
 
 ## Contributing
 
-Bug reports, themes and widgets are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the
-[roadmap](ROADMAP.md). A new theme is a single JSON file and a capture; the
+Show the bar you made in [Show and tell](https://github.com/jotage0410/toque/discussions/categories/show-and-tell)
+and ask in [Q&A](https://github.com/jotage0410/toque/discussions/categories/q-a). Bug reports, themes and
+widgets are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the [roadmap](ROADMAP.md). A new theme is a single JSON file and a capture; the
 [theme submission](.github/ISSUE_TEMPLATE/theme_submission.yml) form takes it from there. Please read the
 [Code of Conduct](CODE_OF_CONDUCT.md), and report security problems privately as described in
 [SECURITY.md](SECURITY.md). How decisions are made: [GOVERNANCE.md](GOVERNANCE.md).

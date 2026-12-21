@@ -3,6 +3,12 @@ contact_links:
   - name: Questions and first steps
     url: https://github.com/jotage0410/toque/blob/main/docs/faq.md
     about: Gatekeeper, Accessibility, moving from MTMR, where files live. Most questions are answered here.
+  - name: Ask the community
+    url: https://github.com/jotage0410/toque/discussions/categories/q-a
+    about: A question the FAQ does not answer.
+  - name: Show your bar
+    url: https://github.com/jotage0410/toque/discussions/categories/show-and-tell
+    about: Share a capture of the bar you made.
   - name: Security problem
     url: https://github.com/jotage0410/toque/security/advisories/new
     about: Report it privately, please.

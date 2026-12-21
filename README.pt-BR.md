@@ -211,8 +211,9 @@ A documentação técnica está em inglês.
 
 ## Contribuir
 
-Relatos de defeito, temas e widgets são bem-vindos: veja [CONTRIBUTING.md](CONTRIBUTING.md) e os
-[planos](ROADMAP.md). Um tema novo é um arquivo JSON e uma captura; o formulário de
+Mostre a barra que você fez em [Show and tell](https://github.com/jotage0410/toque/discussions/categories/show-and-tell)
+e pergunte em [Q&A](https://github.com/jotage0410/toque/discussions/categories/q-a). Relatos de defeito, temas
+e widgets são bem-vindos: veja [CONTRIBUTING.md](CONTRIBUTING.md) e os [planos](ROADMAP.md). Um tema novo é um arquivo JSON e uma captura; o formulário de
 [envio de tema](.github/ISSUE_TEMPLATE/theme_submission.yml) cuida do resto. Leia o
 [Código de Conduta](CODE_OF_CONDUCT.md) e informe problemas de segurança em particular, como diz o
 [SECURITY.md](SECURITY.md). Como as decisões são tomadas: [GOVERNANCE.md](GOVERNANCE.md).
