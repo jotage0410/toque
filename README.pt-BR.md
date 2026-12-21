@@ -96,6 +96,8 @@ O Toque deixa ela com a sua cara:
   no Obsidian; microfone, câmera, compartilhar tela e levantar a mão no Zoom e no Teams; apresentar, slides e
   comentários no Keynote; linhas, colunas, ordenar e filtrar no Numbers; volume e MiniPlayer no Música, com o
   visual do resto da barra em vez da barra padrão.
+- **Uma segunda barra no ⌥.** Marque itens com `"holding": "option"` e eles tomam a barra enquanto você
+  segura ⌥ (ou ⌘, ⌃, ⇧); solte e a sua barra volta. Um ⌘C rápido, ou ⇧ segurado para uma maiúscula, não mexe nela.
 - **Sem Touch Bar? Ela mora na tela.** Aperte ⌃⌥⌘T e a mesma barra flutua acima do Dock, em qualquer Mac,
   com o seu tema e os seus botões.
 - **Começa em um minuto.** Uma janela de boas-vindas pede a única permissão necessária, oferece uma barra

@@ -95,6 +95,8 @@ Toque makes it yours:
   Reminders; favorite, rotate, edit and crop in Photos; the palette, links and graph in Obsidian; mute, video,
   share and raise hand in Zoom and Teams; play, the slides and comments in Keynote; rows, columns, sort and
   filter in Numbers; volume and the MiniPlayer in Music, drawn like the rest of your bar instead of the stock one.
+- **A second bar under ⌥.** Mark items `"holding": "option"` and they take the bar while you hold ⌥ (or ⌘,
+  ⌃, ⇧), and your bar comes back when you let go. A quick ⌘C, or ⇧ held to type a capital, leaves it alone.
 - **No Touch Bar? It lives on your screen.** Press ⌃⌥⌘T and the same bar floats above the Dock, on any
   Mac, with your theme and your buttons.
 - **Starts in a minute.** A welcome window asks for the one permission it needs, offers a starting bar
