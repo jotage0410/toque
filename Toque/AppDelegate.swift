@@ -294,7 +294,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         let whileTyping = whileTypingMenuItem()
 
-        let appBars = NSMenuItem(title: NSLocalizedString("Chrome, Safari and Finder in my theme", bundle: L10n.bundle, comment: "Status menu: Toque draws these apps' buttons in the bar's theme"), action: #selector(toggleAppBars(_:)), keyEquivalent: "")
+        let appBars = NSMenuItem(title: NSLocalizedString("Apps in my theme", bundle: L10n.bundle, comment: "Status menu: Toque draws the buttons of Chrome, Safari, Finder, Mail and Notes in the bar's theme"), action: #selector(toggleAppBars(_:)), keyEquivalent: "")
         appBars.state = AppSettings.appBars ? .on : .off
 
         let hideControlStrip = NSMenuItem(title: NSLocalizedString("Hide Control Strip", bundle: L10n.bundle, comment: "Status menu"), action: #selector(toggleControlStrip(_:)), keyEquivalent: "T")

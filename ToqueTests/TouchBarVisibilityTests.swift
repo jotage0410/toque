@@ -192,6 +192,8 @@ final class TouchBarVisibilityTests: XCTestCase {
         XCTAssertEqual(AppBars.bar(for: "com.apple.Safari")?.name, "browser")
         XCTAssertEqual(AppBars.bar(for: "com.brave.Browser")?.name, "browser", "browsers built on Chrome read the same way")
         XCTAssertEqual(AppBars.bar(for: "com.apple.finder")?.name, "finder")
+        XCTAssertEqual(AppBars.bar(for: "com.apple.mail")?.name, "mail")
+        XCTAssertEqual(AppBars.bar(for: "com.apple.Notes")?.name, "notes")
         XCTAssertNil(AppBars.bar(for: "com.apple.dt.Xcode"))
         XCTAssertNil(AppBars.bar(for: "org.mozilla.firefox"), "no AppleScript for its tabs: it keeps Toque's middle")
     }
@@ -204,7 +206,7 @@ final class TouchBarVisibilityTests: XCTestCase {
         XCTAssertNil(bar(enabled: false), "turned off in the menu")
         XCTAssertNil(bar(preset: true), "the preset has its own buttons for the app (matchAppId)")
         XCTAssertNil(bar(typing: true), "typing in the address bar: the typing bar")
-        XCTAssertNil(bar("com.apple.Notes"))
+        XCTAssertNil(bar("com.apple.TextEdit"))
         XCTAssertNil(bar(nil))
         XCTAssertTrue(TouchBarController.givesWayToAppBar(centered: true, appBarUp: true), "the palco waits")
         XCTAssertFalse(TouchBarController.givesWayToAppBar(centered: false, appBarUp: true), "esc and the right side stay")

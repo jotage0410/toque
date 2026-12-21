@@ -91,8 +91,8 @@ the bar becomes an emoji button and the words macOS suggests, in your theme; the
 ([the typing bar](widgets.md#the-typing-bar)). *While typing* in the menu switches to Apple's own
 suggestions (Toque steps aside until you leave the field; tap its button in the Control Strip to bring it
 back) or keeps the bar as it is. The typing bar needs the Accessibility permission; without it Toque uses
-Apple's suggestions. Chrome, Safari and Finder get their buttons in your theme too: back, forward, reload
-and the tabs, or views and a new folder ([bars for apps](widgets.md#bars-for-apps)). For any other app's own
+Apple's suggestions. Chrome, Safari, Finder, Mail and Notes get their buttons in your theme too: back,
+forward, reload and the tabs, views and a new folder, reply and archive, checklists ([bars for apps](widgets.md#bars-for-apps)). For any other app's own
 buttons, *Use …'s own Touch Bar* gives that app its stock bar.
 
 With the Accessibility permission Toque asks the app where the focus is (a text field, never its text);

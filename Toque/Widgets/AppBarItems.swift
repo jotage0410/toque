@@ -2,7 +2,7 @@
 //  AppBarItems.swift
 //  Toque
 //
-//  The app's bar, in the theme: while Chrome, Safari or Finder is in front, the middle of the bar becomes that
+//  The app's bar, in the theme: while Chrome, Safari, Finder, Mail or Notes is in front, the middle of the bar becomes that
 //  app's buttons drawn like the rest of the bar, instead of Toque's own middle or the app's stock bar.
 //  Esc and everything on the left and right stay. A preset with its own buttons for the app (`matchAppId`)
 //  keeps them instead; "Use …'s own Touch Bar" still gives the app its stock bar.
@@ -368,6 +368,32 @@ enum AppBars {
              button("folder-plus", "new") { KeyLayout.press("n", ["command", "shift"], usKey: 45) },
              button("trash", "trash") { GenericKeyCombo(keyCode: 51, modifiers: ["command"]).send() }]
         }),
+        // Shortcuts as Apple lists them in Mail's and Notes' help (Keyboard shortcuts in Mail / Notes on Mac).
+        AppBar(name: "mail", matches: { $0 == "com.apple.mail" }, items: {
+            [button("compose", "new") { KeyLayout.press("n", ["command"], usKey: 45) },
+             button("reply", "reply") { KeyLayout.press("r", ["command"], usKey: 15) },
+             button("reply-all", "all") { KeyLayout.press("r", ["command", "shift"], usKey: 15) },
+             button("forward", "fwd") { KeyLayout.press("f", ["command", "shift"], usKey: 3) },
+             button("archive", "archive") { KeyLayout.press("a", ["command", "control"], usKey: 0) },
+             button("mail", "unread") { KeyLayout.press("u", ["command", "shift"], usKey: 32) },
+             button("download", "get mail") { KeyLayout.press("n", ["command", "shift"], usKey: 45) }]
+        }),
+        AppBar(name: "notes", matches: { $0 == "com.apple.Notes" }, items: {
+            [button("compose", "new") { KeyLayout.press("n", ["command"], usKey: 45) },
+             text(NSLocalizedString("Title", bundle: L10n.bundle, comment: "Notes bar: the Title style")) {
+                 KeyLayout.press("t", ["command", "shift"], usKey: 17)
+             },
+             text(NSLocalizedString("Heading", bundle: L10n.bundle, comment: "Notes bar: the Heading style")) {
+                 KeyLayout.press("h", ["command", "shift"], usKey: 4)
+             },
+             text(NSLocalizedString("Body", bundle: L10n.bundle, comment: "Notes bar: the Body style")) {
+                 KeyLayout.press("b", ["command", "shift"], usKey: 11)
+             },
+             button("checklist", "checklist") { KeyLayout.press("l", ["command", "shift"], usKey: 37) },
+             button("table", "table") { KeyLayout.press("t", ["command", "option"], usKey: 17) },
+             button("paperclip", "attach") { KeyLayout.press("a", ["command", "shift"], usKey: 0) },
+             button("magnifier", "search") { KeyLayout.press("f", ["command", "option"], usKey: 3) }]
+        }),
     ]
 
     static func bar(for bundleIdentifier: String) -> AppBar? {
@@ -399,6 +425,11 @@ enum AppBars {
 
     private static func forward() -> BarItemDefinition {
         button("arrow-right", ">") { KeyLayout.press("]", ["command"], usKey: 30) }
+    }
+
+    private static func text(_ title: String, _ press: @escaping () -> Void) -> BarItemDefinition {
+        BarItemDefinition(type: .staticButton(title: title), actions: [Action(trigger: .singleTap, value: .custom(closure: press))],
+                          action: .none, legacyLongAction: .none, additionalParameters: [.align: .align(.center)])
     }
 
     private static func button(_ icon: String, _ fallback: String, _ press: @escaping () -> Void) -> BarItemDefinition {

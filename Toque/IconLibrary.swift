@@ -126,6 +126,14 @@ enum IconLibrary {
         IconInfo("folder-plus", "New Folder", .general),
         IconInfo("list", "List", .general),
         IconInfo("columns", "Columns", .general),
+        IconInfo("compose", "Compose", .general),
+        IconInfo("reply", "Reply", .general),
+        IconInfo("reply-all", "Reply All", .general),
+        IconInfo("forward", "Forward", .general),
+        IconInfo("archive", "Archive", .general),
+        IconInfo("checklist", "Checklist", .general),
+        IconInfo("table", "Table", .general),
+        IconInfo("paperclip", "Attach", .general),
     ]
 
     private static let byName: [String: IconInfo] = Dictionary(uniqueKeysWithValues: all.map { ($0.name, $0) })

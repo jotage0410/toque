@@ -23,8 +23,10 @@
 "Suggestions and emoji in my theme" = "用我的主题显示建议和表情";
 "Apple's suggestions" = "Apple 的输入建议";
 "Keep my bar as it is" = "保持我的触控栏不变";
-"Chrome, Safari and Finder in my theme" = "Chrome、Safari 和 Finder 使用我的主题";
+"Apps in my theme" = "应用使用我的主题";
 "Search or type a URL" = "搜索或输入网址";
+"Heading" = "小标题";
+"Body" = "正文";
 "Allow Accessibility to use it…" = "允许辅助功能以使用…";
 "Start at login" = "登录时启动";
 "Volume/Brightness gestures" = "音量/亮度手势";

@@ -88,8 +88,9 @@ Toque makes it yours:
   suggests and an emoji button, drawn like the rest of your bar; tap a word to write it. Prefer Apple's
   suggestions? *While typing* in the menu. Apps that you prefer with their own Touch Bar can keep it:
   *Use Chrome's own Touch Bar*.
-- **Chrome, Safari and Finder, in your theme too.** Back, forward, reload and your tabs in the browser;
-  views, Quick Look and a new folder in Finder, drawn like the rest of your bar instead of the stock one.
+- **Chrome, Safari, Finder, Mail and Notes, in your theme too.** Back, forward, reload and your tabs in the
+  browser; views and a new folder in Finder; reply and archive in Mail; checklists and styles in Notes, drawn
+  like the rest of your bar instead of the stock one.
 - **No Touch Bar? It lives on your screen.** Press ⌃⌥⌘T and the same bar floats above the Dock, on any
   Mac, with your theme and your buttons.
 - **Starts in a minute.** A welcome window asks for the one permission it needs, offers a starting bar

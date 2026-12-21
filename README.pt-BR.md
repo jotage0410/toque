@@ -88,9 +88,9 @@ O Toque deixa ela com a sua cara:
   sugere e um botão de emoji, com o mesmo visual do resto da barra; toque numa palavra para escrevê-la.
   Prefere as sugestões da Apple? *Ao digitar* no menu. O app que você prefere com a Touch Bar dele fica com
   ela: *Usar a Touch Bar do próprio Chrome*.
-- **Chrome, Safari e Finder também no seu tema.** Voltar, avançar, recarregar e as suas abas no navegador;
-  modos de visualização, Visualização Rápida e nova pasta no Finder, com o visual do resto da barra em vez
-  da barra padrão.
+- **Chrome, Safari, Finder, Mail e Notas também no seu tema.** Voltar, avançar, recarregar e as suas abas no
+  navegador; modos de visualização e nova pasta no Finder; responder e arquivar no Mail; checklist e estilos
+  no Notas, com o visual do resto da barra em vez da barra padrão.
 - **Sem Touch Bar? Ela mora na tela.** Aperte ⌃⌥⌘T e a mesma barra flutua acima do Dock, em qualquer Mac,
   com o seu tema e os seus botões.
 - **Começa em um minuto.** Uma janela de boas-vindas pede a única permissão necessária, oferece uma barra
