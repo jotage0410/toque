@@ -6,14 +6,16 @@ All notable changes to Toque are written here. The format follows
 ## [Unreleased]
 
 ### Added
-- **Bars for apps.** While Chrome, Safari, Finder, Mail, Notes, Calendar, Reminders, Photos, VS Code, Obsidian, Zoom or Teams is in front, the middle of the bar
-  becomes that app's buttons in your theme: back, forward, reload, the front window's tabs and a new tab in the
-  browser; views, Quick Look, a new folder and the trash in Finder; reply, forward and archive in Mail; the
-  text styles, checklist and table in Notes; the command palette, terminal, search and debugging in VS Code;
-  today, the views and a new event in Calendar; done, flag and indent in Reminders; favorite, rotate, edit and
-  crop in Photos; the palette, reading view, links and graph in Obsidian; mute, video, share and raise hand in
-  Zoom and Teams. Tap a tab to switch to it; the browser is asked for its tabs only while they are on the bar. The shortcuts work on any
-  keyboard layout. A preset's own buttons for the app win, and the menu turns the bars off.
+- **Bars for apps.** While Chrome, Safari, Finder, Mail, Notes, Calendar, Reminders, Photos, VS Code,
+  Obsidian, Zoom or Teams is in front, the middle of the bar becomes that app's buttons in your theme: back,
+  forward, reload, the front window's tabs and a new tab in the browser; views, Quick Look, a new folder and
+  the trash in Finder; reply, forward and archive in Mail; the text styles, checklist and table in Notes; the
+  command palette, terminal, search and debugging in VS Code; today, the views and a new event in Calendar;
+  done, flag and indent in Reminders; favorite, rotate, edit and crop in Photos; the palette, reading view,
+  links and graph in Obsidian; mute, video, share and raise hand in Zoom and Teams. Tap a tab to switch to
+  it. The browser is asked for its tabs only while they are on the bar, and one that takes more than three
+  seconds to answer keeps the tabs already shown instead of holding up other buttons. The shortcuts work on
+  any keyboard layout. A preset's own buttons for the app win, and the menu turns the bars off.
   `browserTabs` puts the tabs anywhere; `toque://app` shows an app's bar for a few seconds.
 - Shortcuts by the character they type: `{"action": "keyCombo", "key": "[", "modifiers": ["command"]}` is ⌘[
   on any keyboard layout, Brazilian and European ones included (a `keycode` is a US position). The editor
@@ -33,6 +35,9 @@ All notable changes to Toque are written here. The format follows
 - The README and the site show the real bar a fresh Claude made from one sentence.
 - On a Mac without a Touch Bar, the skill captures only the on-screen bar's window, not the whole screen.
 - A cat in `examples/characters/cat.json`, ready to use.
+- A README in Simplified Chinese (`README.zh-CN.md`).
+- How to add a bar for another app in `CONTRIBUTING.md`, with a *Bar for an app* request form.
+- Links to the Discussions: show your bar in Show and tell, ask in Q&A.
 
 ### Changed
 - `toque://reload` and `toque://theme` bring the bar back if it had stepped aside for typing, so a change
@@ -50,8 +55,8 @@ All notable changes to Toque are written here. The format follows
 
 ### Fixed
 - VoiceOver reads the name of every icon button on the bar ("Back", "Share Screen", "Raise Hand"); it read
-  nothing, because the coloured copy of the icon the button draws lost the icon's description.
-  The symbol, close and mute that the Palco theme draws as shapes of its own are named too, in the Mac's language.
+  nothing, because the coloured copy of the icon the button draws lost the icon's description. The symbol,
+  close and mute that the Palco theme draws as shapes of its own are named too, in the Mac's language.
 - Customize Touch Bar no longer offers a title, image, width, position or "only in app" for the theme item,
   which is never drawn.
 
