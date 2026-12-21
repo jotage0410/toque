@@ -228,21 +228,33 @@ class UpNextCalenderSource : IUpNextSource {
         changeObserver = NotificationCenter.default.addObserver(forName: .EKEventStoreChanged, object: eventStore, queue: .main) { [weak self] note in
             self?.handleUpdate(note: note)
         }
-        let authStatus = EKEventStore.authorizationStatus(for: .event)
-        if (authStatus != .authorized) {
-            eventStore.requestAccess(to: .event){ [weak self] granted, error in
-                guard let self else { return }
-                self.hasPermission = granted;
-                self.handleUpdate()
-                if(!granted) {
-                     NSLog("Error: Toque UpNextBarWidget not given calendar access.")
-                     return
-                 }
-            }
+        // Inherited from MTMR, the item only learned it could read the calendar in the answer to the request:
+        // from the second launch on there is no request, so it stayed blank for good (MTMR #390).
+        if Self.canRead(EKEventStore.authorizationStatus(for: .event)) {
+            hasPermission = true
+            handleUpdate()
         } else {
-            self.handleUpdate()
+            let answer: (Bool, Error?) -> Void = { [weak self] granted, _ in
+                DispatchQueue.main.async {
+                    guard let self else { return }
+                    self.hasPermission = granted
+                    self.handleUpdate()
+                    if !granted { NSLog("Toque: the upnext item was not given access to Calendar.") }
+                }
+            }
+            if #available(macOS 14.0, *) {
+                eventStore.requestFullAccessToEvents(completion: answer)
+            } else {
+                eventStore.requestAccess(to: .event, completion: answer)
+            }
         }
+    }
 
+    /// Whether the events can be read: full access (macOS 14 and later) or the older "authorized", the same
+    /// value. Write-only access, the other macOS 14 answer, cannot read them.
+    static func canRead(_ status: EKAuthorizationStatus) -> Bool {
+        if #available(macOS 14.0, *) { return status == .fullAccess }
+        return status == .authorized
     }
     public func handleUpdate() {
         self.handleUpdate(note: Notification(name: Notification.Name("refresh view")))

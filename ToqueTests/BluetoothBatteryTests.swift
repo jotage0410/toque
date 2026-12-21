@@ -1,4 +1,5 @@
 import XCTest
+import EventKit
 @testable import Toque
 
 final class BluetoothBatteryTests: XCTestCase {
@@ -291,5 +292,19 @@ final class WidgetInputTests: XCTestCase {
         XCTAssertEqual(zero, ItemType.shortestRefresh)
         XCTAssertEqual(negative, ItemType.shortestRefresh)
         XCTAssertEqual(three, 3, "a sensible value is kept")
+    }
+}
+
+final class UpNextPermissionTests: XCTestCase {
+    /// MTMR #390: once Calendar access was granted, the item asked no more and stayed blank on every launch after.
+    func testAnAppAlreadyAllowedReadsTheCalendarWithoutAskingAgain() {
+        if #available(macOS 14.0, *) {
+            XCTAssertTrue(UpNextCalenderSource.canRead(.fullAccess))
+            XCTAssertFalse(UpNextCalenderSource.canRead(.writeOnly), "write-only access cannot read events")
+        }
+        XCTAssertTrue(UpNextCalenderSource.canRead(EKAuthorizationStatus(rawValue: 3)!), "the old authorized, the same value")
+        XCTAssertFalse(UpNextCalenderSource.canRead(.notDetermined))
+        XCTAssertFalse(UpNextCalenderSource.canRead(.denied))
+        XCTAssertFalse(UpNextCalenderSource.canRead(.restricted))
     }
 }

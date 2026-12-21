@@ -76,6 +76,9 @@ All notable changes to Toque are written here. The format follows
   an empty weather list, no icon) or, on macOS 12 and 13, when the preset's currency, units or key has a
   stray space. `"maxToShow": 0` in the calendar item shows one event instead of stopping Toque.
 - A `"refreshInterval"` of 0 or less no longer runs the item's timer or script in a loop: it is read as 0.25 s.
+- The calendar item (`upnext`) shows your events again after the first launch. It learned it could read the
+  calendar only from the answer to the permission request, so once access was granted it stayed blank on every
+  launch after (MTMR #390). On macOS 14 and later it asks for full access, the only kind that reads events.
 - Customize Touch Bar no longer offers a title, image, width, position or "only in app" for the theme item,
   which is never drawn.
 
