@@ -308,3 +308,53 @@ final class UpNextPermissionTests: XCTestCase {
         XCTAssertFalse(UpNextCalenderSource.canRead(.restricted))
     }
 }
+
+/// A channel without a placeholder is on the bar only while it has a value (MTMR #36, "show an item when...").
+final class ChannelVisibilityTests: XCTestCase {
+    private var folder: URL!
+
+    override func setUpWithError() throws {
+        folder = FileManager.default.temporaryDirectory.appendingPathComponent("toque-channels-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    }
+
+    override func tearDownWithError() throws {
+        try? FileManager.default.removeItem(at: folder)
+    }
+
+    private func settle() { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
+
+    func testAChannelWithoutAPlaceholderShowsOnlyWhileItHasAValue() {
+        let channels = Channels(folder: folder)
+        let item = ChannelBarItem(identifier: .init("vpn-test"), channel: "vpn", placeholder: "", channels: channels)
+        settle()
+        XCTAssertTrue(item.hidesEmptyOutput, "nothing set yet: off the bar")
+
+        channels.set("vpn", ["title": "VPN", "icon": "lock.fill"])
+        settle()
+        XCTAssertFalse(item.hidesEmptyOutput)
+        XCTAssertEqual(item.title, "VPN")
+
+        channels.clear("vpn")
+        settle()
+        XCTAssertTrue(item.hidesEmptyOutput, "toque clear takes it away again")
+    }
+
+    func testAChannelWithAPlaceholderStaysOnTheBar() {
+        let channels = Channels(folder: folder)
+        let item = ChannelBarItem(identifier: .init("deploy-test"), channel: "deploy", placeholder: "deploy", channels: channels)
+        settle()
+        XCTAssertFalse(item.hidesEmptyOutput)
+        XCTAssertEqual(item.title, "deploy")
+    }
+
+    func testAnExpiredValueTakesTheItemAway() {
+        let channels = Channels(folder: folder)
+        let item = ChannelBarItem(identifier: .init("toast-test"), channel: "toast", placeholder: "", channels: channels)
+        channels.set("toast", ["title": "Saved", "expires": 0.1])
+        settle()
+        XCTAssertFalse(item.hidesEmptyOutput)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+        XCTAssertTrue(item.hidesEmptyOutput)
+    }
+}

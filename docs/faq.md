@@ -106,6 +106,28 @@ for the text you are writing, and J K L in a video editor are shortcuts, not tex
 An app you always want with its own Touch Bar can keep it: with that app in front, choose *Use (app)'s own
 Touch Bar* in the menu.
 
+### Can an item change the moment something happens, instead of every few seconds?
+
+Yes, with a [channel](integrations.md#channels): whatever knows the moment writes the value, and the bar
+shows it within a second, without a `refreshInterval` polling in the background. For the number of the
+current Space with yabai, for example (its signals do not read your `PATH`, hence the full path):
+
+```sh
+yabai -m signal --add event=space_changed \
+  action='"$HOME/Library/Application Support/Toque/bin/toque" set space "$(yabai -m query --spaces --space | jq .index)"'
+```
+
+```json
+{ "type": "channel", "id": "space", "title": "–", "align": "left", "width": 48 }
+```
+
+### Can an item show only while something is true?
+
+Two ways. A `shellScriptTitledButton` or `appleScriptTitledButton` whose script prints nothing leaves the
+bar until it prints something again. And a `channel` item without a `title` is there only while its channel
+has a value: a script runs `toque set vpn VPN --icon lock.fill` when the VPN connects and `toque clear vpn`
+when it drops.
+
 ### Does the Palco theme drain the battery?
 
 Animated themes cost a little energy, and Palco is the most animated. If you notice it on battery, switch

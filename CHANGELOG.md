@@ -11,6 +11,10 @@ All notable changes to Toque are written here. The format follows
   stays in every layer. A quick shortcut, or a hold that types or clicks, never brings the layer up. Customize
   Touch Bar offers it under *While holding* and marks those items in the preview; `toque://holding?key=option`
   shows the layer without holding the key. The `everyday` example has a ⌥ layer. Asked for in MTMR #131.
+- **Items that show only while something is true.** A `channel` item without a `title` is on the bar only
+  while its channel has a value (`toque set` brings it, `toque clear` or `expires` takes it away); before, a
+  cleared channel left an empty button. The FAQ shows this and how to update an item the moment something
+  happens instead of polling. MTMR #36 and #328.
 - **`space` item.** An empty gap, 16 points or its `width`, that keeps a button such as Sleep away from its
   neighbours so it is not touched by accident; in Customize Touch Bar under Groups & Gestures. MTMR #69.
 - **Bars for apps.** While Chrome, Safari, Finder, Mail, Notes, Calendar, Reminders, Photos, VS Code,

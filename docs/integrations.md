@@ -13,7 +13,9 @@ shows it and updates within a second of any change:
 { "type": "channel", "id": "deploy", "title": "deploy", "align": "left", "width": 180 }
 ```
 
-`title` is the placeholder shown while the channel is empty. The file can hold:
+`title` is the placeholder shown while the channel is empty. Without a `title` the item is on the bar only
+while the channel has a value: `toque set vpn VPN --icon lock.fill` brings it, `toque clear vpn` (or
+`expires`) takes it away. The file can hold:
 
 | Key | Meaning |
 | --- | --- |
@@ -22,7 +24,7 @@ shows it and updates within a second of any change:
 | `color`, `background` | `#RRGGBB` or `#RRGGBBAA` |
 | `state` | `idle`, `busy` (breathes), `attention` (blinks three times and taps your finger), `done` (a small bounce) |
 | `progress` | 0 to 1 |
-| `expires` | seconds after the last change; then the item goes back to its placeholder |
+| `expires` | seconds after the last change; then the item goes back to its placeholder, or off the bar without one |
 | `open` | a URL, a file path or an app bundle id to open on tap |
 
 Any language can write it — the file is the API. Write to a temporary file and rename it, so the bar never

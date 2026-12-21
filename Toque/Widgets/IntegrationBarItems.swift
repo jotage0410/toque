@@ -37,7 +37,13 @@ final class Channels {
     /// Posted on the main queue with the channel id as object ("deploy", "claude-code/<session>").
     static let changed = Notification.Name("io.github.jotage0410.toque.channelChanged")
 
-    var folder: URL { URL(fileURLWithPath: appSupportDirectory).appendingPathComponent("channels", isDirectory: true) }
+    var folder: URL { customFolder ?? URL(fileURLWithPath: appSupportDirectory).appendingPathComponent("channels", isDirectory: true) }
+    private let customFolder: URL?
+
+    /// Another folder than Application Support's, for the tests.
+    init(folder: URL? = nil) {
+        customFolder = folder
+    }
     private var stamps: [String: Date] = [:]
     private var timer: Timer?
 
@@ -184,14 +190,19 @@ class LiveButtonTouchBarItem: CustomButtonTouchBarItem {
     deinit { pulse?.invalidate() }
 }
 
-/// {"type": "channel", "id": "deploy", "title": "placeholder"}
+/// {"type": "channel", "id": "deploy", "title": "placeholder"}. Without a placeholder the item is on the bar
+/// only while the channel has a value: `toque set vpn On` shows it, `toque clear vpn` or "expires" takes it away.
 final class ChannelBarItem: LiveButtonTouchBarItem {
     private let channel: String
+    private let channels: Channels
+    private let hidesWhenEmpty: Bool
     private var openTarget: String?
     private var expiry: Timer?
 
-    init(identifier: NSTouchBarItem.Identifier, channel: String, placeholder: String) {
+    init(identifier: NSTouchBarItem.Identifier, channel: String, placeholder: String, channels: Channels = .shared) {
         self.channel = channel
+        self.channels = channels
+        hidesWhenEmpty = placeholder.isEmpty
         super.init(identifier: identifier, placeholder: placeholder)
         actions = [ItemAction(trigger: .singleTap) { [weak self] in self?.openChannelTarget() }]
         NotificationCenter.default.addObserver(self, selector: #selector(channelChanged(_:)), name: Channels.changed, object: nil)
@@ -208,11 +219,13 @@ final class ChannelBarItem: LiveButtonTouchBarItem {
 
     private func refresh() {
         expiry?.invalidate()
-        guard let (value, date) = Channels.shared.value(channel) else {
+        guard let (value, date) = channels.value(channel) else {
             show(title: nil, icon: nil, color: nil, background: nil, state: nil)
             openTarget = nil
+            hidesEmptyOutput = hidesWhenEmpty
             return
         }
+        hidesEmptyOutput = false
         show(title: value.title, icon: NSImage.channelIcon(value.icon), color: value.color?.hexColor,
              background: value.background?.hexColor, state: value.state)
         openTarget = value.open
