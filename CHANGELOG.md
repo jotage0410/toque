@@ -67,6 +67,9 @@ All notable changes to Toque are written here. The format follows
   for as long as Toque ran), and no longer crashes when the kernel's tick counter wraps around after weeks
   of uptime. The unused per-thread code it came with is gone.
 - The input source item no longer keeps a copy of the keyboard layout each time the layout changes or you tap it.
+- The currency and weather items no longer stop Toque when the web answers with something unexpected (a list,
+  an empty weather list, no icon) or, on macOS 12 and 13, when the preset's currency, units or key has a
+  stray space. `"maxToShow": 0` in the calendar item shows one event instead of stopping Toque.
 - Customize Touch Bar no longer offers a title, image, width, position or "only in app" for the theme item,
   which is never drawn.
 

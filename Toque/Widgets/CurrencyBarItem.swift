@@ -117,35 +117,32 @@ class CurrencyBarItem: CustomButtonTouchBarItem {
     }
 
     @objc func updateCurrency() {
-        let urlRequest = URLRequest(url: URL(string: "https://api.coinbase.com/v2/exchange-rates?currency=\(from)")!)
+        guard let url = Self.ratesURL(from: from) else { return }
 
         request?.cancel()
-        request = URLSession.shared.dataTask(with: urlRequest) { [weak self] data, _, error in
-            guard let self else { return }
-            if error == nil {
-                do {
-                    let json = try JSONSerialization.jsonObject(with: data!, options: .mutableContainers) as! [String: AnyObject]
-                    var value: Float32!
-
-                    if let data_array = json["data"] as? [String: AnyObject] {
-                        if let rates = data_array["rates"] as? [String: AnyObject] {
-                            if let item = rates["\(self.to)"] as? String {
-                                value = Float32(item)
-                            }
-                        }
-                    }
-                    if value != nil {
-                        DispatchQueue.main.async {
-                            self.setCurrency(value: value!)
-                        }
-                    }
-                } catch let jsonError {
-                    print(jsonError.localizedDescription)
-                }
+        request = URLSession.shared.dataTask(with: URLRequest(url: url)) { [weak self] data, _, error in
+            guard let self, error == nil, let data, let value = Self.rate(in: data, to: self.to) else { return }
+            DispatchQueue.main.async {
+                self.setCurrency(value: value)
             }
         }
 
         request?.resume()
+    }
+
+    /// Coinbase's exchange rates for `from`, with the code escaped: a preset's "BTC " must not stop Toque.
+    static func ratesURL(from: String) -> URL? {
+        var components = URLComponents(string: "https://api.coinbase.com/v2/exchange-rates")
+        components?.queryItems = [URLQueryItem(name: "currency", value: from.trimmingCharacters(in: .whitespaces))]
+        return components?.url
+    }
+
+    /// The rate to `to` in Coinbase's answer, or nil when the answer is anything else (an error, a page, a list).
+    static func rate(in data: Data, to: String) -> Float32? {
+        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let rates = (json["data"] as? [String: Any])?["rates"] as? [String: Any],
+              let rate = rates[to.trimmingCharacters(in: .whitespaces)] as? String else { return nil }
+        return Float32(rate)
     }
 
     func setCurrency(value: Float32) {

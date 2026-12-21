@@ -249,3 +249,37 @@ final class CPUTests: XCTestCase {
         XCTAssertEqual(hostReferences(), before, "the CPU item reads every few seconds for as long as Toque runs")
     }
 }
+
+/// Items that read a web API or a preset value must never stop Toque, whatever comes back.
+final class WidgetInputTests: XCTestCase {
+    private func data(_ json: String) -> Data { Data(json.utf8) }
+
+    func testCurrencyReadsTheRateAndShrugsAtAnythingElse() throws {
+        let answer = #"{"data": {"currency": "BTC", "rates": {"USD": "97123.5", "BRL": "601234.1"}}}"#
+        XCTAssertEqual(try XCTUnwrap(CurrencyBarItem.rate(in: data(answer), to: "USD")), 97123.5, accuracy: 0.5)
+        XCTAssertNil(CurrencyBarItem.rate(in: data(#"[1, 2, 3]"#), to: "USD"), "a list used to crash on as!")
+        XCTAssertNil(CurrencyBarItem.rate(in: data(#"{"errors": [{"id": "not_found"}]}"#), to: "USD"))
+        XCTAssertNil(CurrencyBarItem.rate(in: data("<html>captive portal</html>"), to: "USD"))
+        XCTAssertNil(CurrencyBarItem.rate(in: data(answer), to: "XYZ"))
+    }
+
+    func testCurrencyURLSurvivesAStrayCharacterInThePreset() throws {
+        let url = try XCTUnwrap(CurrencyBarItem.ratesURL(from: "BTC "), "URL(string:)! used to crash here")
+        XCTAssertEqual(url.absoluteString, "https://api.coinbase.com/v2/exchange-rates?currency=BTC")
+        XCTAssertNotNil(CurrencyBarItem.ratesURL(from: "B T&C"))
+    }
+
+    func testWeatherReadsTheTemperatureAndAnEmptyListIsNoCrash() throws {
+        let answer = #"{"main": {"temp": 27.8}, "weather": [{"icon": "02d", "main": "Clouds"}]}"#
+        let reading = try XCTUnwrap(WeatherBarItem.reading(in: data(answer)))
+        XCTAssertEqual(reading.temperature, 27)
+        XCTAssertEqual(reading.icon, "02d")
+        XCTAssertEqual(WeatherBarItem.reading(in: data(#"{"main": {"temp": 3}, "weather": []}"#))?.icon, .some(nil),
+                       "weather[0] on an empty list used to crash")
+        XCTAssertEqual(WeatherBarItem.reading(in: data(#"{"main": {"temp": 3}, "weather": [{"main": "Rain"}]}"#))?.temperature, 3,
+                       "no icon used to crash on as! String")
+        XCTAssertNil(WeatherBarItem.reading(in: data(#"{"cod": 401, "message": "Invalid API key"}"#)))
+        XCTAssertNil(WeatherBarItem.reading(in: data(#"{"main": {"temp": 1e300}}"#)), "Int(1e300) traps")
+        XCTAssertNotNil(WeatherBarItem.weatherURL(latitude: -12.97, longitude: -38.5, units: "metric ", key: "a b"))
+    }
+}

@@ -76,48 +76,41 @@ class WeatherBarItem: CustomButtonTouchBarItem, CLLocationManagerDelegate {
     }
 
     @objc func updateWeather() {
-        if location != nil {
-            let urlRequest = URLRequest(url: URL(string: "https://api.openweathermap.org/data/2.5/weather?lat=\(location.coordinate.latitude)&lon=\(location.coordinate.longitude)&units=\(units)&appid=\(api_key)")!)
-
+        if location != nil, let url = Self.weatherURL(latitude: location.coordinate.latitude,
+                                                      longitude: location.coordinate.longitude, units: units, key: api_key) {
             request?.cancel()
-            request = URLSession.shared.dataTask(with: urlRequest) { [weak self] data, _, error in
-                guard let self else { return }
-
-                if error == nil {
-                    do {
-                        let json = try JSONSerialization.jsonObject(with: data!, options: .mutableContainers) as! [String: AnyObject]
-//                        print(json)
-                        var temperature: Int!
-                        var condition_icon = ""
-                        var condition_code: String?
-
-                        if let main = json["main"] as? [String: AnyObject] {
-                            if let temp = main["temp"] as? Double {
-                                temperature = Int(temp)
-                            }
-                        }
-
-                        if let weather = json["weather"] as? NSArray, let item = weather[0] as? NSDictionary {
-                            let icon = item["icon"] as! String
-                            if let test = self.iconsSource[icon] {
-                                condition_icon = test
-                                condition_code = icon
-                            }
-                        }
-
-                        if temperature != nil {
-                            DispatchQueue.main.async {
-                                self.setWeather(icon: condition_code, fallback: condition_icon, temperature: "\(temperature!)\(self.units_str)")
-                            }
-                        }
-                    } catch let jsonError {
-                        print(jsonError.localizedDescription)
-                    }
+            request = URLSession.shared.dataTask(with: URLRequest(url: url)) { [weak self] data, _, error in
+                guard let self, error == nil, let data, let reading = Self.reading(in: data) else { return }
+                var conditionIcon = ""
+                var conditionCode: String?
+                if let icon = reading.icon, let glyph = self.iconsSource[icon] {
+                    conditionIcon = glyph
+                    conditionCode = icon
+                }
+                DispatchQueue.main.async {
+                    self.setWeather(icon: conditionCode, fallback: conditionIcon, temperature: "\(reading.temperature)\(self.units_str)")
                 }
             }
 
             request?.resume()
         }
+    }
+
+    /// OpenWeather's current weather, with the preset's units and key escaped (a stray space must not stop Toque).
+    static func weatherURL(latitude: Double, longitude: Double, units: String, key: String) -> URL? {
+        var components = URLComponents(string: "https://api.openweathermap.org/data/2.5/weather")
+        components?.queryItems = [URLQueryItem(name: "lat", value: "\(latitude)"), URLQueryItem(name: "lon", value: "\(longitude)"),
+                                  URLQueryItem(name: "units", value: units), URLQueryItem(name: "appid", value: key)]
+        return components?.url
+    }
+
+    /// The temperature and icon code in OpenWeather's answer, or nil without a temperature (a wrong key gives
+    /// {"cod": 401, …}). An empty or odd "weather" list just leaves the icon out.
+    static func reading(in data: Data) -> (temperature: Int, icon: String?)? {
+        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let temperature = (json["main"] as? [String: Any])?["temp"] as? Double, abs(temperature) < 1000 else { return nil }
+        let icon = ((json["weather"] as? [Any])?.first as? [String: Any])?["icon"] as? String
+        return (Int(temperature.rounded(.towardZero)), icon)
     }
 
     /// Shows the matching outline icon, with the mode's old glyph or emoji as fallback while that icon

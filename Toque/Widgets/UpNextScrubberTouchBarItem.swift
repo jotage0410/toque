@@ -38,13 +38,10 @@ class UpNextScrubberTouchBarItem: NSCustomTouchBarItem, TouchBarPreviewSource {
         activity = NSBackgroundActivityScheduler(identifier: "\(identifier.rawValue).updateCheck")
         pastSearchCutoff = from * 3600
         futureSearchCutoff = to * 3600
-        self.maxToShow = maxToShow
+        // A preset's "maxToShow": 0 shows one event instead of stopping Toque.
+        self.maxToShow = max(1, maxToShow)
         self.autoResize = autoResize
         UpNextItem.df.dateFormat = "HH:mm"
-        // Error handling
-        if (maxToShow <= 0) {
-            fatalError("Error on UpNext bar item.  maxToShow property must be greater than 0.")
-        }
         // Init super
         super.init(identifier: identifier)
         view = scrollView
