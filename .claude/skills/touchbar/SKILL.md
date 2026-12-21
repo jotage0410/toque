@@ -137,9 +137,10 @@ Back up a theme file the same way before you change one that is already there.
   shows while typing, place `suggestions` and `emoji` and mark items `"whileTyping": "show"`, `"hide"` or
   `"keep"`. It needs the Accessibility permission; without it, or with *While typing → Apple's suggestions*
   in the menu, Toque steps aside for the stock bar instead.
-- **Chrome, Safari, Finder, Mail and Notes** already get a bar of Toque's in the theme: back, forward,
-  reload, the tabs and a new tab in the browser; views, a new folder and the trash in Finder; reply, forward
-  and archive in Mail; styles, checklist and table in Notes (`docs/widgets.md`, *Bars for apps*). Buttons of the preset for one of these apps (`matchAppId`) replace it, so add them only
+- **Chrome, Safari, Finder, Mail, Notes and VS Code** already get a bar of Toque's in the theme: back,
+  forward, reload, the tabs and a new tab in the browser; views, a new folder and the trash in Finder; reply,
+  forward and archive in Mail; styles, checklist and table in Notes; palette, terminal and debugging in VS
+  Code (`docs/widgets.md`, *Bars for apps*). Buttons of the preset for one of these apps (`matchAppId`) replace it, so add them only
   when they ask for something different there. `browserTabs` places the tabs elsewhere. Tell them macOS asks
   once whether Toque may control the browser, to read the tab titles.
 - **Music:** the `music` item follows the first player running (Music before Spotify) and is blank when
@@ -205,7 +206,7 @@ cp "$TMPDIR/items-real.json" items.json; open -g "toque://reload"
 open -g "toque://typing?seconds=8"; caffeinate -u -t 2 & sleep 1.5; screencapture -b -x "$TMPDIR/toque-typing.png"
 ```
 
-So do the app bars: `toque://app?name=browser` (example tabs), `finder`, `mail` or `notes`.
+So do the app bars: `toque://app?name=browser` (example tabs), `finder`, `mail`, `notes` or `vscode`.
 
 ```bash
 open -g "toque://app?name=browser&seconds=8"; caffeinate -u -t 2 & sleep 1.5; screencapture -b -x "$TMPDIR/toque-browser.png"

@@ -2,7 +2,7 @@
 //  AppBarItems.swift
 //  Toque
 //
-//  The app's bar, in the theme: while Chrome, Safari, Finder, Mail or Notes is in front, the middle of the bar becomes that
+//  The app's bar, in the theme: while Chrome, Safari, Finder, Mail, Notes or VS Code is in front, the middle of the bar becomes that
 //  app's buttons drawn like the rest of the bar, instead of Toque's own middle or the app's stock bar.
 //  Esc and everything on the left and right stay. A preset with its own buttons for the app (`matchAppId`)
 //  keeps them instead; "Use …'s own Touch Bar" still gives the app its stock bar.
@@ -23,14 +23,18 @@ private let log = Logger(subsystem: "io.github.jotage0410.Toque", category: "app
 /// Shortcuts by the character they type, so ⌘[ is ⌘[ on any layout: on a Brazilian keyboard "[" is on
 /// another key than on a US one, and a key code alone would press something else.
 enum KeyLayout {
-    /// The key that types `character` without modifiers on the current layout.
+    /// Keys of the numeric keypad: on a Brazilian keyboard the first key that types "/" is the keypad's, and
+    /// some apps tell its ⌘/ apart from the main one.
+    static let keypad: Set<CGKeyCode> = [65, 67, 69, 71, 75, 76, 78, 81, 82, 83, 84, 85, 86, 87, 88, 89, 91, 92]
+
+    /// The key that types `character` without modifiers on the current layout, off the numeric keypad.
     static func keyCode(for character: String) -> CGKeyCode? {
         guard let source = TISCopyCurrentKeyboardLayoutInputSource()?.takeRetainedValue(),
               let property = TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData) else { return nil }
         let data = Unmanaged<CFData>.fromOpaque(property).takeUnretainedValue() as Data
         return data.withUnsafeBytes { raw -> CGKeyCode? in
             guard let layout = raw.bindMemory(to: UCKeyboardLayout.self).baseAddress else { return nil }
-            for code in 0..<128 where typed(by: UInt16(code), in: layout) == character {
+            for code in 0..<128 where !keypad.contains(CGKeyCode(code)) && typed(by: UInt16(code), in: layout) == character {
                 return CGKeyCode(code)
             }
             return nil
@@ -377,6 +381,20 @@ enum AppBars {
              button("archive", "archive") { KeyLayout.press("a", ["command", "control"], usKey: 0) },
              button("mail", "unread") { KeyLayout.press("u", ["command", "shift"], usKey: 32) },
              button("download", "get mail") { KeyLayout.press("n", ["command", "shift"], usKey: 45) }]
+        }),
+        // VS Code's default keybindings (code.visualstudio.com/docs/reference/default-keybindings).
+        AppBar(name: "vscode", matches: { ["com.microsoft.VSCode", "com.microsoft.VSCodeInsiders", "com.vscodium"].contains($0) }, items: {
+            [button("command", "cmds") { KeyLayout.press("p", ["command", "shift"], usKey: 35) },
+             button("document", "open") { KeyLayout.press("p", ["command"], usKey: 35) },
+             button("sidebar", "side") { KeyLayout.press("b", ["command"], usKey: 11) },
+             button("magnifier", "search") { KeyLayout.press("f", ["command", "shift"], usKey: 3) },
+             button("split", "split") { KeyLayout.press("\\", ["command"], usKey: 42) },
+             // ⌃`: where ` is a dead key (Brazilian, French…) no key types it alone, so the US key goes.
+             button("terminal", "term") { KeyLayout.press("`", ["control"], usKey: 50) },
+             button("arrow-left", "<") { KeyLayout.press("-", ["control"], usKey: 27) },
+             button("arrow-right", ">") { KeyLayout.press("-", ["control", "shift"], usKey: 27) },
+             button("play", "run") { GenericKeyCombo(keyCode: 96, modifiers: []).send() },
+             text("//") { KeyLayout.press("/", ["command"], usKey: 44) }]
         }),
         AppBar(name: "notes", matches: { $0 == "com.apple.Notes" }, items: {
             [button("compose", "new") { KeyLayout.press("n", ["command"], usKey: 45) },

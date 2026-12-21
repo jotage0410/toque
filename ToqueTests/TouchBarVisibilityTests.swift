@@ -194,6 +194,7 @@ final class TouchBarVisibilityTests: XCTestCase {
         XCTAssertEqual(AppBars.bar(for: "com.apple.finder")?.name, "finder")
         XCTAssertEqual(AppBars.bar(for: "com.apple.mail")?.name, "mail")
         XCTAssertEqual(AppBars.bar(for: "com.apple.Notes")?.name, "notes")
+        XCTAssertEqual(AppBars.bar(for: "com.microsoft.VSCode")?.name, "vscode")
         XCTAssertNil(AppBars.bar(for: "com.apple.dt.Xcode"))
         XCTAssertNil(AppBars.bar(for: "org.mozilla.firefox"), "no AppleScript for its tabs: it keeps Toque's middle")
     }
@@ -243,6 +244,15 @@ final class TouchBarVisibilityTests: XCTestCase {
 
         XCTAssertEqual(BrowserTabs.short("  Toque  ", limit: 10), "Toque")
         XCTAssertEqual(BrowserTabs.short("Pull requests", limit: 8), "Pull re…")
+    }
+
+    func testShortcutKeysAreNeverOnTheKeypad() {
+        // On a Brazilian keyboard the keypad's "/" comes first; ⌘/ must be the main one.
+        for character in ["/", "-", "r", "[", "]"] {
+            if let code = KeyLayout.keyCode(for: character) {
+                XCTAssertFalse(KeyLayout.keypad.contains(code), character)
+            }
+        }
     }
 
     func testBrowserTabsDecode() throws {

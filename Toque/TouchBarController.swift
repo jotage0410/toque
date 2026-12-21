@@ -459,7 +459,7 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
                 typingAutoIdentifiers.append(identifier)
             }
         }
-        // While Chrome, Safari, Finder, Mail or Notes is in front, the middle of the bar becomes its buttons, in the theme.
+        // While Chrome, Safari, Finder, Mail, Notes or VS Code is in front, the middle of the bar becomes its buttons, in the theme.
         for bar in AppBars.all {
             for definition in bar.items() {
                 let identifier = NSTouchBarItem.Identifier(definition.type.identifierBase + "app-" + bar.name + "--" + UUID().uuidString)

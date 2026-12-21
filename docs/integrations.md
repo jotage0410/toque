@@ -86,7 +86,7 @@ For Shortcuts, Alfred, Raycast, a browser bookmark or `open -g` (the `-g` keeps 
 | `toque://reload` | reloads `items.json` |
 | `toque://bar?show=toggle` | shows or hides the bar on screen (`on`, `off`, `toggle`; toggle when left out) |
 | `toque://typing?seconds=8` | shows the typing bar for a few seconds with example words, to check a theme while typing (`&emoji=1` opens the emoji strip) |
-| `toque://app?name=browser&seconds=8` | shows an app's bar for a few seconds, `browser` (with example tabs), `finder`, `mail` or `notes`, to check a theme there |
+| `toque://app?name=browser&seconds=8` | shows an app's bar for a few seconds, `browser` (with example tabs), `finder`, `mail`, `notes` or `vscode`, to check a theme there |
 | `toque://customize` | opens Customize Touch Bar |
 | `toque://ask?prompt=...&input=clipboard&output=bar` | asks Claude (below) |
 

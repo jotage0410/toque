@@ -603,8 +603,8 @@ text field, to check how it looks; add `&emoji=1` to see the emoji strip.
 
 ## Bars for apps
 
-While Chrome, Safari, Finder, Mail or Notes is in front, the middle of the bar becomes that app's buttons,
-drawn in your theme, instead of Toque's own middle (the palco) or the app's stock bar. Esc and everything on the left and
+While Chrome, Safari, Finder, Mail, Notes or VS Code is in front, the middle of the bar becomes that app's
+buttons, drawn in your theme, instead of Toque's own middle (the palco) or the app's stock bar. Esc and everything on the left and
 right stay; the middle comes back when you switch apps.
 
 - **Chrome and Safari** (and Brave, Edge, Vivaldi, Chromium): back, forward, reload, the tabs of the front
@@ -615,9 +615,13 @@ right stay; the middle comes back when you switch apps.
 - **Finder**: back, forward, Quick Look, the icon, list and column views, a new folder and Move to Trash.
 - **Mail**: new message, reply, reply all, forward, archive, read or unread, and get new mail.
 - **Notes**: new note, the Title, Heading and Body styles, checklist, table, attach a file and search.
+- **VS Code** (and Insiders, VSCodium): the command palette, go to file, the sidebar, search, split editor,
+  the terminal, back, forward, start debugging and toggle comment, with VS Code's default keybindings. On a
+  keyboard where ` is a dead key (Brazilian, French) the terminal button sends the US key, which may not
+  reach VS Code's ⌃` there.
 
 The buttons press the app's own shortcuts (⌘[ ⌘] ⌘R ⌘T in the browser, ⌘1 ⌘2 ⌘3 in Finder, the ones in
-Apple's help for Mail and Notes), by the character they type, so they work on any keyboard layout.
+Apple's help for Mail and Notes, VS Code's defaults), by the character they type, so they work on any keyboard layout.
 
 A preset with buttons of its own for the app (`matchAppId`) keeps those instead. *Apps in my theme* in the
 menu turns these bars off; *Use Chrome's own Touch Bar* gives one app its stock bar back.
@@ -629,7 +633,7 @@ The tabs can also go anywhere in a preset:
 
 `count` is how many tabs side by side (1 to 6, default 3). `open -g "toque://app?name=browser&seconds=8"`
 shows the browser's bar for eight seconds with example tabs, whatever app is in front (`name=finder` for
-Finder's, `mail`, `notes`), to check how a theme looks there.
+Finder's, `mail`, `notes`, `vscode`), to check how a theme looks there.
 
 ## Additional parameters:
 

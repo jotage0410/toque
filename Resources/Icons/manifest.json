@@ -96,5 +96,8 @@
  {"name":"archive","title":"Archive","category":"General"},
  {"name":"checklist","title":"Checklist","category":"General"},
  {"name":"table","title":"Table","category":"General"},
- {"name":"paperclip","title":"Attach","category":"General"}
+ {"name":"paperclip","title":"Attach","category":"General"},
+ {"name":"command","title":"Command","category":"General"},
+ {"name":"sidebar","title":"Sidebar","category":"General"},
+ {"name":"split","title":"Split","category":"General"}
 ]
