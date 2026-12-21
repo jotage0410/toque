@@ -41,6 +41,27 @@ No Touch Bar? Your build shows the bar on screen. Launch arguments that help whi
 4. Never read `TouchBarController.shared` while items are being created; use `Theme.current`.
 5. Document it in `docs/widgets.md` or `docs/integrations.md`, and add an example to `examples/presets`.
 
+## Adding an app's bar
+
+Toque draws its own bar for Chrome, Safari, Finder, Mail, Notes and VS Code. Another app is one entry in
+`AppBars.all` (`Toque/Widgets/AppBarItems.swift`): a name, the bundle identifiers it matches and its buttons.
+
+1. Take every shortcut from the app's own help or its maker's shortcut page, and link the page in the pull
+   request. Leave out a button whose shortcut you cannot confirm there.
+2. Press keys by the character they type, `KeyLayout.press("[", ["command"])`, never by a US key code: the
+   same button then works on Brazilian, French or German keyboards. A key that types no character goes by
+   its code (`GenericKeyCombo(keyCode: 96, modifiers: [])` for F5).
+3. A new icon is a 24 × 24 SVG with a 1.75 stroke in `Resources/Icons/`, listed in `manifest.json` and in
+   `IconLibrary`; then run `python3 -I Resources/Icons/build-assets.py`.
+4. Add the bundle identifier to `testChromeSafariAndFinderHaveABarOfToques`
+   (`ToqueTests/TouchBarVisibilityTests.swift`) and the bar to *Bars for apps* in `docs/widgets.md`.
+5. Look at it on the bar, whatever app is in front, and attach the picture:
+   `open -g "toque://app?name=<name>&seconds=8"; sleep 1.5; screencapture -b -x bar.png`.
+
+Wanted: Xcode, Preview (rotate and markup have no shortcut in Apple's help), Pages, Keynote, and the tabs of
+Arc or Firefox. The [app bar](https://github.com/jotage0410/toque/issues/new?template=app_bar.yml) form
+collects requests.
+
 ## Adding a theme
 
 Put the JSON in `examples/themes/` with `name`, `description` and `author`. Use only fonts that ship with

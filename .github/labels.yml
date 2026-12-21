@@ -25,6 +25,9 @@
 - name: widget
   color: "1d76db"
   description: An item on the bar (new widget or an existing one)
+- name: app bar
+  color: "c5def5"
+  description: Toque's bar for an app (Chrome, Finder, Mail, VS Code…) or a request for a new one
 - name: theme
   color: "fbca04"
   description: Themes, colours, fonts, patterns and motion

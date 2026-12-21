@@ -1,0 +1,49 @@
+name: Bar for an app
+description: Toque's buttons for an app, in your theme, while that app is in front
+title: "App bar: "
+labels: [app bar, enhancement, needs triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Chrome, Safari, Finder, Mail, Notes and VS Code already have one
+        ([bars for apps](https://github.com/jotage0410/toque/blob/main/docs/widgets.md#bars-for-apps)).
+        For your own bar only, a preset can already give any app its buttons with `matchAppId`. This form is
+        for a bar that every Toque user gets.
+  - type: input
+    id: app
+    attributes:
+      label: App and bundle identifier
+      description: The identifier is printed by `osascript -e 'id of app "App Name"'`.
+      placeholder: Preview, com.apple.Preview
+    validations:
+      required: true
+  - type: textarea
+    id: buttons
+    attributes:
+      label: Buttons and their shortcuts
+      description: >-
+        One per line, in the order they should sit, each with its keyboard shortcut. A bar presses the app's
+        own shortcuts, so a button without one cannot be built.
+      placeholder: |
+        Zoom out: ⌥⌘-
+        Zoom to fit: ⌥⌘9
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Where the shortcuts come from
+      description: The app's own help or its maker's shortcut page. Shortcuts that cannot be confirmed are left out.
+      placeholder: https://support.apple.com/guide/preview/keyboard-shortcuts-cpprvw0003/mac
+    validations:
+      required: true
+  - type: dropdown
+    id: build
+    attributes:
+      label: Would you like to build it?
+      description: Adding one is a short change in one file; CONTRIBUTING.md has the steps.
+      options:
+        - Yes
+        - Yes, with some guidance
+        - No, it is just a request
