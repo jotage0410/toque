@@ -259,6 +259,7 @@ enum Integrations {
     /// toque://reload · toque://ask?prompt=...&input=clipboard&output=bar · toque://bar?show=toggle|on|off
     /// toque://typing?seconds=8&emoji=1 (the typing bar with example words; emoji=1 opens the emoji strip)
     /// toque://app?name=browser&seconds=8 (an app's bar, "browser" or "finder", with example tabs)
+    /// toque://holding?key=option&seconds=4 (the preset's layer for a held key, without holding it)
     static func handle(_ url: URL) {
         let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
         var query: [String: String] = [:]
@@ -300,6 +301,9 @@ enum Integrations {
         case "app":
             // An app's bar for a few seconds, as it looks with that app in front.
             AppBars.preview(name: query["name"] ?? "browser", seconds: Double(query["seconds"] ?? "") ?? 8)
+        case "holding":
+            // The preset's layer for a modifier key for a few seconds, as it looks while the key is held.
+            ModifierLayer.shared.preview(key: query["key"] ?? "option", seconds: Double(query["seconds"] ?? "") ?? 4)
         case "customize":
             // The editor window (Customize Touch Bar).
             (NSApp.delegate as? AppDelegate)?.openCustomizer(nil)

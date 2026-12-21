@@ -1,9 +1,12 @@
 [
   { "type": "theme", "use": "minimal" },
-  { "type": "escape", "align": "left", "width": 64 },
+  { "type": "escape", "align": "left", "width": 64, "holding": "keep" },
   { "type": "play", "align": "right", "width": 56, "image": { "systemName": "playpause.fill" } },
   { "type": "brightness", "align": "right", "width": 150, "image": { "systemName": "sun.max.fill" } },
   { "type": "volume", "align": "right", "width": 150, "image": { "systemName": "speaker.wave.2.fill" } },
   { "type": "battery", "align": "right", "bordered": false },
-  { "type": "timeButton", "align": "right", "formatTemplate": "EEE HH:mm", "bordered": false }
+  { "type": "darkMode", "align": "right", "width": 64, "holding": "option" },
+  { "type": "nightShift", "align": "right", "width": 64, "holding": "option" },
+  { "type": "dnd", "align": "right", "width": 64, "holding": "option" },
+  { "type": "timeButton", "align": "right", "formatTemplate": "EEE HH:mm", "bordered": false, "holding": "keep" }
 ]

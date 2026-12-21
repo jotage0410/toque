@@ -393,7 +393,7 @@ enum ItemCatalog {
         all.filter { $0.category == category }
     }
 
-    /// Parameters every visual item accepts: title, width, align, bordered, background, image, matchAppId, whileTyping.
+    /// Parameters every visual item accepts: title, width, align, bordered, background, image, matchAppId, whileTyping, holding.
     static let commonFields: [FieldSpec] = [
         text("title", "Title", nil, "Text shown on the button.", nil),
         FieldSpec(key: "width", label: "Width", kind: .integer(range: 1 ... 2000), help: "Width in points; omit for automatic.", defaultValue: .int(64)),
@@ -404,6 +404,8 @@ enum ItemCatalog {
         FieldSpec(key: "image", label: "Image", kind: .scriptSource, help: "Icon (resized to 24x24): base64 data or a file path.", defaultValue: nil),
         text("matchAppId", "Only in app", "com\\.apple\\.Safari", "Regular expression on the bundle identifier; the item is shown only in matching apps.", nil),
         choice("whileTyping", "While typing", ["show", "hide", "keep"], "Only while typing, hidden while typing, or always there.", "show"),
+        choice("holding", "While holding", ["option", "command", "control", "shift", "keep"],
+               "Shown only while this key is held, in place of the rest of the bar; always: in every layer.", "option"),
     ]
 
     /// "singleTap", "doubleTap", "tripleTap", "longTap".

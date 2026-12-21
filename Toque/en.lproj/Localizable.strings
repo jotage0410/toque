@@ -545,6 +545,12 @@
 "option.show" = "only while typing";
 "option.hide" = "hidden while typing";
 "option.keep" = "always";
+"While holding" = "While holding";
+"Shown only while this key is held, in place of the rest of the bar; always: in every layer." = "Shown only while this key is held, in place of the rest of the bar; always: in every layer.";
+"option.option" = "⌥ option";
+"option.command" = "⌘ command";
+"option.control" = "⌃ control";
+"option.shift" = "⇧ shift";
 
 "Comment" = "Comment";
 

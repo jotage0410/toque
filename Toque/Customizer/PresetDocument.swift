@@ -88,6 +88,18 @@ struct PresetItem: Identifiable, Equatable {
         type == "suggestions" || json["whileTyping"]?.stringValue == "show"
     }
 
+    /// The symbol of the modifier key whose layer the item is in (`"holding": "option"` → ⌥); nil for the normal
+    /// bar and for `"keep"`.
+    var holdingSymbol: String? {
+        switch ModifierLayer.canonical(json["holding"]?.stringValue) {
+        case "command": return "⌘"
+        case "option": return "⌥"
+        case "control": return "⌃"
+        case "shift": return "⇧"
+        default: return nil
+        }
+    }
+
     /// Optional frontmost-app bundle identifier regex (`"matchAppId"`).
     var matchAppIdPattern: String? {
         guard let pattern = json["matchAppId"]?.stringValue, !pattern.isEmpty else { return nil }

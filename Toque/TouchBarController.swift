@@ -168,6 +168,7 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
 
         blacklistAppIdentifiers = AppSettings.blacklistedAppIds
         TypingWatcher.shared.onChange = { [weak self] in self?.updateActiveApp() }
+        ModifierLayer.shared.onChange = { [weak self] in self?.updateActiveApp() }
         TypingWatcher.shared.frontmostChanged()
 
         NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(activeApplicationChanged), name: NSWorkspace.didLaunchApplicationNotification, object: nil)
@@ -443,6 +444,7 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
             }
         }
         typingDesigned = jsonItems.contains(where: Self.placesTypingItem)
+        ModifierLayer.shared.watched = Self.layers(in: jsonItems)
         if !typingDesigned {
             // While you type, the middle of the bar becomes an emoji button and the suggestions, in the theme.
             let emoji = Self.emojiButton()
@@ -529,6 +531,11 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
         }
     }
 
+    /// The modifier keys the preset has a layer for (`"holding"`), which ModifierLayer then watches.
+    static func layers(in items: [BarItemDefinition]) -> Set<String> {
+        Set(items.compactMap { ModifierLayer.canonical($0.text(.holding)) }.filter { $0 != ModifierLayer.keep })
+    }
+
     func createItems() {
         let previousItems = items
         let previousSwipeItems = Dictionary(uniqueKeysWithValues: swipeItems.map { ($0.identifier, $0) })
@@ -537,6 +544,7 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
 
         let typing = showsTypingBar
         let appBar = activeAppBar
+        let layer = ModifierLayer.shared.current
         for (index, identifier) in (sourceIdentifiers + typingAutoIdentifiers + appAutoIdentifiers).enumerated() {
             guard let definition = itemDefinitions[identifier] else { continue }
             var show = true
@@ -560,7 +568,9 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
                                              forThisApp: forThisApp, typing: typing, designed: typingDesigned)
                     && !Self.givesWayToAppBar(centered: definition.align == .center, appBarUp: appBar != nil)
             }
-            if show && !typingShows {
+            // A held modifier's layer takes the whole bar: the typing and app items give way too.
+            let layerShows = ModifierLayer.shows(holding: definition.text(.holding), layer: layer)
+            if show && !(typingShows && layerShows) {
                 show = false
                 if let item = previousItems[identifier] ?? parkedItems[identifier] { parkedItems[identifier] = item }
             }

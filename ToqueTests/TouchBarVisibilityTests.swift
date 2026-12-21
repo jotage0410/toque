@@ -396,3 +396,81 @@ final class TouchBarVisibilityTests: XCTestCase {
         XCTAssertTrue(TypingWatcher.burstMeansTyping(keysInLastSecond: 3))
     }
 }
+
+/// `"holding"`: the bar's layer for a held modifier key (MTMR #131).
+final class ModifierLayerTests: XCTestCase {
+    func testTheKeyIsSpelledAsInTheActionsWithTheUsualShortNames() {
+        XCTAssertEqual(ModifierLayer.canonical("option"), "option")
+        XCTAssertEqual(ModifierLayer.canonical("alternate"), "option", "the actions' other name for ⌥")
+        XCTAssertEqual(ModifierLayer.canonical(" Alt "), "option")
+        XCTAssertEqual(ModifierLayer.canonical("cmd"), "command")
+        XCTAssertEqual(ModifierLayer.canonical("ctrl"), "control")
+        XCTAssertEqual(ModifierLayer.canonical("keep"), "keep")
+        XCTAssertNil(ModifierLayer.canonical("fn"), "fn belongs to the system's own F-keys")
+        XCTAssertNil(ModifierLayer.canonical("hyper"))
+        XCTAssertNil(ModifierLayer.canonical(nil))
+    }
+
+    func testOnlyOneModifierHeldAloneAsksForItsLayer() {
+        let watched: Set<String> = ["option", "command"]
+        XCTAssertEqual(ModifierLayer.layer(for: .option, watched: watched), "option")
+        XCTAssertEqual(ModifierLayer.layer(for: [.command, .capsLock], watched: watched), "command", "Caps Lock is no modifier here")
+        XCTAssertNil(ModifierLayer.layer(for: [.command, .shift], watched: watched), "⌘⇧ on the way to ⌘⇧4")
+        XCTAssertNil(ModifierLayer.layer(for: .control, watched: watched), "a key the preset has no layer for")
+        XCTAssertNil(ModifierLayer.layer(for: [], watched: watched))
+    }
+
+    func testAQuickShortcutOrAKeyPressedUnderTheHoldNeverBringsTheLayer() {
+        XCTAssertFalse(ModifierLayer.layerUp(heldFor: 0.12, used: false), "⌘C: ⌘ is let go before the moment passes")
+        XCTAssertTrue(ModifierLayer.layerUp(heldFor: ModifierLayer.delay, used: false))
+        XCTAssertFalse(ModifierLayer.layerUp(heldFor: 2, used: true), "⇧ held to type capitals")
+    }
+
+    func testTheLayerTakesTheBarAndKeepStaysInEveryLayer() {
+        XCTAssertTrue(ModifierLayer.shows(holding: nil, layer: nil))
+        XCTAssertFalse(ModifierLayer.shows(holding: nil, layer: "option"), "the normal bar gives way to the layer")
+        XCTAssertTrue(ModifierLayer.shows(holding: "alt", layer: "option"))
+        XCTAssertFalse(ModifierLayer.shows(holding: "option", layer: nil))
+        XCTAssertFalse(ModifierLayer.shows(holding: "option", layer: "command"))
+        XCTAssertTrue(ModifierLayer.shows(holding: "keep", layer: nil))
+        XCTAssertTrue(ModifierLayer.shows(holding: "keep", layer: "shift"))
+        XCTAssertTrue(ModifierLayer.shows(holding: "typo", layer: nil), "an unknown key leaves the item in the normal bar")
+    }
+
+    func testThePresetSaysWhichKeysToWatch() throws {
+        let json = #"""
+        [{"type": "escape", "holding": "keep"}, {"type": "staticButton", "title": "A"},
+         {"type": "staticButton", "title": "B", "holding": "option"}, {"type": "staticButton", "title": "C", "holding": "cmd"},
+         {"type": "staticButton", "title": "D", "holding": "nonsense"}]
+        """#
+        let items = try JSONDecoder().decode([BarItemDefinition].self, from: Data(json.utf8))
+        XCTAssertEqual(TouchBarController.layers(in: items), ["option", "command"])
+        XCTAssertEqual(TouchBarController.layers(in: Array(items.prefix(2))), [], "no layer: nothing is watched")
+    }
+
+    func testTheEditorOffersTheKeysAndNamesTheLayerByItsSymbol() throws {
+        let field = try XCTUnwrap(ItemCatalog.commonFields.first { $0.key == "holding" })
+        guard case let .choice(values) = field.kind else { return XCTFail("\(field.kind)") }
+        XCTAssertEqual(values, ["option", "command", "control", "shift", "keep"])
+        let item = PresetItem(json: JSONObject(pairs: [("type", .string("staticButton")), ("holding", .string("alternate"))]))
+        XCTAssertEqual(item.holdingSymbol, "⌥")
+        XCTAssertNil(PresetItem(json: JSONObject(pairs: [("type", .string("staticButton")), ("holding", .string("keep"))])).holdingSymbol)
+    }
+}
+
+final class ExamplePresetTests: XCTestCase {
+    /// Every preset in examples/presets loads as a bar: a typo there is what someone copies first.
+    func testEveryExamplePresetLoads() throws {
+        let folder = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("examples/presets")
+        let files = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "json" }
+        XCTAssertGreaterThanOrEqual(files.count, 10)
+        for file in files {
+            XCTAssertNoThrow(try JSONDecoder().decode([BarItemDefinition].self, from: Data(contentsOf: file)), file.lastPathComponent)
+        }
+        let everyday = try JSONDecoder().decode([BarItemDefinition].self,
+                                                from: Data(contentsOf: folder.appendingPathComponent("everyday.json")))
+        XCTAssertEqual(TouchBarController.layers(in: everyday), ["option"], "the example of a layer while holding ⌥")
+    }
+}

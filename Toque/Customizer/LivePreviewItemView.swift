@@ -6,11 +6,13 @@ enum PreviewItemStatus: Equatable {
     case hiddenEmptyOutput
     case conditionalHidden(String)
     case whileTyping
+    /// In the layer of a held modifier key (`"holding"`), by its symbol: ⌥.
+    case whileHolding(String)
     case draft
 
     var isHiddenByRuntime: Bool {
         switch self {
-        case .hiddenEmptyOutput, .conditionalHidden, .whileTyping: return true
+        case .hiddenEmptyOutput, .conditionalHidden, .whileTyping, .whileHolding: return true
         case .live, .draft: return false
         }
     }
@@ -128,6 +130,9 @@ final class LivePreviewItemView: NSView, TouchBarPreviewObserver {
     private let fallbackSnapshot: PreviewItemSnapshot?
     private let savedMatchAppId: String?
     private let savedWhileTyping: Bool
+    private let savedHolding: String?
+    /// The held key's symbol this tile was made for (`"holding"`), so a change rebuilds it.
+    var holdingSymbol: String? { savedHolding }
     private weak var pressedTarget: NSTouchBarItem?
     private var pressedWithOption = false
     private var mouseDownWindowPoint: NSPoint = .zero
@@ -165,12 +170,13 @@ final class LivePreviewItemView: NSView, TouchBarPreviewObserver {
     }
 
     init(item: PresetItem, source: NSTouchBarItem?, isConditionalHidden: Bool = false, isWhileTyping: Bool = false,
-         fallback: PreviewItemSnapshot? = nil) {
+         holding: String? = nil, fallback: PreviewItemSnapshot? = nil) {
         self.item = item
         self.source = source
         self.fallbackSnapshot = fallback
         self.savedMatchAppId = isConditionalHidden ? item.matchAppIdPattern : nil
         self.savedWhileTyping = isWhileTyping
+        self.savedHolding = holding
 
         super.init(frame: .zero)
         appearance = TouchBarMetrics.appearance
@@ -372,6 +378,8 @@ final class LivePreviewItemView: NSView, TouchBarPreviewObserver {
             status = .conditionalHidden(pattern)
         } else if savedWhileTyping {
             status = .whileTyping
+        } else if let key = savedHolding {
+            status = .whileHolding(key)
         } else {
             status = .draft
         }
@@ -385,6 +393,8 @@ final class LivePreviewItemView: NSView, TouchBarPreviewObserver {
             toolTip = String(format: L10n.preview("%@ — shown only when the frontmost app matches “%@”."), item.listTitle, pattern)
         case .whileTyping:
             toolTip = String(format: L10n.preview("%@ — shown only while you type."), item.listTitle)
+        case let .whileHolding(key):
+            toolTip = String(format: L10n.preview("%@ — shown only while you hold %@."), item.listTitle, key)
         case .live:
             if item.children != nil {
                 toolTip = String(format: L10n.preview("%@ — double-click to edit contents, Option-click to test"), item.listTitle)
@@ -427,7 +437,7 @@ final class LivePreviewItemView: NSView, TouchBarPreviewObserver {
             } else {
                 contentWidth = 0
             }
-        case .conditionalHidden, .whileTyping:
+        case .conditionalHidden, .whileTyping, .whileHolding:
             if shouldShowGhost {
                 let image = item.resolvedImage ?? NSImage(systemSymbolName: item.symbolName, accessibilityDescription: nil)
                 contentWidth = showGhostLabel(title: item.configuredTitle ?? item.typeDisplayName, image: image)

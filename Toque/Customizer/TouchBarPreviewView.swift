@@ -617,6 +617,8 @@ struct TouchBarPreviewView: View {
             return (L10n.preview("App-specific"), .purple)
         case .whileTyping:
             return (L10n.preview("While typing"), .teal)
+        case let .whileHolding(key):
+            return (String(format: L10n.preview("While holding %@"), key), .indigo)
         case .live:
             return summary.isGroup ? (L10n.preview("Group"), .accentColor) : nil
         }
@@ -1134,6 +1136,7 @@ final class LivePreviewStrip: NSView {
             }
             let isConditionalHidden = source == nil && livePath != nil && item.matchAppIdPattern != nil
             let isWhileTyping = source == nil && livePath != nil && !isConditionalHidden && item.showsOnlyWhileTyping
+            let holding = source == nil && livePath != nil && !isConditionalHidden && !isWhileTyping ? item.holdingSymbol : nil
 
             let existing = tiles[item.id]
             if let existing, existing.source != nil, let snap = existing.captureSnapshot() {
@@ -1144,14 +1147,15 @@ final class LivePreviewStrip: NSView {
             if let existing, existing.source === source, existing.item.json == item.json,
                (existing.item.children != nil) == (item.children != nil),
                (existing.status == .conditionalHidden(item.matchAppIdPattern ?? "")) == isConditionalHidden,
-               (existing.status == .whileTyping) == isWhileTyping {
+               (existing.status == .whileTyping) == isWhileTyping,
+               existing.holdingSymbol == holding {
                 tile = existing
             } else {
                 let fallback = snapshots[item.id]
                 existing?.disconnect()
                 existing?.removeFromSuperview()
                 tile = LivePreviewItemView(item: item, source: source, isConditionalHidden: isConditionalHidden,
-                                           isWhileTyping: isWhileTyping, fallback: fallback)
+                                           isWhileTyping: isWhileTyping, holding: holding, fallback: fallback)
                 tile.widthDidChange = { [weak self] in
                     self?.needsLayout = true
                     self?.reportSummaries()

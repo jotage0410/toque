@@ -809,11 +809,14 @@ struct GeneralParameters: Decodable {
         case effect
         /// The typing bar (TypingBarItems.swift): "show" only while typing, "hide" never while typing, "keep" always.
         case whileTyping
+        /// A layer of the bar while a modifier key is held (ModifierLayer.swift): "option", "command", "control",
+        /// "shift", or "keep" for every layer.
+        case holding
 
         static let colorKeys: [CodingKeys] = [.textColor, .iconColor, .borderColor, .trackColor, .trackBackground, .buttonBackground,
                                               .accentColor, .stampColor, .characterColor, .patternColor]
         static let numberKeys: [CodingKeys] = [.borderWidth, .cornerRadius, .patternOpacity, .patternSpacing, .fontWeight]
-        static let textKeys: [CodingKeys] = [.motion, .role, .label, .use, .pattern, .font, .whileTyping]
+        static let textKeys: [CodingKeys] = [.motion, .role, .label, .use, .pattern, .font, .whileTyping, .holding]
         /// Read leniently: a value of another type is skipped instead of failing the preset ("highlight" is
         /// also the palco item's text).
         static let lenientNumberKeys: [CodingKeys] = [.backgroundAngle, .highlight, .shadow, .buttonOpacity]

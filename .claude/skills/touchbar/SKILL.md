@@ -140,6 +140,10 @@ Back up a theme file the same way before you change one that is already there.
   shows while typing, place `suggestions` and `emoji` and mark items `"whileTyping": "show"`, `"hide"` or
   `"keep"`. It needs the Accessibility permission; without it, or with *While typing → Apple's suggestions*
   in the menu, Toque steps aside for the stock bar instead.
+- **A second bar while holding a key:** items with `"holding": "option"` (or `"command"`, `"control"`,
+  `"shift"`) replace the bar while that key is held alone; `"holding": "keep"` stays in every layer (Escape,
+  the clock). Quick shortcuts and holds that type or click never bring it up (`docs/widgets.md`, *Layers while
+  holding a key*). `open -g "toque://holding?key=option&seconds=4"` shows it without holding the key.
 - **Chrome, Safari, Finder, Mail, Notes, Calendar, Reminders, Photos, VS Code, Obsidian, Zoom, Teams, Keynote, Numbers and Music** already get a bar of Toque's in the theme: back,
   forward, reload, the tabs and a new tab in the browser; views, a new folder and the trash in Finder; reply,
   forward and archive in Mail; styles, checklist and table in Notes; palette, terminal and debugging in VS

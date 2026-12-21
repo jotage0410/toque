@@ -545,6 +545,12 @@
 "option.show" = "仅输入时";
 "option.hide" = "输入时隐藏";
 "option.keep" = "始终";
+"While holding" = "按住时";
+"Shown only while this key is held, in place of the rest of the bar; always: in every layer." = "仅在按住此键时显示，取代栏上的其他项目；始终：在每一层都显示。";
+"option.option" = "⌥ Option";
+"option.command" = "⌘ Command";
+"option.control" = "⌃ Control";
+"option.shift" = "⇧ Shift";
 
 "Comment" = "评论";
 

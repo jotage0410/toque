@@ -607,6 +607,30 @@ The words and the emoji follow the theme like any button: `buttonBackground`, `t
 `open -g "toque://typing?seconds=8"` shows the typing bar for eight seconds with example words, without a
 text field, to check how it looks; add `&emoji=1` to see the emoji strip.
 
+## Layers while holding a key
+
+An item with `"holding": "option"` belongs to the bar you get while ⌥ is held: hold the key and that layer
+takes the whole bar, let go and your bar is back. `"command"`, `"control"` and `"shift"` work the same way
+(`"alternate"`, `"cmd"`, `"alt"` and `"ctrl"` too), and `"holding": "keep"` leaves an item in every layer,
+for Escape or the clock. Items without `holding` are the normal bar.
+
+```json
+  { "type": "escape", "align": "left", "holding": "keep" },
+  { "type": "volume", "align": "right", "width": 150 },
+  { "type": "darkMode", "align": "right", "holding": "option" },
+  { "type": "nightShift", "align": "right", "holding": "option" }
+```
+
+The layer comes up once the key has been held alone for a moment (0.3 s), so a quick ⌘C never makes the bar
+blink, and never for a hold that pressed a key or clicked: holding ⇧ to type capitals, or ⌘ to pick several
+files, leaves the bar as it is. Two modifiers together (⌘⇧ on the way to ⌘⇧4) are no layer. `fn` is left to
+macOS, which uses it for the F-keys. Tap the layer's buttons with the key still held.
+
+Nothing is watched unless the preset has a layer. With the Accessibility permission (asked for the typing
+bar) the keys arrive as events; without it Toque reads them ten times a second. [`everyday.json`](../examples/presets/everyday.json)
+has a ⌥ layer with Dark Mode, Night Shift and Do Not Disturb. `open -g "toque://holding?key=option&seconds=4"`
+shows the preset's ⌥ layer for four seconds, without holding the key.
+
 ## Bars for apps
 
 While Chrome, Safari, Finder, Mail, Notes, Calendar, Reminders, Photos, VS Code, Obsidian, Zoom, Teams, Keynote, Numbers or Music is in front, the middle of the bar becomes that app's

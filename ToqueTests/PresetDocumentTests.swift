@@ -534,7 +534,7 @@ final class PresetDocumentTests: XCTestCase {
             XCTAssertFalse(ItemCatalog.types(in: category).isEmpty, category.rawValue)
         }
         XCTAssertEqual(ItemCatalog.all.map(\.type).sorted(), ItemCatalog.all.map(\.type).sorted())
-        XCTAssertEqual(Set(ItemCatalog.commonFields.map(\.key)), ["title", "width", "align", "bordered", "background", "image", "matchAppId", "whileTyping"])
+        XCTAssertEqual(Set(ItemCatalog.commonFields.map(\.key)), ["title", "width", "align", "bordered", "background", "image", "matchAppId", "whileTyping", "holding"])
         XCTAssertEqual(ItemCatalog.actionTypes.map(\.action), ["hidKey", "keyPress", "keyCombo", "appleScript", "shellScript", "openUrl"])
     }
 
