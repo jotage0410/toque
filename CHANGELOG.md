@@ -82,6 +82,9 @@ All notable changes to Toque are written here. The format follows
   an empty weather list, no icon) or, on macOS 12 and 13, when the preset's currency, units or key has a
   stray space. `"maxToShow": 0` in the calendar item shows one event instead of stopping Toque.
 - A `"refreshInterval"` of 0 or less no longer runs the item's timer or script in a loop: it is read as 0.25 s.
+- The dock item's `filter` reads the whole app name (an accent or an emoji cut its end off), and the docs show
+  how to leave a few apps out instead of listing the ones to keep (MTMR #333). `"bordered": false` on a group
+  with a title is no longer ignored (MTMR #189).
 - The calendar item (`upnext`) shows your events again after the first launch. It learned it could read the
   calendar only from the answer to the permission request, so once access was granted it stayed blank on every
   launch after (MTMR #390). On macOS 14 and later it asks for full access, the only kind that reads events.

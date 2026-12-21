@@ -438,6 +438,10 @@ A group can also be closed with this button:
 },
 ```
 
+`filter` is a regular expression searched in each running app's name: only the apps it matches are shown.
+To show every app except a few, turn it around with a lookahead: `"^(?!(Finder|Mail|Music)$)"` leaves out
+exactly those three.
+
 #### `upnext`
 
 > Calendar next event plugin

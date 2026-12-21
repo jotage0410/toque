@@ -358,3 +358,16 @@ final class ChannelVisibilityTests: XCTestCase {
         XCTAssertTrue(item.hidesEmptyOutput)
     }
 }
+
+final class DockFilterTests: XCTestCase {
+    func testTheFilterCanLeaveOutAFewAppsAndReadsTheWholeName() throws {
+        let except = try NSRegularExpression(pattern: "^(?!(Finder|Mail|Music)$)")
+        XCTAssertFalse(AppScrubberTouchBarItem.shows("Finder", filter: except))
+        XCTAssertTrue(AppScrubberTouchBarItem.shows("Safari", filter: except))
+        XCTAssertTrue(AppScrubberTouchBarItem.shows("Finder Helper", filter: except), "only the exact names")
+
+        // Counted in characters, "Café 🎵 Player" was searched without its last letters.
+        let player = try NSRegularExpression(pattern: "Player$")
+        XCTAssertTrue(AppScrubberTouchBarItem.shows("Café 🎵 Player", filter: player))
+    }
+}

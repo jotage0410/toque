@@ -134,15 +134,19 @@ class AppScrubberTouchBarItem: NSCustomTouchBarItem, TouchBarPreviewSource {
         AppSettings.dockPersistentAppIds = persistentAppIdentifiers
     }
     
+    /// Whether an app's name passes the dock's "filter", searched over the whole name (in UTF-16, as
+    /// NSRegularExpression counts: a name with an accent or an emoji is no longer cut short).
+    static func shows(_ name: String, filter: NSRegularExpression) -> Bool {
+        filter.firstMatch(in: name, range: NSRange(name.startIndex..., in: name)) != nil
+    }
+
     private func launchedApplications() -> [DockItem] {
         runningAppsIdentifiers = []
         var returnable: [DockItem] = []
         for app in NSWorkspace.shared.runningApplications {
             guard app.activationPolicy == NSApplication.ActivationPolicy.regular else { continue }
             guard let bundleIdentifier = app.bundleIdentifier else { continue }
-            if let filter = self.filter,
-                let name = app.localizedName,
-                filter.numberOfMatches(in: name, options: [], range: NSRange(location: 0, length: name.count)) == 0 {
+            if let filter = self.filter, let name = app.localizedName, !Self.shows(name, filter: filter) {
                 continue
             }
             

@@ -346,3 +346,15 @@ final class ThemeMaterialTests: XCTestCase {
     private static let noKeys = MaterialKeys(material: nil, gradient: nil, background: nil, borderGradient: nil, borderColor: nil,
                                              borderWidth: nil, cornerRadius: nil, highlight: nil, shadow: nil, opacity: nil)
 }
+
+final class GroupStyleTests: XCTestCase {
+    /// MTMR #189: "bordered": false on a group with a title was ignored, since the system's button kept its background.
+    func testABorderlessGroupIsDrawnAsToquesOwnButton() throws {
+        let items = try JSONDecoder().decode([BarItemDefinition].self, from: Data(#"""
+        [{"type": "group", "title": "Apps", "bordered": false, "items": []}, {"type": "group", "title": "Apps", "items": []}]
+        """#.utf8))
+        let plain = Theme()
+        XCTAssertTrue(ItemStyle(definition: items[0], theme: plain).stylesGroup)
+        XCTAssertFalse(ItemStyle(definition: items[1], theme: plain).stylesGroup, "no style: the system's button, as before")
+    }
+}

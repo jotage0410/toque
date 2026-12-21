@@ -1327,9 +1327,10 @@ struct ItemStyle {
         return ButtonMaterial.resolve(item: itemMaterial, theme: themeMaterial, dark: darkBar, palco: TouchBarMotion.palco)
     }
 
-    /// Whether a group must be drawn as an Toque button to show this style.
+    /// Whether a group must be drawn as an Toque button to show this style. `"bordered": false` too: the
+    /// system's titled button always has its light background (MTMR #189).
     var stylesGroup: Bool {
-        ownBackground != nil || (themeBackground != nil && !explicitlyBorderless) || textColor != nil ||
+        explicitlyBorderless || ownBackground != nil || (themeBackground != nil && !explicitlyBorderless) || textColor != nil ||
             iconColor != nil || borderColor != nil || borderWidth != nil || cornerRadius != nil ||
             material(drawsBody: true) != nil || effect != nil
     }
