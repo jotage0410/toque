@@ -63,6 +63,9 @@ All notable changes to Toque are written here. The format follows
   it read nothing, because the coloured copy of the icon the button draws lost the icon's description. The
   symbol, close and mute that the Palco theme draws as shapes of its own are named too, and the icon picker
   shows and finds the icons by their translated names.
+- The CPU item no longer adds a reference to the system's host port at every reading (one every few seconds
+  for as long as Toque ran), and no longer crashes when the kernel's tick counter wraps around after weeks
+  of uptime. The unused per-thread code it came with is gone.
 - Customize Touch Bar no longer offers a title, image, width, position or "only in app" for the theme item,
   which is never drawn.
 

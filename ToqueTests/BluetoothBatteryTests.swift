@@ -207,3 +207,45 @@ final class BluetoothBatteryTests: XCTestCase {
         XCTAssertEqual(BB.tint(level: 90, isCharging: false), .normal)
     }
 }
+
+final class CPUTests: XCTestCase {
+    private func load(_ user: UInt32, _ system: UInt32, _ idle: UInt32, _ nice: UInt32) -> host_cpu_load_info {
+        host_cpu_load_info(cpu_ticks: (user, system, idle, nice))
+    }
+
+    func testTheShareOfEachKindOfTick() throws {
+        let usage = try XCTUnwrap(CPU.usage(from: load(100, 50, 1000, 0), to: load(130, 60, 1060, 0)))
+        XCTAssertEqual(usage.user, 30, accuracy: 0.001)
+        XCTAssertEqual(usage.system, 10, accuracy: 0.001)
+        XCTAssertEqual(usage.idle, 60, accuracy: 0.001)
+    }
+
+    func testACounterThatWrapsAroundGivesTheRightDifference() throws {
+        // After weeks of uptime the idle counter passes UInt32.max: a plain subtraction would crash.
+        // From UInt32.max - 49 to 50 is 100 idle ticks, the same as the 100 user ticks.
+        let usage = try XCTUnwrap(CPU.usage(from: load(0, 0, UInt32.max - 49, 0), to: load(100, 0, 50, 0)))
+        XCTAssertEqual(usage.user, 50, accuracy: 0.001)
+        XCTAssertEqual(usage.idle, 50, accuracy: 0.001)
+    }
+
+    func testNoTickBetweenReadingsGivesNothingInsteadOfNaN() {
+        XCTAssertNil(CPU.usage(from: load(5, 5, 5, 5), to: load(5, 5, 5, 5)))
+    }
+
+    func testReadingsDoNotPileUpReferencesToTheHostPort() {
+        func hostReferences() -> mach_port_urefs_t {
+            let host = mach_host_self()
+            var references: mach_port_urefs_t = 0
+            mach_port_get_refs(mach_task_self_, host, MACH_PORT_RIGHT_SEND, &references)
+            mach_port_deallocate(mach_task_self_, host)
+            return references
+        }
+        _ = CPU.systemUsage()
+        let before = hostReferences()
+        for _ in 0..<200 {
+            let usage = CPU.systemUsage()
+            XCTAssertTrue((0...100).contains(usage.idle), "a percentage, never NaN")
+        }
+        XCTAssertEqual(hostReferences(), before, "the CPU item reads every few seconds for as long as Toque runs")
+    }
+}
