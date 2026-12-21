@@ -102,6 +102,18 @@ final class IconLibraryTests: XCTestCase {
         XCTAssertNil(IconLibrary.image(named: "../brightness-up"), "only manifest names are accepted")
     }
 
+    func testVoiceOverReadsTheIconsTitleOnAButtonWithoutText() throws {
+        for name in ["screen-share", "hand", "arrow-left", "trash"] {
+            let image = try XCTUnwrap(IconLibrary.image(named: name))
+            let title = try XCTUnwrap(IconLibrary.all.first { $0.name == name }?.title)
+            XCTAssertEqual(image.accessibilityDescription, title, name)
+            let button = NSButton(title: "", image: image, target: nil, action: nil)
+            XCTAssertEqual(button.accessibilityLabel(), title, "a Touch Bar button with only the \(name) icon")
+            let tinted = IconLibrary.tinted(image, color: .white)
+            XCTAssertEqual(tinted.accessibilityDescription, title, "the coloured copy the bar's buttons draw")
+        }
+    }
+
     func testFallbackIsUsedOnlyWhenTheIconIsMissing() {
         let fallback = NSImage(size: NSSize(width: 1, height: 1))
         XCTAssertTrue(IconLibrary.image(named: "brightness-up", fallback: fallback) !== fallback)

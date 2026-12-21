@@ -164,8 +164,10 @@ enum IconLibrary {
 
     /// Template image (drawn in the control's text colour) or nil for an unknown name or a missing asset.
     static func image(named name: String) -> NSImage? {
-        guard byName[name] != nil, let image = loader(name) else { return nil }
+        guard let info = byName[name], let image = loader(name) else { return nil }
         image.isTemplate = true
+        // An icon button has no title: VoiceOver reads the image's description ("Share Screen", "Raise Hand").
+        if image.accessibilityDescription?.isEmpty ?? true { image.accessibilityDescription = info.title }
         return image
     }
 
@@ -186,6 +188,8 @@ enum IconLibrary {
             return true
         }
         result.isTemplate = false
+        // The coloured copy is what the button shows, so it keeps the name VoiceOver reads.
+        result.accessibilityDescription = image.accessibilityDescription
         return result
     }
 

@@ -49,6 +49,8 @@ All notable changes to Toque are written here. The format follows
   it documents `keyCombo`, `shortcut`, actions written on the item, key codes and how `matchAppId` matches.
 
 ### Fixed
+- VoiceOver reads the name of every icon button on the bar ("Back", "Share Screen", "Raise Hand"); it read
+  nothing, because the coloured copy of the icon the button draws lost the icon's description.
 - Customize Touch Bar no longer offers a title, image, width, position or "only in app" for the theme item,
   which is never drawn.
 
