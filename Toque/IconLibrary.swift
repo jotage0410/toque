@@ -149,6 +149,18 @@ enum IconLibrary {
         IconInfo("record", "Record", .general),
         IconInfo("phone-off", "Hang Up", .general),
         IconInfo("graph", "Graph", .general),
+        IconInfo("copy", "Duplicate", .general),
+        IconInfo("eye-off", "Skip", .general),
+        IconInfo("group", "Group", .general),
+        IconInfo("bold", "Bold", .general),
+        IconInfo("row-above", "Row Above", .general),
+        IconInfo("row-below", "Row Below", .general),
+        IconInfo("column-left", "Column Left", .general),
+        IconInfo("column-right", "Column Right", .general),
+        IconInfo("sort", "Sort", .general),
+        IconInfo("filter", "Filter", .general),
+        IconInfo("target", "Current Song", .general),
+        IconInfo("mini-player", "Mini Player", .general),
     ]
 
     private static let byName: [String: IconInfo] = Dictionary(uniqueKeysWithValues: all.map { ($0.name, $0) })

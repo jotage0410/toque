@@ -609,7 +609,7 @@ text field, to check how it looks; add `&emoji=1` to see the emoji strip.
 
 ## Bars for apps
 
-While Chrome, Safari, Finder, Mail, Notes, Calendar, Reminders, Photos, VS Code, Obsidian, Zoom or Teams is in front, the middle of the bar becomes that app's
+While Chrome, Safari, Finder, Mail, Notes, Calendar, Reminders, Photos, VS Code, Obsidian, Zoom, Teams, Keynote, Numbers or Music is in front, the middle of the bar becomes that app's
 buttons, drawn in your theme, instead of Toque's own middle (the palco) or the app's stock bar. Esc and everything on the left and
 right stay; the middle comes back when you switch apps.
 
@@ -623,6 +623,9 @@ right stay; the middle comes back when you switch apps.
 ![Obsidian's bar: back, forward, new note, open, the command palette, reading view, checkbox, link, search and the graph](images/apps/obsidian.png)
 ![Zoom's bar: mute, video, share screen, raise hand, chat, participants, view and record](images/apps/zoom.png)
 ![Teams' bar: mute, video, share, raise hand, leave, new chat and search](images/apps/teams.png)
+![Keynote's bar: play, previous and next slide, new slide, duplicate, skip, group, bold and comment](images/apps/keynote.png)
+![Numbers' bar: row above, row below, column left, column right, formula, sort, filter, comment and search](images/apps/numbers.png)
+![Music's bar: previous, play or pause, next, volume down and up, the current song, the mini player and a new playlist](images/apps/music.png)
 
 - **Chrome and Safari** (and Brave, Edge, Vivaldi, Chromium): back, forward, reload, the tabs of the front
   window around the one you are on, and a new tab. Tap a tab to switch to it, or the current one to go to the
@@ -649,9 +652,18 @@ right stay; the middle comes back when you switch apps.
   toggle: they press Zoom's hot keys and do not show whether you are muted.
 - **Teams** (new and classic): mute, video, share, raise hand, leave the call, new chat and search. As in Zoom,
   they toggle without showing the state.
+- **Keynote**: play, previous and next slide, new slide, duplicate, skip or unskip, group, bold and comment.
+  New slide, duplicate and skip act on the slides selected in the navigator on the left.
+- **Numbers**: a row above or below and a column to the left or right of the selected cells, the formula
+  editor (=), sort, filters on or off, comment and search.
+- **Music**: previous, play or pause and next (the media keys), Music's volume, show the current song, the
+  MiniPlayer and a new playlist.
+
+While a text field has the focus, the typing bar takes the middle instead: an app's bar is for the moments
+you are not writing (the slides, the cells, the songs).
 
 The buttons press the app's own shortcuts (⌘[ ⌘] ⌘R ⌘T in the browser, ⌘1 ⌘2 ⌘3 in Finder, the ones in
-Apple's help for Mail, Notes, Calendar, Reminders and Photos, the defaults of VS Code and Obsidian, the hot
+Apple's help for Mail, Notes, Calendar, Reminders, Photos, Keynote, Numbers and Music, the defaults of VS Code and Obsidian, the hot
 keys on Zoom's and Microsoft's support pages), by the character they type, so they work on any keyboard layout.
 
 A preset with buttons of its own for the app (`matchAppId`) keeps those instead. *Apps in my theme* in the

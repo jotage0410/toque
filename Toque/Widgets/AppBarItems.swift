@@ -80,7 +80,7 @@ enum KeyLayout {
         "=": 24, "9": 25, "7": 26, "-": 27, "8": 28, "0": 29, "]": 30, "o": 31, "u": 32, "[": 33, "i": 34,
         "p": 35, "l": 37, "j": 38, "'": 39, "k": 40, ";": 41, "\\": 42, ",": 43, "/": 44, "n": 45, "m": 46,
         ".": 47, "`": 50, " ": 49, "space": 49, "return": 36, "tab": 48, "delete": 51, "esc": 53,
-        "left": 123, "right": 124, "down": 125, "up": 126,
+        "left": 123, "right": 124, "down": 125, "up": 126, "pageup": 116, "pagedown": 121,
         "f1": 122, "f2": 120, "f3": 99, "f4": 118, "f5": 96, "f6": 97, "f7": 98, "f8": 100, "f9": 101,
         "f10": 109, "f11": 103, "f12": 111,
     ]
@@ -556,6 +556,43 @@ enum AppBars {
              button("compose", "chat") { KeyLayout.press("n", ["command"], usKey: 45) },
              button("magnifier", "search") { KeyLayout.press("e", ["command"], usKey: 14) }]
         }),
+        // Shortcuts from Apple's "Keyboard shortcuts in Keynote on Mac". New slide, duplicate and skip act on
+        // the slides selected in the navigator on the left.
+        AppBar(name: "keynote", matches: { $0 == "com.apple.iWork.Keynote" }, items: {
+            [button("play", "play") { KeyLayout.press("p", ["command", "option"], usKey: 35) },
+             button("arrow-left", "<") { KeyLayout.press("pageup", []) },
+             button("arrow-right", ">") { KeyLayout.press("pagedown", []) },
+             button("plus", "new") { KeyLayout.press("n", ["command", "shift"], usKey: 45) },
+             button("copy", "dup") { KeyLayout.press("d", ["command"], usKey: 2) },
+             button("eye-off", "skip") { KeyLayout.press("h", ["command", "shift"], usKey: 4) },
+             button("group", "group") { KeyLayout.press("g", ["command", "option"], usKey: 5) },
+             button("bold", "B") { KeyLayout.press("b", ["command"], usKey: 11) },
+             button("message", "comment") { KeyLayout.press("k", ["command", "shift"], usKey: 40) }]
+        }),
+        // Shortcuts from Apple's "Keyboard shortcuts in Numbers on Mac", for the selected cells.
+        AppBar(name: "numbers", matches: { $0 == "com.apple.iWork.Numbers" }, items: {
+            [button("row-above", "row ^") { KeyLayout.press("up", ["option"]) },
+             button("row-below", "row v") { KeyLayout.press("down", ["option"]) },
+             button("column-left", "< col") { KeyLayout.press("left", ["option"]) },
+             button("column-right", "col >") { KeyLayout.press("right", ["option"]) },
+             text("=") { KeyLayout.press("=", [], usKey: 24) },
+             button("sort", "sort") { KeyLayout.press("r", ["command", "shift"], usKey: 15) },
+             button("filter", "filter") { KeyLayout.press("f", ["command", "option"], usKey: 3) },
+             button("message", "comment") { KeyLayout.press("k", ["command", "shift"], usKey: 40) },
+             button("magnifier", "search") { KeyLayout.press("f", ["command"], usKey: 3) }]
+        }),
+        // The media keys, which Music follows wherever the focus is, then shortcuts from Apple's "Keyboard
+        // shortcuts in Music on Mac".
+        AppBar(name: "music", matches: { $0 == "com.apple.Music" }, items: {
+            [media("previous", "<<", NX_KEYTYPE_PREVIOUS),
+             media("play-pause", "play", NX_KEYTYPE_PLAY),
+             media("next", ">>", NX_KEYTYPE_NEXT),
+             button("volume-down", "vol -") { KeyLayout.press("down", ["command"]) },
+             button("volume-up", "vol +") { KeyLayout.press("up", ["command"]) },
+             button("target", "now") { KeyLayout.press("l", ["command"], usKey: 37) },
+             button("mini-player", "mini") { KeyLayout.press("m", ["command", "option"], usKey: 46) },
+             button("list-plus", "playlist") { KeyLayout.press("n", ["command"], usKey: 45) }]
+        }),
     ]
 
     static func bar(for bundleIdentifier: String) -> AppBar? {
@@ -592,6 +629,14 @@ enum AppBars {
     private static func text(_ title: String, _ press: @escaping () -> Void) -> BarItemDefinition {
         BarItemDefinition(type: .staticButton(title: title), actions: [Action(trigger: .singleTap, value: .custom(closure: press))],
                           action: .none, legacyLongAction: .none, additionalParameters: [.align: .align(.center)])
+    }
+
+    /// A media key (play, previous, next), as the bar's own media buttons send it.
+    private static func media(_ icon: String, _ fallback: String, _ key: Int32) -> BarItemDefinition {
+        let made = makeIconButton(icon, fallbackTitle: fallback, action: Action(trigger: .singleTap, value: .hidKey(keycode: key)),
+                                  parameters: [.align: .align(.center)])
+        return BarItemDefinition(type: made.item, actions: made.actions, action: made.legacyAction,
+                                 legacyLongAction: made.legacyLongAction, additionalParameters: made.parameters)
     }
 
     private static func button(_ icon: String, _ fallback: String, _ press: @escaping () -> Void) -> BarItemDefinition {

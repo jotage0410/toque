@@ -43,7 +43,7 @@ No Touch Bar? Your build shows the bar on screen. Launch arguments that help whi
 
 ## Adding an app's bar
 
-Toque draws its own bar for Chrome, Safari, Finder, Mail, Notes, Calendar, Reminders, Photos, VS Code, Obsidian, Zoom and Teams. Another app is one entry in
+Toque draws its own bar for Chrome, Safari, Finder, Mail, Notes, Calendar, Reminders, Photos, VS Code, Obsidian, Zoom, Teams, Keynote, Numbers and Music. Another app is one entry in
 `AppBars.all` (`Toque/Widgets/AppBarItems.swift`): a name, the bundle identifiers it matches and its buttons.
 
 1. Take every shortcut from the app's own help or its maker's shortcut page, and link the page in the pull
@@ -58,7 +58,7 @@ Toque draws its own bar for Chrome, Safari, Finder, Mail, Notes, Calendar, Remin
 5. Look at it on the bar, whatever app is in front, and attach the picture:
    `open -g "toque://app?name=<name>&seconds=8"; sleep 1.5; screencapture -b -x bar.png`.
 
-Wanted: Xcode, Preview (rotate and markup have no shortcut in Apple's help), Pages, Keynote, Discord (its
+Wanted: Xcode, Preview (rotate and markup have no shortcut in Apple's help), Pages, Discord (its
 shortcut page could not be checked), Slack, and the tabs of Arc or Firefox. The [app bar](https://github.com/jotage0410/toque/issues/new?template=app_bar.yml) form
 collects requests.
 

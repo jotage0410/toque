@@ -111,5 +111,17 @@
  {"name":"hand","title":"Raise Hand","category":"General"},
  {"name":"record","title":"Record","category":"General"},
  {"name":"phone-off","title":"Hang Up","category":"General"},
- {"name":"graph","title":"Graph","category":"General"}
+ {"name":"graph","title":"Graph","category":"General"},
+ {"name":"copy","title":"Duplicate","category":"General"},
+ {"name":"eye-off","title":"Skip","category":"General"},
+ {"name":"group","title":"Group","category":"General"},
+ {"name":"bold","title":"Bold","category":"General"},
+ {"name":"row-above","title":"Row Above","category":"General"},
+ {"name":"row-below","title":"Row Below","category":"General"},
+ {"name":"column-left","title":"Column Left","category":"General"},
+ {"name":"column-right","title":"Column Right","category":"General"},
+ {"name":"sort","title":"Sort","category":"General"},
+ {"name":"filter","title":"Filter","category":"General"},
+ {"name":"target","title":"Current Song","category":"General"},
+ {"name":"mini-player","title":"Mini Player","category":"General"}
 ]

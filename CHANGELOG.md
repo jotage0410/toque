@@ -7,13 +7,14 @@ All notable changes to Toque are written here. The format follows
 
 ### Added
 - **Bars for apps.** While Chrome, Safari, Finder, Mail, Notes, Calendar, Reminders, Photos, VS Code,
-  Obsidian, Zoom or Teams is in front, the middle of the bar becomes that app's buttons in your theme: back,
+  Obsidian, Zoom, Teams, Keynote, Numbers or Music is in front, the middle of the bar becomes that app's buttons in your theme: back,
   forward, reload, the front window's tabs and a new tab in the browser; views, Quick Look, a new folder and
   the trash in Finder; reply, forward and archive in Mail; the text styles, checklist and table in Notes; the
   command palette, terminal, search and debugging in VS Code; today, the views and a new event in Calendar;
   done, flag and indent in Reminders; favorite, rotate, edit and crop in Photos; the palette, reading view,
-  links and graph in Obsidian; mute, video, share and raise hand in Zoom and Teams. Tap a tab to switch to
-  it. The browser is asked for its tabs only while they are on the bar, and one that takes more than three
+  links and graph in Obsidian; mute, video, share and raise hand in Zoom and Teams; play, the slides and
+  comments in Keynote; rows, columns, sort and filter in Numbers; volume and the MiniPlayer in Music. Tap a
+  tab to switch to it. The browser is asked for its tabs only while they are on the bar, and one that takes more than three
   seconds to answer keeps the tabs already shown instead of holding up other buttons. The shortcuts work on
   any keyboard layout. A preset's own buttons for the app win, and the menu turns the bars off.
   `browserTabs` puts the tabs anywhere; `toque://app` shows an app's bar for a few seconds.

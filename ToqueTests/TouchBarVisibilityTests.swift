@@ -337,7 +337,8 @@ final class TouchBarVisibilityTests: XCTestCase {
             XCTAssertLessThanOrEqual(items.count, 10, "\(bar.name): more buttons than fit beside esc and the right side")
         }
         for icon in ["rotate-ccw", "wand", "crop", "circle-check", "indent", "outdent", "list-plus",
-                     "screen-share", "hand", "record", "phone-off", "graph"] {
+                     "screen-share", "hand", "record", "phone-off", "graph", "copy", "eye-off", "group", "bold",
+                     "row-above", "row-below", "column-left", "column-right", "sort", "filter", "target", "mini-player"] {
             XCTAssertTrue(IconLibrary.all.contains { $0.name == icon }, "\(icon) is in the icon library")
         }
         XCTAssertEqual(KeyLayout.usKeyCodes["left"], 123, "⌘← in Calendar")
@@ -351,7 +352,7 @@ final class TouchBarVisibilityTests: XCTestCase {
         var sent: [GenericKeyCombo] = []
         GenericKeyCombo.recorder = { sent.append($0) }
         defer { GenericKeyCombo.recorder = nil }
-        let named: Set<String> = ["return", "tab", "space", "delete", "esc", "left", "right", "up", "down"]
+        let named: Set<String> = ["return", "tab", "space", "delete", "esc", "left", "right", "up", "down", "pageup", "pagedown"]
         var count = 0
         for bar in AppBars.all {
             var seen: [String: Int] = [:]
@@ -362,6 +363,8 @@ final class TouchBarVisibilityTests: XCTestCase {
                 }
                 guard let tap = taps.first else {
                     if case .browserTabs = item.type { continue }
+                    // Media keys go to whatever plays, not to the front app: not pressed here.
+                    if item.actions.contains(where: { if case .hidKey = $0.value { return true }; return false }) { continue }
                     XCTFail("\(bar.name) #\(index) has no tap"); continue
                 }
                 sent.removeAll()
