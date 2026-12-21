@@ -99,5 +99,12 @@
  {"name":"paperclip","title":"Attach","category":"General"},
  {"name":"command","title":"Command","category":"General"},
  {"name":"sidebar","title":"Sidebar","category":"General"},
- {"name":"split","title":"Split","category":"General"}
+ {"name":"split","title":"Split","category":"General"},
+ {"name":"rotate-ccw","title":"Rotate Left","category":"General"},
+ {"name":"wand","title":"Magic Wand","category":"General"},
+ {"name":"crop","title":"Crop","category":"General"},
+ {"name":"circle-check","title":"Done","category":"General"},
+ {"name":"indent","title":"Indent","category":"General"},
+ {"name":"outdent","title":"Outdent","category":"General"},
+ {"name":"list-plus","title":"New List","category":"General"}
 ]

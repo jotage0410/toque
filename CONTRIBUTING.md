@@ -43,7 +43,7 @@ No Touch Bar? Your build shows the bar on screen. Launch arguments that help whi
 
 ## Adding an app's bar
 
-Toque draws its own bar for Chrome, Safari, Finder, Mail, Notes and VS Code. Another app is one entry in
+Toque draws its own bar for Chrome, Safari, Finder, Mail, Notes, VS Code, Calendar, Reminders and Photos. Another app is one entry in
 `AppBars.all` (`Toque/Widgets/AppBarItems.swift`): a name, the bundle identifiers it matches and its buttons.
 
 1. Take every shortcut from the app's own help or its maker's shortcut page, and link the page in the pull

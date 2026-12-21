@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Chrome, Safari, Finder, Mail, Notes and VS Code already have one
+        Chrome, Safari, Finder, Mail, Notes, VS Code, Calendar, Reminders and Photos already have one
         ([bars for apps](https://github.com/jotage0410/toque/blob/main/docs/widgets.md#bars-for-apps)).
         For your own bar only, a preset can already give any app its buttons with `matchAppId`. This form is
         for a bar that every Toque user gets.

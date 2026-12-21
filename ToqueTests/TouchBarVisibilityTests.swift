@@ -195,6 +195,9 @@ final class TouchBarVisibilityTests: XCTestCase {
         XCTAssertEqual(AppBars.bar(for: "com.apple.mail")?.name, "mail")
         XCTAssertEqual(AppBars.bar(for: "com.apple.Notes")?.name, "notes")
         XCTAssertEqual(AppBars.bar(for: "com.microsoft.VSCode")?.name, "vscode")
+        XCTAssertEqual(AppBars.bar(for: "com.apple.iCal")?.name, "calendar")
+        XCTAssertEqual(AppBars.bar(for: "com.apple.reminders")?.name, "reminders")
+        XCTAssertEqual(AppBars.bar(for: "com.apple.Photos")?.name, "photos")
         XCTAssertNil(AppBars.bar(for: "com.apple.dt.Xcode"))
         XCTAssertNil(AppBars.bar(for: "org.mozilla.firefox"), "no AppleScript for its tabs: it keeps Toque's middle")
     }
@@ -318,6 +321,21 @@ final class TouchBarVisibilityTests: XCTestCase {
         }
         XCTAssertLessThanOrEqual(BrowserTabs.patience, 5)
         XCTAssertEqual(BrowserTabs.tooSlow, -1712)
+    }
+
+    func testEveryAppBarHasRoomAndOnlyKnownIcons() {
+        let names = AppBars.all.map(\.name)
+        XCTAssertEqual(Set(names).count, names.count, "one bar per name, for toque://app?name=")
+        for bar in AppBars.all {
+            let items = bar.items()
+            XCTAssertFalse(items.isEmpty, bar.name)
+            XCTAssertLessThanOrEqual(items.count, 10, "\(bar.name): more buttons than fit beside esc and the right side")
+        }
+        for icon in ["rotate-ccw", "wand", "crop", "circle-check", "indent", "outdent", "list-plus"] {
+            XCTAssertTrue(IconLibrary.all.contains { $0.name == icon }, "\(icon) is in the icon library")
+        }
+        XCTAssertEqual(KeyLayout.usKeyCodes["left"], 123, "⌘← in Calendar")
+        XCTAssertEqual(KeyLayout.usKeyCodes["delete"], 51, "the Delete key in Photos, which asks first")
     }
 
     func testOnlyABurstOfKeysMeansTyping() {

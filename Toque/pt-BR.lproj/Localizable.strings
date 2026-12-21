@@ -27,6 +27,12 @@
 "Search or type a URL" = "Pesquisar ou digitar endereço";
 "Heading" = "Cabeçalho";
 "Body" = "Corpo";
+"Today" = "Hoje";
+"Day" = "Dia";
+"Week" = "Semana";
+"Month" = "Mês";
+"Year" = "Ano";
+"Edit" = "Editar";
 "Allow Accessibility to use it…" = "Permitir Acessibilidade para usar…";
 "Start at login" = "Abrir ao iniciar sessão";
 "Volume/Brightness gestures" = "Gestos de volume e brilho";

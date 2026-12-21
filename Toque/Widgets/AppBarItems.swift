@@ -2,7 +2,7 @@
 //  AppBarItems.swift
 //  Toque
 //
-//  The app's bar, in the theme: while Chrome, Safari, Finder, Mail, Notes or VS Code is in front, the middle of the bar becomes that
+//  The app's bar, in the theme: while Chrome, Safari, Finder, Mail, Notes, VS Code, Calendar, Reminders or Photos is in front, the middle of the bar becomes that
 //  app's buttons drawn like the rest of the bar, instead of Toque's own middle or the app's stock bar.
 //  Esc and everything on the left and right stay. A preset with its own buttons for the app (`matchAppId`)
 //  keeps them instead; "Use …'s own Touch Bar" still gives the app its stock bar.
@@ -464,6 +464,53 @@ enum AppBars {
              button("table", "table") { KeyLayout.press("t", ["command", "option"], usKey: 17) },
              button("paperclip", "attach") { KeyLayout.press("a", ["command", "shift"], usKey: 0) },
              button("magnifier", "search") { KeyLayout.press("f", ["command", "option"], usKey: 3) }]
+        }),
+        // Shortcuts from Apple's "Keyboard shortcuts in Calendar on Mac".
+        AppBar(name: "calendar", matches: { $0 == "com.apple.iCal" }, items: {
+            [button("arrow-left", "<") { KeyLayout.press("left", ["command"]) },
+             text(NSLocalizedString("Today", bundle: L10n.bundle, comment: "Calendar bar: go to today")) {
+                 KeyLayout.press("t", ["command"], usKey: 17)
+             },
+             button("arrow-right", ">") { KeyLayout.press("right", ["command"]) },
+             text(NSLocalizedString("Day", bundle: L10n.bundle, comment: "Calendar bar: Day view")) {
+                 KeyLayout.press("1", ["command"], usKey: 18)
+             },
+             text(NSLocalizedString("Week", bundle: L10n.bundle, comment: "Calendar bar: Week view")) {
+                 KeyLayout.press("2", ["command"], usKey: 19)
+             },
+             text(NSLocalizedString("Month", bundle: L10n.bundle, comment: "Calendar bar: Month view")) {
+                 KeyLayout.press("3", ["command"], usKey: 20)
+             },
+             text(NSLocalizedString("Year", bundle: L10n.bundle, comment: "Calendar bar: Year view")) {
+                 KeyLayout.press("4", ["command"], usKey: 21)
+             },
+             button("plus", "new") { KeyLayout.press("n", ["command"], usKey: 45) },
+             button("magnifier", "search") { KeyLayout.press("f", ["command"], usKey: 3) }]
+        }),
+        // Shortcuts from Apple's "Keyboard shortcuts in Reminders on Mac".
+        AppBar(name: "reminders", matches: { $0 == "com.apple.reminders" }, items: {
+            [button("plus", "new") { KeyLayout.press("n", ["command"], usKey: 45) },
+             button("circle-check", "done") { KeyLayout.press("c", ["command", "shift"], usKey: 8) },
+             button("flag", "flag") { KeyLayout.press("f", ["command", "shift"], usKey: 3) },
+             button("outdent", "<") { KeyLayout.press("[", ["command"], usKey: 33) },
+             button("indent", ">") { KeyLayout.press("]", ["command"], usKey: 30) },
+             button("list", "subtasks") { KeyLayout.press("e", ["command"], usKey: 14) },
+             button("list-plus", "new list") { KeyLayout.press("n", ["command", "shift"], usKey: 45) },
+             button("sidebar", "side") { KeyLayout.press("s", ["command", "option"], usKey: 1) }]
+        }),
+        // Shortcuts from Apple's "Keyboard shortcuts and gestures in Photos on Mac".
+        AppBar(name: "photos", matches: { $0 == "com.apple.Photos" }, items: {
+            [button("arrow-left", "<") { KeyLayout.press("left", []) },
+             button("arrow-right", ">") { KeyLayout.press("right", []) },
+             button("heart", "favorite") { KeyLayout.press(".", [], usKey: 47) },
+             button("rotate-ccw", "rotate") { KeyLayout.press("r", ["command"], usKey: 15) },
+             text(NSLocalizedString("Edit", bundle: L10n.bundle, comment: "Photos bar: open or close the editing view")) {
+                 KeyLayout.press("return", [])
+             },
+             button("wand", "enhance") { KeyLayout.press("e", ["command"], usKey: 14) },
+             button("crop", "crop") { KeyLayout.press("c", [], usKey: 8) },
+             // The Delete key: Photos asks before deleting (⌘⌫ would not).
+             button("trash", "delete") { KeyLayout.press("delete", []) }]
         }),
     ]
 

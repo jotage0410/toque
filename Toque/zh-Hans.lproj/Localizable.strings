@@ -27,6 +27,12 @@
 "Search or type a URL" = "搜索或输入网址";
 "Heading" = "小标题";
 "Body" = "正文";
+"Today" = "今天";
+"Day" = "日";
+"Week" = "周";
+"Month" = "月";
+"Year" = "年";
+"Edit" = "编辑";
 "Allow Accessibility to use it…" = "允许辅助功能以使用…";
 "Start at login" = "登录时启动";
 "Volume/Brightness gestures" = "音量/亮度手势";

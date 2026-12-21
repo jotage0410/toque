@@ -137,6 +137,13 @@ enum IconLibrary {
         IconInfo("command", "Command", .general),
         IconInfo("sidebar", "Sidebar", .general),
         IconInfo("split", "Split", .general),
+        IconInfo("rotate-ccw", "Rotate Left", .general),
+        IconInfo("wand", "Magic Wand", .general),
+        IconInfo("crop", "Crop", .general),
+        IconInfo("circle-check", "Done", .general),
+        IconInfo("indent", "Indent", .general),
+        IconInfo("outdent", "Outdent", .general),
+        IconInfo("list-plus", "New List", .general),
     ]
 
     private static let byName: [String: IconInfo] = Dictionary(uniqueKeysWithValues: all.map { ($0.name, $0) })

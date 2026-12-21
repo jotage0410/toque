@@ -76,7 +76,7 @@ To do:
 - [x] The typing bar: while you type, the words macOS suggests and an emoji strip in the theme, instead
       of the stock bar; `suggestions`, `emoji` and `whileTyping` to place them yourself
 - [ ] More app bars (help wanted): Xcode, Preview, Pages, Keynote, the tabs of Arc or Firefox
-- [x] Bars for apps: Chrome, Safari, Finder, Mail, Notes and VS Code in the theme (back, forward, reload, the tabs, views), with
+- [x] Bars for apps: Chrome, Safari, Finder, Mail, Notes, VS Code, Calendar, Reminders and Photos in the theme (back, forward, reload, the tabs, views), with
       `browserTabs` to place the tabs yourself
 - [ ] Every animation pauses when the screen is locked
 
