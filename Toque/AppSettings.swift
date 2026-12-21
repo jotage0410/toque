@@ -27,6 +27,11 @@ struct AppSettings {
     private static let whileTypingKey = "io.github.jotage0410.toque.settings.whileTyping"
     private static let oldStepAsideKey = "io.github.jotage0410.toque.settings.stepAsideWhileTyping"
 
+    /// Toque draws the bar of Chrome, Safari and Finder in the theme (AppBarItems.swift), instead of keeping its
+    /// own middle there.
+    @UserDefault(key: "io.github.jotage0410.toque.settings.appBars", defaultValue: true)
+    static var appBars: Bool
+
     @UserDefault(key: "io.github.jotage0410.toque.dock.persistent", defaultValue: [])
     static var dockPersistentAppIds: [String]
 

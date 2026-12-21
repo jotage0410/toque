@@ -23,6 +23,8 @@
 "Suggestions and emoji in my theme" = "用我的主题显示建议和表情";
 "Apple's suggestions" = "Apple 的输入建议";
 "Keep my bar as it is" = "保持我的触控栏不变";
+"Chrome, Safari and Finder in my theme" = "Chrome、Safari 和 Finder 使用我的主题";
+"Search or type a URL" = "搜索或输入网址";
 "Allow Accessibility to use it…" = "允许辅助功能以使用…";
 "Start at login" = "登录时启动";
 "Volume/Brightness gestures" = "音量/亮度手势";
@@ -521,6 +523,10 @@
 "The words macOS suggests while you type, in your theme; tap one to write it. Shown only while typing." = "用你的主题显示 macOS 在输入时给出的词；轻点即可写入。仅在输入时显示。";
 "Words" = "词数";
 "How many suggestions side by side." = "并排显示几个建议。";
+"Browser Tabs" = "浏览器标签页";
+"The tabs of the front Chrome or Safari window, in your theme; tap one to switch to it. Toque already puts them in the browser's bar." = "用你的主题显示 Chrome 或 Safari 前台窗口的标签页；轻点即可切换。Toque 已把它们放进浏览器的触控栏。";
+"Tabs" = "标签页数";
+"How many tabs side by side." = "并排显示几个标签页。";
 "Only while typing, hidden while typing, or always there." = "仅输入时、输入时隐藏，或始终显示。";
 "option.show" = "仅输入时";
 "option.hide" = "输入时隐藏";

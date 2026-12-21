@@ -258,6 +258,7 @@ enum Integrations {
     /// toque://clear?id=deploy · toque://toast?text=Hi&seconds=4 · toque://theme?use=palco
     /// toque://reload · toque://ask?prompt=...&input=clipboard&output=bar · toque://bar?show=toggle|on|off
     /// toque://typing?seconds=8&emoji=1 (the typing bar with example words; emoji=1 opens the emoji strip)
+    /// toque://app?name=browser&seconds=8 (an app's bar, "browser" or "finder", with example tabs)
     static func handle(_ url: URL) {
         let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
         var query: [String: String] = [:]
@@ -296,6 +297,9 @@ enum Integrations {
             // The typing bar for a few seconds, as it looks while typing, without a text field.
             TypingWatcher.shared.preview(seconds: Double(query["seconds"] ?? "") ?? 8)
             if ["1", "true", "on", "yes"].contains(query["emoji"]?.lowercased() ?? "") { TypingSuggestions.shared.showEmojiExample() }
+        case "app":
+            // An app's bar for a few seconds, as it looks with that app in front.
+            AppBars.preview(name: query["name"] ?? "browser", seconds: Double(query["seconds"] ?? "") ?? 8)
         case "customize":
             // The editor window (Customize Touch Bar).
             (NSApp.delegate as? AppDelegate)?.openCustomizer(nil)

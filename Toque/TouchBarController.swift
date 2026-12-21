@@ -94,6 +94,8 @@ extension ItemType {
             return "io.github.jotage0410.toque.httpJson."
         case .suggestions:
             return "io.github.jotage0410.toque.suggestions."
+        case .browserTabs:
+            return "io.github.jotage0410.toque.browserTabs."
         }
     }
 }
@@ -117,6 +119,9 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
     private var typingAutoIdentifiers: [NSTouchBarItem.Identifier] = []
     /// The preset places its own typing items (suggestions, emoji, or items with "whileTyping": "show").
     private var typingDesigned = false
+    /// The buttons of Toque's bars for apps (AppBarItems.swift), with the bar each belongs to.
+    private var appAutoIdentifiers: [NSTouchBarItem.Identifier] = []
+    private var appBarOf: [NSTouchBarItem.Identifier: String] = [:]
     /// Items put away while you type (the palco, say), to come back as they were instead of starting over.
     private var parkedItems: [NSTouchBarItem.Identifier: NSTouchBarItem] = [:]
     private var presentedGroups: [GroupBarItem] = []
@@ -189,6 +194,8 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
         centerIdentifiers.removeAll()
         rightIdentifiers.removeAll()
         typingAutoIdentifiers.removeAll()
+        appAutoIdentifiers.removeAll()
+        appBarOf.removeAll()
         parkedItems.removeAll()
 
         loadItemDefinitions(jsonItems: jsonItems)
@@ -259,10 +266,10 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
         } else if centerItems.count == 1, let wide = centerItems.first, wide is VolumeCordBarItem || wide is PalcoBarItem {
             // The cord and the palco span the whole free middle, so they replace the scroller instead of sitting inside it.
             basicView = BasicView(identifier: basicViewIdentifier, items: leftItems + [wide] + rightItems, swipeItems: swipeItems)
-        } else if centerItems.contains(where: { $0 is SuggestionsBarItem }) {
-            // The suggestions share the free middle like the stock bar, with the emoji button beside them at
-            // its own size.
-            for item in centerItems where !(item is SuggestionsBarItem) {
+        } else if centerItems.contains(where: { $0 is FillsMiddle }) {
+            // The suggestions (or the browser's tabs) share the free middle like the stock bar, with the buttons
+            // beside them at their own size.
+            for item in centerItems where !(item is FillsMiddle) {
                 item.view?.setContentHuggingPriority(.defaultHigh, for: .horizontal)
             }
             basicView = BasicView(identifier: basicViewIdentifier, items: leftItems + centerItems + rightItems, swipeItems: swipeItems)
@@ -452,6 +459,36 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
                 typingAutoIdentifiers.append(identifier)
             }
         }
+        // While Chrome, Safari or Finder is in front, the middle of the bar becomes its buttons, in the theme.
+        for bar in AppBars.all {
+            for definition in bar.items() {
+                let identifier = NSTouchBarItem.Identifier(definition.type.identifierBase + "app-" + bar.name + "--" + UUID().uuidString)
+                itemDefinitions[identifier] = definition
+                centerIdentifiers.append(identifier)
+                appAutoIdentifiers.append(identifier)
+                appBarOf[identifier] = bar.name
+            }
+        }
+    }
+
+    /// The app bar Toque draws now, if any (AppBarItems.swift).
+    private var activeAppBar: String? {
+        if let preview = AppBars.previewing { return preview }
+        return Self.activeAppBar(front: frontmostApplicationIdentifier, enabled: AppSettings.appBars,
+                          presetHasButtons: barHasButtonsForFrontmostApp, typing: showsTypingBar)
+    }
+
+    /// The front app has a bar of Toque's, the menu has them on, the preset has no buttons of its own for the app
+    /// (`matchAppId`), and the typing bar is not up.
+    static func activeAppBar(front: String?, enabled: Bool, presetHasButtons: Bool, typing: Bool) -> String? {
+        guard enabled, !presetHasButtons, !typing, let front = front else { return nil }
+        return AppBars.bar(for: front)?.name
+    }
+
+    /// While an app bar is up it takes the middle of the bar: the preset's middle items wait, its left and right
+    /// items stay.
+    static func givesWayToAppBar(centered: Bool, appBarUp: Bool) -> Bool {
+        appBarUp && centered
     }
 
     /// The preset says itself what shows while typing: it has suggestions, an emoji button, or an item with
@@ -499,22 +536,30 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
         var nextSwipeItems: [SwipeItem] = []
 
         let typing = showsTypingBar
-        for (index, identifier) in (sourceIdentifiers + typingAutoIdentifiers).enumerated() {
+        let appBar = activeAppBar
+        for (index, identifier) in (sourceIdentifiers + typingAutoIdentifiers + appAutoIdentifiers).enumerated() {
             guard let definition = itemDefinitions[identifier] else { continue }
             var show = true
             var forThisApp = false
+            let typingShows: Bool
 
-            if let frontApp = frontmostApplicationIdentifier,
-               case let .matchAppId(regexString)? = definition.additionalParameters[.matchAppId] {
-                forThisApp = Self.appId(frontApp, matches: regexString)
-                show = forThisApp
-            }
+            if let bar = appBarOf[identifier] {
+                show = true
+                typingShows = bar == appBar
+            } else {
+                if let frontApp = frontmostApplicationIdentifier,
+                   case let .matchAppId(regexString)? = definition.additionalParameters[.matchAppId] {
+                    forThisApp = Self.appId(frontApp, matches: regexString)
+                    show = forThisApp
+                }
 
-            var isSuggestions = false
-            if case .suggestions = definition.type { isSuggestions = true }
-            let typingShows = Self.showsItem(whileTyping: definition.text(.whileTyping), isSuggestions: isSuggestions,
+                var isSuggestions = false
+                if case .suggestions = definition.type { isSuggestions = true }
+                typingShows = Self.showsItem(whileTyping: definition.text(.whileTyping), isSuggestions: isSuggestions,
                                              isAutomatic: typingAutoIdentifiers.contains(identifier), centered: definition.align == .center,
                                              forThisApp: forThisApp, typing: typing, designed: typingDesigned)
+                    && !Self.givesWayToAppBar(centered: definition.align == .center, appBarUp: appBar != nil)
+            }
             if show && !typingShows {
                 show = false
                 if let item = previousItems[identifier] ?? parkedItems[identifier] { parkedItems[identifier] = item }
@@ -724,6 +769,8 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
             barItem = ClaudeCodeBarItem(identifier: identifier)
         case let .suggestions(count: count):
             barItem = SuggestionsBarItem(identifier: identifier, count: count)
+        case let .browserTabs(count: count):
+            barItem = TabsBarItem(identifier: identifier, count: count)
         case let .askClaude(title: title, prompt: prompt, model: model, input: input, output: output):
             barItem = AskClaudeBarItem(identifier: identifier, title: title, prompt: prompt, model: model, input: input, output: output)
         case let .httpJson(url: url, path: path, format: format, decimals: decimals, refreshInterval: interval):
@@ -1268,8 +1315,8 @@ struct ItemStyle {
     func apply(to barItem: NSTouchBarItem) {
         if let button = barItem as? CustomButtonTouchBarItem {
             apply(to: button)
-        } else if let suggestions = barItem as? SuggestionsBarItem {
-            suggestions.style = { button in self.apply(to: button) }
+        } else if let middle = barItem as? FillsMiddle {
+            middle.style = { button in self.apply(to: button) }
         } else if let group = barItem as? GroupBarItem, stylesGroup || TouchBarMotion.palco {
             let level = group.levelKind
             group.applyStyle(width: width) { button in

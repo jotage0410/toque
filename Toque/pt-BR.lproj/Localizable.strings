@@ -23,6 +23,8 @@
 "Suggestions and emoji in my theme" = "Sugestões e emoji no meu tema";
 "Apple's suggestions" = "Sugestões da Apple";
 "Keep my bar as it is" = "Deixar minha barra como está";
+"Chrome, Safari and Finder in my theme" = "Chrome, Safari e Finder no meu tema";
+"Search or type a URL" = "Pesquisar ou digitar endereço";
 "Allow Accessibility to use it…" = "Permitir Acessibilidade para usar…";
 "Start at login" = "Abrir ao iniciar sessão";
 "Volume/Brightness gestures" = "Gestos de volume e brilho";
@@ -521,6 +523,10 @@
 "The words macOS suggests while you type, in your theme; tap one to write it. Shown only while typing." = "As palavras que o macOS sugere enquanto você digita, no seu tema; toque numa para escrevê-la. Só aparece ao digitar.";
 "Words" = "Palavras";
 "How many suggestions side by side." = "Quantas sugestões lado a lado.";
+"Browser Tabs" = "Abas do navegador";
+"The tabs of the front Chrome or Safari window, in your theme; tap one to switch to it. Toque already puts them in the browser's bar." = "As abas da janela da frente do Chrome ou do Safari, no seu tema; toque numa para ir até ela. O Toque já as coloca na barra do navegador.";
+"Tabs" = "Abas";
+"How many tabs side by side." = "Quantas abas lado a lado.";
 "Only while typing, hidden while typing, or always there." = "Só ao digitar, some ao digitar, ou sempre na barra.";
 "option.show" = "só ao digitar";
 "option.hide" = "some ao digitar";

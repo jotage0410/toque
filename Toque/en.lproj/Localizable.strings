@@ -23,6 +23,8 @@
 "Suggestions and emoji in my theme" = "Suggestions and emoji in my theme";
 "Apple's suggestions" = "Apple's suggestions";
 "Keep my bar as it is" = "Keep my bar as it is";
+"Chrome, Safari and Finder in my theme" = "Chrome, Safari and Finder in my theme";
+"Search or type a URL" = "Search or type a URL";
 "Allow Accessibility to use it…" = "Allow Accessibility to use it…";
 "Start at login" = "Start at login";
 "Volume/Brightness gestures" = "Volume/Brightness gestures";
@@ -521,6 +523,10 @@
 "The words macOS suggests while you type, in your theme; tap one to write it. Shown only while typing." = "The words macOS suggests while you type, in your theme; tap one to write it. Shown only while typing.";
 "Words" = "Words";
 "How many suggestions side by side." = "How many suggestions side by side.";
+"Browser Tabs" = "Browser Tabs";
+"The tabs of the front Chrome or Safari window, in your theme; tap one to switch to it. Toque already puts them in the browser's bar." = "The tabs of the front Chrome or Safari window, in your theme; tap one to switch to it. Toque already puts them in the browser's bar.";
+"Tabs" = "Tabs";
+"How many tabs side by side." = "How many tabs side by side.";
 "Only while typing, hidden while typing, or always there." = "Only while typing, hidden while typing, or always there.";
 "option.show" = "only while typing";
 "option.hide" = "hidden while typing";

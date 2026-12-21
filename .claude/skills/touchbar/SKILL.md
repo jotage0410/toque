@@ -137,6 +137,11 @@ Back up a theme file the same way before you change one that is already there.
   shows while typing, place `suggestions` and `emoji` and mark items `"whileTyping": "show"`, `"hide"` or
   `"keep"`. It needs the Accessibility permission; without it, or with *While typing → Apple's suggestions*
   in the menu, Toque steps aside for the stock bar instead.
+- **Chrome, Safari and Finder** already get a bar of Toque's in the theme: back, forward, reload, the tabs
+  and a new tab in the browser; views, Quick Look, a new folder and the trash in Finder (`docs/widgets.md`,
+  *Bars for apps*). Buttons of the preset for one of these apps (`matchAppId`) replace it, so add them only
+  when they ask for something different there. `browserTabs` places the tabs elsewhere. Tell them macOS asks
+  once whether Toque may control the browser, to read the tab titles.
 - **Music:** the `music` item follows the first player running (Music before Spotify) and is blank when
   nothing plays. Tell them macOS asks once whether Toque may control the player.
 - Scripts run with the person's rights: write only what they asked for and tell them what each one runs.
@@ -198,6 +203,12 @@ cp "$TMPDIR/items-real.json" items.json; open -g "toque://reload"
 
 ```bash
 open -g "toque://typing?seconds=8"; caffeinate -u -t 2 & sleep 1.5; screencapture -b -x "$TMPDIR/toque-typing.png"
+```
+
+So does the bar of Chrome, Safari and Finder: `toque://app?name=browser` (example tabs) or `name=finder`.
+
+```bash
+open -g "toque://app?name=browser&seconds=8"; caffeinate -u -t 2 & sleep 1.5; screencapture -b -x "$TMPDIR/toque-browser.png"
 ```
 
 When it looks right, show them the picture if your client can show files, and describe the bar in one line,

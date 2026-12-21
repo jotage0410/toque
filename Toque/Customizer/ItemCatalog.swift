@@ -124,6 +124,12 @@ enum ItemCatalog {
             supportsActions: false, defaultJSON: obj("suggestions")
         ),
         ItemTypeInfo(
+            type: "browserTabs", displayName: "Browser Tabs", category: .buttons, symbolName: "square.on.square",
+            summary: "The tabs of the front Chrome or Safari window, in your theme; tap one to switch to it. Toque already puts them in the browser's bar.",
+            fields: [FieldSpec(key: "count", label: "Tabs", kind: .integer(range: 1 ... 6), help: "How many tabs side by side.", defaultValue: .int(3))],
+            supportsActions: false, defaultJSON: obj("browserTabs")
+        ),
+        ItemTypeInfo(
             type: "sidecar", displayName: "iPad Display (Sidecar)", category: .buttons, symbolName: "ipad.landscape",
             summary: "Connects an iPad as an external display, or disconnects it.",
             fields: [text("deviceName", "iPad name", nil, "Only needed with several iPads: the name shown in Control Center. Empty uses the first available iPad.", nil)],

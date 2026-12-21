@@ -416,7 +416,7 @@ final class TypingSuggestions {
 // MARK: - The bar items
 
 /// The words (and the emoji strip) in the theme: as many buttons as `count`, sharing the free middle.
-final class SuggestionsBarItem: NSCustomTouchBarItem {
+final class SuggestionsBarItem: NSCustomTouchBarItem, FillsMiddle {
     let count: Int
     /// The theme, as ItemStyle gives it to every button of the bar.
     var style: ((CustomButtonTouchBarItem) -> Void)? {
@@ -469,6 +469,8 @@ final class SuggestionsBarItem: NSCustomTouchBarItem {
         for index in 0..<self.count {
             let button = CustomButtonTouchBarItem(identifier: NSTouchBarItem.Identifier("\(identifier.rawValue).\(index)"), title: "")
             button.actions = [ItemAction(trigger: .singleTap) { TypingSuggestions.shared.choose(index) }]
+            // A long word ends in "…" instead of widening the bar past the panel.
+            TabsBarItem.shrinks(button)
             words.append(button)
             stack.addArrangedSubview(button.view)
         }

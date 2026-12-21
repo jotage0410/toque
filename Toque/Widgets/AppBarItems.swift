@@ -1,0 +1,410 @@
+//
+//  AppBarItems.swift
+//  Toque
+//
+//  The app's bar, in the theme: while Chrome, Safari or Finder is in front, the middle of the bar becomes that
+//  app's buttons drawn like the rest of the bar, instead of Toque's own middle or the app's stock bar.
+//  Esc and everything on the left and right stay. A preset with its own buttons for the app (`matchAppId`)
+//  keeps them instead; "Use …'s own Touch Bar" still gives the app its stock bar.
+//
+//  - "browserTabs": the tabs of the front browser window, around the one you are on; a tap switches to the
+//    tab, a tap on the current one goes to the address bar. Read with AppleScript (macOS asks once whether
+//    Toque may control the browser); the titles stay in memory and are never logged.
+//
+
+import AppKit
+import Carbon.HIToolbox
+import os
+
+private let log = Logger(subsystem: "io.github.jotage0410.Toque", category: "apps")
+
+// MARK: - Keys by the character they type
+
+/// Shortcuts by the character they type, so ⌘[ is ⌘[ on any layout: on a Brazilian keyboard "[" is on
+/// another key than on a US one, and a key code alone would press something else.
+enum KeyLayout {
+    /// The key that types `character` without modifiers on the current layout.
+    static func keyCode(for character: String) -> CGKeyCode? {
+        guard let source = TISCopyCurrentKeyboardLayoutInputSource()?.takeRetainedValue(),
+              let property = TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData) else { return nil }
+        let data = Unmanaged<CFData>.fromOpaque(property).takeUnretainedValue() as Data
+        return data.withUnsafeBytes { raw -> CGKeyCode? in
+            guard let layout = raw.bindMemory(to: UCKeyboardLayout.self).baseAddress else { return nil }
+            for code in 0..<128 where typed(by: UInt16(code), in: layout) == character {
+                return CGKeyCode(code)
+            }
+            return nil
+        }
+    }
+
+    private static func typed(by code: UInt16, in layout: UnsafePointer<UCKeyboardLayout>) -> String? {
+        var deadKeys: UInt32 = 0
+        var characters = [UniChar](repeating: 0, count: 4)
+        var length = 0
+        let status = UCKeyTranslate(layout, code, UInt16(kUCKeyActionDown), 0, UInt32(LMGetKbdType()),
+                                    OptionBits(kUCKeyTranslateNoDeadKeysBit), &deadKeys, characters.count, &length, &characters)
+        guard status == noErr, length > 0 else { return nil }
+        return String(utf16CodeUnits: characters, count: length)
+    }
+
+    /// Presses the modifiers with the key that types `character`, or with the US key when no key types it.
+    static func press(_ character: String, _ modifiers: [String], usKey: CGKeyCode) {
+        GenericKeyCombo(keyCode: keyCode(for: character) ?? usKey, modifiers: modifiers).send()
+    }
+}
+
+// MARK: - The browser's tabs
+
+/// The tabs of the front browser window, read with AppleScript while a tabs item is on the bar.
+final class BrowserTabs {
+    static let shared = BrowserTabs()
+
+    enum Family: Equatable { case chromium, safari }
+
+    /// Browsers whose tabs Toque reads: Chrome and the browsers built on it that keep its AppleScript, and Safari.
+    static func family(of bundleIdentifier: String) -> Family? {
+        switch bundleIdentifier {
+        case "com.apple.Safari", "com.apple.SafariTechnologyPreview":
+            return .safari
+        case "com.google.Chrome", "com.google.Chrome.beta", "com.google.Chrome.dev", "com.google.Chrome.canary",
+             "com.brave.Browser", "com.microsoft.edgemac", "com.vivaldi.Vivaldi", "org.chromium.Chromium":
+            return .chromium
+        default:
+            return nil
+        }
+    }
+
+    /// The window's tab titles and the one you are on (0-based).
+    private(set) var titles: [String] = []
+    private(set) var current = 0
+
+    private let items = NSHashTable<TabsBarItem>.weakObjects()
+    private var timer: Timer?
+    private var browser: String?
+    private var reading = false
+    /// Browsers that said no to AppleScript: not asked again until Toque restarts.
+    private var refused: Set<String> = []
+    private var scripts: [String: NSAppleScript] = [:]
+
+    private init() {
+        NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.frontChanged()
+        }
+    }
+
+    func register(_ item: TabsBarItem) {
+        items.add(item)
+        frontChanged()
+    }
+
+    private func frontChanged() {
+        let front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+        let wanted = front.flatMap { Self.family(of: $0) == nil ? nil : $0 }
+        guard wanted != browser || (wanted != nil && timer == nil) else { return }
+        browser = wanted
+        titles = []
+        current = 0
+        timer?.invalidate()
+        timer = nil
+        publish()
+        guard wanted != nil else { return }
+        let timer = Timer(timeInterval: 1.5, repeats: true) { [weak self] _ in self?.read() }
+        RunLoop.main.add(timer, forMode: .common)
+        self.timer = timer
+        read()
+    }
+
+    /// Asks the browser for its tabs, off the main thread; only while it is in front, so it is never launched.
+    private func read() {
+        guard items.count > 0 else {
+            timer?.invalidate()
+            timer = nil
+            return
+        }
+        guard let browser = browser, let family = Self.family(of: browser), !refused.contains(browser), !reading,
+              NSWorkspace.shared.frontmostApplication?.bundleIdentifier == browser else { return }
+        reading = true
+        DispatchQueue.appleScriptQueue.async { [weak self] in
+            guard let self = self else { return }
+            var error: NSDictionary?
+            let output = self.script(for: browser, family: family)?.executeAndReturnError(&error)
+            let code = error?[NSAppleScript.errorNumber] as? Int
+            let parsed = output?.stringValue.map(Self.parse)
+            DispatchQueue.main.async {
+                self.reading = false
+                if code == -1743 || code == -1744 {
+                    // Not allowed to control the browser (System Settings > Privacy & Security > Automation).
+                    self.refused.insert(browser)
+                    log.info("not allowed to read the tabs of \(browser, privacy: .public)")
+                }
+                guard browser == self.browser else { return }
+                let (titles, current) = parsed ?? ([], 0)
+                guard titles != self.titles || current != self.current else { return }
+                self.titles = titles
+                self.current = current
+                self.publish()
+            }
+        }
+    }
+
+    /// "index\ntitle\ntitle…" from the script: the current tab (1-based) and every title.
+    static func parse(_ output: String) -> ([String], Int) {
+        let lines = output.components(separatedBy: "\n")
+        guard let first = lines.first, let index = Int(first.trimmingCharacters(in: .whitespaces)) else { return ([], 0) }
+        let titles = Array(lines.dropFirst())
+        return (titles, min(max(index - 1, 0), max(titles.count - 1, 0)))
+    }
+
+    private func script(for browser: String, family: Family) -> NSAppleScript? {
+        if let script = scripts[browser] { return script }
+        let source: String
+        switch family {
+        case .chromium:
+            source = """
+            tell application id "\(browser)"
+                if (count of windows) is 0 then return ""
+                set w to front window
+                set out to (active tab index of w) as text
+                repeat with t in (tabs of w)
+                    set out to out & linefeed & (title of t)
+                end repeat
+                return out
+            end tell
+            """
+        case .safari:
+            source = """
+            tell application id "\(browser)"
+                if (count of windows) is 0 then return ""
+                set w to front window
+                set out to (index of current tab of w) as text
+                repeat with t in (tabs of w)
+                    set out to out & linefeed & (name of t)
+                end repeat
+                return out
+            end tell
+            """
+        }
+        let script = NSAppleScript(source: source)
+        scripts[browser] = script
+        return script
+    }
+
+    /// Switches to a tab (0-based), or goes to the address bar when it is the current one.
+    func choose(_ index: Int) {
+        guard let browser = browser, let family = Self.family(of: browser), titles.indices.contains(index) else { return }
+        if index == current {
+            KeyLayout.press("l", ["command"], usKey: 37)
+            return
+        }
+        let source: String
+        switch family {
+        case .chromium: source = "tell application id \"\(browser)\" to set active tab index of front window to \(index + 1)"
+        case .safari: source = "tell application id \"\(browser)\" to tell front window to set current tab to tab \(index + 1)"
+        }
+        current = index
+        publish()
+        DispatchQueue.appleScriptQueue.async { [weak self] in
+            var error: NSDictionary?
+            NSAppleScript(source: source)?.executeAndReturnError(&error)
+            DispatchQueue.main.async { self?.read() }
+        }
+    }
+
+    private func publish() {
+        items.allObjects.forEach { $0.refresh() }
+    }
+
+    /// Made-up tabs for toque://app, while no browser is in front.
+    func showExamples() {
+        guard browser == nil else { return }
+        titles = ["Inbox (3)", "jotage0410/toque: A Touch Bar you design by asking Claude", "Pull requests · GitHub", "Music"]
+        current = 1
+        publish()
+    }
+
+    func endExamples() {
+        guard browser == nil else { return }
+        titles = []
+        current = 0
+        publish()
+    }
+
+    /// The tabs shown in `count` slots: the current one and its neighbours, as far from the edges as possible.
+    static func window(count: Int, total: Int, current: Int) -> Range<Int> {
+        guard total > 0, count > 0 else { return 0..<0 }
+        let shown = min(count, total)
+        let start = min(max(current - (shown - 1) / 2, 0), total - shown)
+        return start..<(start + shown)
+    }
+
+    /// A title short enough for its slot.
+    static func short(_ title: String, limit: Int) -> String {
+        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.count > limit, limit > 1 else { return trimmed }
+        return String(trimmed.prefix(limit - 1)).trimmingCharacters(in: .whitespaces) + "…"
+    }
+}
+
+// MARK: - The tabs item
+
+/// An item that takes the whole free middle of the bar (the typing suggestions, the browser's tabs): the bar
+/// is laid out to the panel's width around it, and the theme reaches its buttons through `style`.
+protocol FillsMiddle: AnyObject {
+    var style: ((CustomButtonTouchBarItem) -> Void)? { get set }
+}
+
+/// {"type": "browserTabs", "count": 3}: the front browser window's tabs, as many as `count`, in the theme.
+final class TabsBarItem: NSCustomTouchBarItem, FillsMiddle {
+    let count: Int
+    var style: ((CustomButtonTouchBarItem) -> Void)? {
+        didSet {
+            slots.forEach { style?($0) }
+            slots.forEach(Self.shrinks)
+        }
+    }
+
+    private let stack = NSStackView()
+    private var slots: [CustomButtonTouchBarItem] = []
+    private var shown: Range<Int> = 0..<0
+
+    init(identifier: NSTouchBarItem.Identifier, count: Int) {
+        self.count = max(1, min(count, 6))
+        super.init(identifier: identifier)
+        stack.orientation = .horizontal
+        stack.distribution = .fillEqually
+        stack.spacing = TouchBarMotion.style == .elastica ? 6 : TouchBarMetrics.stackSpacing
+        stack.detachesHiddenViews = false
+        for slot in 0..<self.count {
+            let button = CustomButtonTouchBarItem(identifier: NSTouchBarItem.Identifier("\(identifier.rawValue).\(slot)"), title: "")
+            button.actions = [ItemAction(trigger: .singleTap) { [weak self] in
+                guard let self = self else { return }
+                if self.shown.isEmpty {
+                    // No tabs to show (not allowed to read them yet): the address bar, as on the stock bar.
+                    if slot == 0 { KeyLayout.press("l", ["command"], usKey: 37) }
+                } else if slot < self.shown.count {
+                    BrowserTabs.shared.choose(self.shown.lowerBound + slot)
+                }
+            }]
+            Self.shrinks(button)
+            slots.append(button)
+            stack.addArrangedSubview(button.view)
+        }
+        // A view with no width of its own takes the free middle (see SuggestionsBarItem).
+        let room = NSView(frame: NSRect(x: 0, y: 0, width: CGFloat(self.count) * 90, height: TouchBarMetrics.height))
+        stack.frame = room.bounds
+        stack.autoresizingMask = [.width, .height]
+        room.addSubview(stack)
+        room.setContentHuggingPriority(NSLayoutConstraint.Priority(1), for: .horizontal)
+        room.setContentCompressionResistancePriority(NSLayoutConstraint.Priority(1), for: .horizontal)
+        let wide = room.widthAnchor.constraint(greaterThanOrEqualToConstant: CGFloat(self.count) * 90)
+        wide.priority = NSLayoutConstraint.Priority(240)
+        wide.isActive = true
+        view = room
+        BrowserTabs.shared.register(self)
+        refresh()
+    }
+
+    required init?(coder _: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    /// A long title ends in "…" instead of widening the bar past the panel (which pushed the last item on the
+    /// right off the bar).
+    static func shrinks(_ button: CustomButtonTouchBarItem) {
+        button.view.setContentCompressionResistancePriority(NSLayoutConstraint.Priority(1), for: .horizontal)
+    }
+
+    /// The tabs changed.
+    func refresh() {
+        let tabs = BrowserTabs.shared
+        shown = BrowserTabs.window(count: count, total: tabs.titles.count, current: tabs.current)
+        let limit = count <= 2 ? 24 : count == 3 ? 16 : 11
+        if shown.isEmpty {
+            let address = NSLocalizedString("Search or type a URL", bundle: L10n.bundle,
+                                            comment: "Browser bar: the address bar, while the tabs cannot be read")
+            for (slot, button) in slots.enumerated() {
+                button.title = slot == 0 ? address : ""
+                button.view.alphaValue = slot == 0 ? 0.55 : 0
+            }
+            return
+        }
+        for (slot, button) in slots.enumerated() {
+            let index = shown.lowerBound + slot
+            guard slot < shown.count else {
+                button.title = ""
+                button.view.alphaValue = 0
+                continue
+            }
+            button.title = BrowserTabs.short(tabs.titles[index], limit: limit)
+            button.view.alphaValue = index == tabs.current ? 1 : 0.55
+        }
+    }
+}
+
+// MARK: - The bars
+
+/// Toque's bar for an app: its buttons, in the middle of the bar, while the app is in front.
+struct AppBar {
+    let name: String
+    let matches: (String) -> Bool
+    let items: () -> [BarItemDefinition]
+}
+
+enum AppBars {
+    static let all: [AppBar] = [
+        AppBar(name: "browser", matches: { BrowserTabs.family(of: $0) != nil }, items: {
+            [back(), forward(),
+             button("refresh", "reload") { KeyLayout.press("r", ["command"], usKey: 15) },
+             BarItemDefinition(type: .browserTabs(count: 3), actions: [], action: .none, legacyLongAction: .none,
+                               additionalParameters: [.align: .align(.center)]),
+             button("plus", "+") { KeyLayout.press("t", ["command"], usKey: 17) }]
+        }),
+        AppBar(name: "finder", matches: { $0 == "com.apple.finder" }, items: {
+            [back(), forward(),
+             button("eye", "look") { GenericKeyCombo(keyCode: 49, modifiers: []).send() },
+             button("app-grid", "icons") { KeyLayout.press("1", ["command"], usKey: 18) },
+             button("list", "list") { KeyLayout.press("2", ["command"], usKey: 19) },
+             button("columns", "columns") { KeyLayout.press("3", ["command"], usKey: 20) },
+             button("folder-plus", "new") { KeyLayout.press("n", ["command", "shift"], usKey: 45) },
+             button("trash", "trash") { GenericKeyCombo(keyCode: 51, modifiers: ["command"]).send() }]
+        }),
+    ]
+
+    static func bar(for bundleIdentifier: String) -> AppBar? {
+        all.first { $0.matches(bundleIdentifier) }
+    }
+
+    /// The bar shown by toque://app, whatever app is in front, for a few seconds.
+    private(set) static var previewing: String?
+    private static var previewEnd: DispatchWorkItem?
+
+    static func preview(name: String, seconds: Double) {
+        guard all.contains(where: { $0.name == name }) else { return }
+        previewEnd?.cancel()
+        previewing = name
+        if name == "browser" { BrowserTabs.shared.showExamples() }
+        TouchBarController.shared.updateActiveApp()
+        let end = DispatchWorkItem {
+            previewing = nil
+            BrowserTabs.shared.endExamples()
+            TouchBarController.shared.updateActiveApp()
+        }
+        previewEnd = end
+        DispatchQueue.main.asyncAfter(deadline: .now() + min(max(seconds, 1), 60), execute: end)
+    }
+
+    private static func back() -> BarItemDefinition {
+        button("arrow-left", "<") { KeyLayout.press("[", ["command"], usKey: 33) }
+    }
+
+    private static func forward() -> BarItemDefinition {
+        button("arrow-right", ">") { KeyLayout.press("]", ["command"], usKey: 30) }
+    }
+
+    private static func button(_ icon: String, _ fallback: String, _ press: @escaping () -> Void) -> BarItemDefinition {
+        let made = makeIconButton(icon, fallbackTitle: fallback, action: Action(trigger: .singleTap, value: .custom(closure: press)),
+                                  parameters: [.align: .align(.center)])
+        return BarItemDefinition(type: made.item, actions: made.actions, action: made.legacyAction,
+                                 legacyLongAction: made.legacyLongAction, additionalParameters: made.parameters)
+    }
+}

@@ -199,6 +199,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         createMenu()
     }
 
+    @objc func toggleAppBars(_ item: NSMenuItem) {
+        item.state = item.state == .on ? .off : .on
+        AppSettings.appBars = item.state == .on
+        TouchBarController.shared.updateActiveApp()
+    }
+
     @objc func openAccessibilitySettings(_: Any?) {
         guard let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") else { return }
         NSWorkspace.shared.open(url)
@@ -288,6 +294,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         let whileTyping = whileTypingMenuItem()
 
+        let appBars = NSMenuItem(title: NSLocalizedString("Chrome, Safari and Finder in my theme", bundle: L10n.bundle, comment: "Status menu: Toque draws these apps' buttons in the bar's theme"), action: #selector(toggleAppBars(_:)), keyEquivalent: "")
+        appBars.state = AppSettings.appBars ? .on : .off
+
         let hideControlStrip = NSMenuItem(title: NSLocalizedString("Hide Control Strip", bundle: L10n.bundle, comment: "Status menu"), action: #selector(toggleControlStrip(_:)), keyEquivalent: "T")
         hideControlStrip.state = AppSettings.showControlStripState ? .off : .on
 
@@ -317,6 +326,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(hideControlStrip)
         menu.addItem(toggleBlackList)
         menu.addItem(whileTyping)
+        menu.addItem(appBars)
         menu.addItem(startAtLogin)
         menu.addItem(multitouchGestures)
         menu.addItem(languageMenuItem())

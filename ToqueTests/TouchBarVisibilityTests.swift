@@ -185,6 +185,74 @@ final class TouchBarVisibilityTests: XCTestCase {
         XCTAssertFalse(TouchBarController.appId("com.apple.Safari", matches: "("), "an invalid pattern matches nothing")
     }
 
+    // MARK: Bars for apps
+
+    func testChromeSafariAndFinderHaveABarOfToques() {
+        XCTAssertEqual(AppBars.bar(for: "com.google.Chrome")?.name, "browser")
+        XCTAssertEqual(AppBars.bar(for: "com.apple.Safari")?.name, "browser")
+        XCTAssertEqual(AppBars.bar(for: "com.brave.Browser")?.name, "browser", "browsers built on Chrome read the same way")
+        XCTAssertEqual(AppBars.bar(for: "com.apple.finder")?.name, "finder")
+        XCTAssertNil(AppBars.bar(for: "com.apple.dt.Xcode"))
+        XCTAssertNil(AppBars.bar(for: "org.mozilla.firefox"), "no AppleScript for its tabs: it keeps Toque's middle")
+    }
+
+    func testTheAppBarGivesWayToThePresetTheTypingBarAndTheMenu() {
+        func bar(_ front: String? = "com.google.Chrome", enabled: Bool = true, preset: Bool = false, typing: Bool = false) -> String? {
+            TouchBarController.activeAppBar(front: front, enabled: enabled, presetHasButtons: preset, typing: typing)
+        }
+        XCTAssertEqual(bar(), "browser")
+        XCTAssertNil(bar(enabled: false), "turned off in the menu")
+        XCTAssertNil(bar(preset: true), "the preset has its own buttons for the app (matchAppId)")
+        XCTAssertNil(bar(typing: true), "typing in the address bar: the typing bar")
+        XCTAssertNil(bar("com.apple.Notes"))
+        XCTAssertNil(bar(nil))
+        XCTAssertTrue(TouchBarController.givesWayToAppBar(centered: true, appBarUp: true), "the palco waits")
+        XCTAssertFalse(TouchBarController.givesWayToAppBar(centered: false, appBarUp: true), "esc and the right side stay")
+        XCTAssertFalse(TouchBarController.givesWayToAppBar(centered: true, appBarUp: false))
+    }
+
+    func testAppBarButtonsSitInTheMiddleAndAreNotThePresetsOwn() {
+        for bar in AppBars.all {
+            let items = bar.items()
+            XCTAssertFalse(items.isEmpty, bar.name)
+            for item in items {
+                XCTAssertEqual(item.align, .center, bar.name)
+                // With a matchAppId the app would count as one the preset designed, and typing there would no
+                // longer make way for Apple's suggestions.
+                XCTAssertNil(item.additionalParameters[.matchAppId], bar.name)
+            }
+        }
+        let browser = AppBars.bar(for: "com.apple.Safari")?.items() ?? []
+        XCTAssertTrue(browser.contains { if case .browserTabs = $0.type { return true } else { return false } }, "the tabs")
+    }
+
+    func testBrowserTabsParseAndWindow() {
+        let (titles, current) = BrowserTabs.parse("2\nInbox\nToque\nDocs")
+        XCTAssertEqual(titles, ["Inbox", "Toque", "Docs"])
+        XCTAssertEqual(current, 1, "AppleScript counts from 1")
+        XCTAssertEqual(BrowserTabs.parse("").0, [], "no window")
+        XCTAssertEqual(BrowserTabs.parse("9\nOnly").1, 0, "an index past the end stays on a tab")
+
+        XCTAssertEqual(BrowserTabs.window(count: 3, total: 10, current: 0), 0..<3)
+        XCTAssertEqual(BrowserTabs.window(count: 3, total: 10, current: 5), 4..<7, "the current tab in the middle")
+        XCTAssertEqual(BrowserTabs.window(count: 3, total: 10, current: 9), 7..<10)
+        XCTAssertEqual(BrowserTabs.window(count: 3, total: 2, current: 1), 0..<2)
+        XCTAssertEqual(BrowserTabs.window(count: 3, total: 0, current: 0), 0..<0)
+
+        XCTAssertEqual(BrowserTabs.short("  Toque  ", limit: 10), "Toque")
+        XCTAssertEqual(BrowserTabs.short("Pull requests", limit: 8), "Pull re…")
+    }
+
+    func testBrowserTabsDecode() throws {
+        let json = #"[{ "type": "browserTabs", "count": 4 }, { "type": "browserTabs" }]"#
+        let items = try JSONDecoder().decode([BarItemDefinition].self, from: Data(json.utf8))
+        guard case let .browserTabs(count) = items[0].type, case let .browserTabs(fallback) = items[1].type else {
+            return XCTFail("decoded as \(items.map(\.type))")
+        }
+        XCTAssertEqual(count, 4)
+        XCTAssertEqual(fallback, 3)
+    }
+
     func testOnlyABurstOfKeysMeansTyping() {
         XCTAssertFalse(TypingWatcher.burstMeansTyping(keysInLastSecond: 1), "a shortcut")
         XCTAssertFalse(TypingWatcher.burstMeansTyping(keysInLastSecond: 2))

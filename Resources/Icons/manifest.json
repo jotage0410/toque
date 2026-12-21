@@ -81,5 +81,12 @@
  {"name":"user","title":"User","category":"General"},
  {"name":"flag","title":"Flag","category":"General"},
  {"name":"map-pin","title":"Location","category":"General"},
- {"name":"emoji","title":"Emoji","category":"General"}
+ {"name":"emoji","title":"Emoji","category":"General"},
+ {"name":"arrow-left","title":"Back","category":"General"},
+ {"name":"arrow-right","title":"Forward","category":"General"},
+ {"name":"plus","title":"New","category":"General"},
+ {"name":"eye","title":"Quick Look","category":"General"},
+ {"name":"folder-plus","title":"New Folder","category":"General"},
+ {"name":"list","title":"List","category":"General"},
+ {"name":"columns","title":"Columns","category":"General"}
 ]

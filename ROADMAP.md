@@ -75,6 +75,8 @@ To do:
       effects hold a still frame while the bar is hidden, on Low Power Mode and with Reduce motion
 - [x] The typing bar: while you type, the words macOS suggests and an emoji strip in the theme, instead
       of the stock bar; `suggestions`, `emoji` and `whileTyping` to place them yourself
+- [x] Bars for apps: Chrome, Safari and Finder in the theme (back, forward, reload, the tabs, views), with
+      `browserTabs` to place the tabs yourself
 - [ ] Every animation pauses when the screen is locked
 
 Done when:

@@ -212,6 +212,8 @@ enum ItemType: Decodable {
     case httpJson(url: String, path: String, format: String, decimals: Int?, refreshInterval: Double)
     /// The typing bar's words, as many as `count` (TypingBarItems.swift).
     case suggestions(count: Int)
+    /// The front browser window's tabs, as many as `count` (AppBarItems.swift).
+    case browserTabs(count: Int)
 
     private enum CodingKeys: String, CodingKey {
         case type
@@ -300,6 +302,7 @@ enum ItemType: Decodable {
         case askClaude
         case httpJson
         case suggestions
+        case browserTabs
     }
 
     init(from decoder: Decoder) throws {
@@ -476,6 +479,9 @@ enum ItemType: Decodable {
 
         case .suggestions:
             self = .suggestions(count: try container.decodeIfPresent(Int.self, forKey: .count) ?? 3)
+
+        case .browserTabs:
+            self = .browserTabs(count: try container.decodeIfPresent(Int.self, forKey: .count) ?? 3)
         }
     }
 }
