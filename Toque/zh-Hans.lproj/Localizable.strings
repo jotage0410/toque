@@ -222,6 +222,7 @@
 "Volume Up" = "调高音量";
 "Raises the sound volume." = "提高音量。";
 "Mute" = "静音";
+"Close" = "关闭";
 "Mutes or unmutes the sound output." = "将声音输出静音或取消静音。";
 "Sleep" = "睡眠";
 "Puts the Mac to sleep." = "让 Mac 进入睡眠。";

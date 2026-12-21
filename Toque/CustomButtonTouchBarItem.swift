@@ -187,7 +187,22 @@ class CustomButtonTouchBarItem: NSCustomTouchBarItem, NSGestureRecognizerDelegat
 
     /// What the button is to the bar ("esc", "simbolo", "fechar", "mudo", "siri"): the mascot reacts to it.
     var role: String? {
-        didSet { if TouchBarMotion.palco, role == "mudo" { watchMac() } }
+        didSet {
+            if TouchBarMotion.palco, role == "mudo" { watchMac() }
+            // The palco draws some of these as a symbol of its own, with no words and no named icon.
+            if let name = role.flatMap(Self.spokenName) { button?.setAccessibilityLabel(name) }
+        }
+    }
+
+    /// What VoiceOver says for a button the bar knows by its role.
+    static func spokenName(role: String) -> String? {
+        switch role {
+        case "simbolo": return L10n.tr("Exit Touch Bar")
+        case "fechar": return L10n.tr("Close")
+        case "mudo": return L10n.tr("Mute")
+        case "siri": return "Siri"
+        default: return nil
+        }
     }
 
     /// A mango stamp stuck on crooked (the arrow and close in the palco theme): its colour. Set instead of a background.

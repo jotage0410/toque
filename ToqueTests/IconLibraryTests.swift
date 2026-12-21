@@ -114,6 +114,16 @@ final class IconLibraryTests: XCTestCase {
         }
     }
 
+    func testVoiceOverNamesTheButtonsThePalcoDrawsAsASymbol() {
+        XCTAssertEqual(CustomButtonTouchBarItem.spokenName(role: "simbolo"), L10n.tr("Exit Touch Bar"))
+        XCTAssertEqual(CustomButtonTouchBarItem.spokenName(role: "fechar"), L10n.tr("Close"))
+        XCTAssertEqual(CustomButtonTouchBarItem.spokenName(role: "mudo"), L10n.tr("Mute"))
+        XCTAssertNil(CustomButtonTouchBarItem.spokenName(role: "esc"), "esc says its own title")
+        let item = CustomButtonTouchBarItem(identifier: NSTouchBarItem.Identifier("test.symbol"), title: "")
+        item.role = "simbolo"
+        XCTAssertEqual(item.view.accessibilityLabel(), L10n.tr("Exit Touch Bar"), "in the Mac's language")
+    }
+
     func testFallbackIsUsedOnlyWhenTheIconIsMissing() {
         let fallback = NSImage(size: NSSize(width: 1, height: 1))
         XCTAssertTrue(IconLibrary.image(named: "brightness-up", fallback: fallback) !== fallback)

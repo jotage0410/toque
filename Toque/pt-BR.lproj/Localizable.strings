@@ -222,6 +222,7 @@
 "Volume Up" = "Aumentar volume";
 "Raises the sound volume." = "Aumenta o volume do som.";
 "Mute" = "Silenciar";
+"Close" = "Fechar";
 "Mutes or unmutes the sound output." = "Liga ou desliga o som.";
 "Sleep" = "Repouso";
 "Puts the Mac to sleep." = "Coloca o Mac em repouso.";
