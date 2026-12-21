@@ -745,6 +745,13 @@ by using background with color "#000000" and bordered == false you can create bu
   "whileTyping": "hide"
 ```
 
+- `refreshInterval`, on the items that update themselves, is in seconds. Below 0.25 it is read as 0.25, so a
+  0 never runs a script in a loop; the web items wait at least 10.
+
+```json
+  "refreshInterval": 5
+```
+
 
 ## Troubleshooting
 
