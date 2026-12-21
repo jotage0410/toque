@@ -92,7 +92,7 @@
  {"name":"compose","title":"Compose","category":"General"},
  {"name":"reply","title":"Reply","category":"General"},
  {"name":"reply-all","title":"Reply All","category":"General"},
- {"name":"forward","title":"Forward","category":"General"},
+ {"name":"forward","title":"Forward Message","category":"General"},
  {"name":"archive","title":"Archive","category":"General"},
  {"name":"checklist","title":"Checklist","category":"General"},
  {"name":"table","title":"Table","category":"General"},

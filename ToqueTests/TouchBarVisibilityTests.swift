@@ -341,6 +341,8 @@ final class TouchBarVisibilityTests: XCTestCase {
                      "row-above", "row-below", "column-left", "column-right", "sort", "filter", "target", "mini-player"] {
             XCTAssertTrue(IconLibrary.all.contains { $0.name == icon }, "\(icon) is in the icon library")
         }
+        let keynoteComment = AppBars.all.first { $0.name == "keynote" }?.items().last
+        XCTAssertEqual(keynoteComment?.text(.label), L10n.tr("Comment"), "the speech bubble is said as Comment, not Message")
         XCTAssertEqual(KeyLayout.usKeyCodes["left"], 123, "⌘← in Calendar")
         XCTAssertEqual(KeyLayout.usKeyCodes["delete"], 51, "the Delete key in Photos, which asks first")
     }

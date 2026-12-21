@@ -29,6 +29,9 @@ struct IconInfo: Identifiable, Hashable {
         self.title = title
         self.category = category
     }
+
+    /// The name in the Mac's language: what VoiceOver says for an icon button, and the icon picker's label.
+    var localizedTitle: String { L10n.tr(title) }
 }
 
 enum IconLibrary {
@@ -129,7 +132,7 @@ enum IconLibrary {
         IconInfo("compose", "Compose", .general),
         IconInfo("reply", "Reply", .general),
         IconInfo("reply-all", "Reply All", .general),
-        IconInfo("forward", "Forward", .general),
+        IconInfo("forward", "Forward Message", .general),
         IconInfo("archive", "Archive", .general),
         IconInfo("checklist", "Checklist", .general),
         IconInfo("table", "Table", .general),
@@ -179,7 +182,7 @@ enum IconLibrary {
         guard let info = byName[name], let image = loader(name) else { return nil }
         image.isTemplate = true
         // An icon button has no title: VoiceOver reads the image's description ("Share Screen", "Raise Hand").
-        if image.accessibilityDescription?.isEmpty ?? true { image.accessibilityDescription = info.title }
+        if image.accessibilityDescription?.isEmpty ?? true { image.accessibilityDescription = info.localizedTitle }
         return image
     }
 

@@ -105,7 +105,7 @@ final class IconLibraryTests: XCTestCase {
     func testVoiceOverReadsTheIconsTitleOnAButtonWithoutText() throws {
         for name in ["screen-share", "hand", "arrow-left", "trash"] {
             let image = try XCTUnwrap(IconLibrary.image(named: name))
-            let title = try XCTUnwrap(IconLibrary.all.first { $0.name == name }?.title)
+            let title = try XCTUnwrap(IconLibrary.all.first { $0.name == name }?.localizedTitle)
             XCTAssertEqual(image.accessibilityDescription, title, name)
             let button = NSButton(title: "", image: image, target: nil, action: nil)
             XCTAssertEqual(button.accessibilityLabel(), title, "a Touch Bar button with only the \(name) icon")

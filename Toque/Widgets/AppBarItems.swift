@@ -567,7 +567,7 @@ enum AppBars {
              button("eye-off", "skip") { KeyLayout.press("h", ["command", "shift"], usKey: 4) },
              button("group", "group") { KeyLayout.press("g", ["command", "option"], usKey: 5) },
              button("bold", "B") { KeyLayout.press("b", ["command"], usKey: 11) },
-             button("message", "comment") { KeyLayout.press("k", ["command", "shift"], usKey: 40) }]
+             comment()]
         }),
         // Shortcuts from Apple's "Keyboard shortcuts in Numbers on Mac", for the selected cells.
         AppBar(name: "numbers", matches: { $0 == "com.apple.iWork.Numbers" }, items: {
@@ -578,7 +578,7 @@ enum AppBars {
              text("=") { KeyLayout.press("=", [], usKey: 24) },
              button("sort", "sort") { KeyLayout.press("r", ["command", "shift"], usKey: 15) },
              button("filter", "filter") { KeyLayout.press("f", ["command", "option"], usKey: 3) },
-             button("message", "comment") { KeyLayout.press("k", ["command", "shift"], usKey: 40) },
+             comment(),
              button("magnifier", "search") { KeyLayout.press("f", ["command"], usKey: 3) }]
         }),
         // The media keys, which Music follows wherever the focus is, then shortcuts from Apple's "Keyboard
@@ -631,6 +631,13 @@ enum AppBars {
                           action: .none, legacyLongAction: .none, additionalParameters: [.align: .align(.center)])
     }
 
+    /// A new comment on the selection (⇧⌘K in Keynote and Numbers): the speech bubble, said as "Comment".
+    private static func comment() -> BarItemDefinition {
+        let name = NSLocalizedString("Comment", bundle: L10n.bundle,
+                                     comment: "Keynote and Numbers bars: what VoiceOver says for the new comment button")
+        return button("message", "comment", label: name) { KeyLayout.press("k", ["command", "shift"], usKey: 40) }
+    }
+
     /// A media key (play, previous, next), as the bar's own media buttons send it.
     private static func media(_ icon: String, _ fallback: String, _ key: Int32) -> BarItemDefinition {
         let made = makeIconButton(icon, fallbackTitle: fallback, action: Action(trigger: .singleTap, value: .hidKey(keycode: key)),
@@ -639,9 +646,12 @@ enum AppBars {
                                  legacyLongAction: made.legacyLongAction, additionalParameters: made.parameters)
     }
 
-    private static func button(_ icon: String, _ fallback: String, _ press: @escaping () -> Void) -> BarItemDefinition {
+    private static func button(_ icon: String, _ fallback: String, label: String? = nil,
+                               _ press: @escaping () -> Void) -> BarItemDefinition {
+        var parameters: [GeneralParameters.CodingKeys: GeneralParameter] = [.align: .align(.center)]
+        if let label { parameters[.label] = .text(label) }
         let made = makeIconButton(icon, fallbackTitle: fallback, action: Action(trigger: .singleTap, value: .custom(closure: press)),
-                                  parameters: [.align: .align(.center)])
+                                  parameters: parameters)
         return BarItemDefinition(type: made.item, actions: made.actions, action: made.legacyAction,
                                  legacyLongAction: made.legacyLongAction, additionalParameters: made.parameters)
     }

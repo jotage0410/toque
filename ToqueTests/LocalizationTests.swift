@@ -133,7 +133,7 @@ final class LocalizationTests: XCTestCase {
         }
     }
 
-    /// Every key must still be used: by a literal in the code, by ItemCatalog or by a known enum.
+    /// Every key must still be used: by a literal in the code, by ItemCatalog, by a known enum or as an icon's name.
     func testNoOrphanedKeys() throws {
         let used = try Set(Self.scanSourceKeys().map(\.key)).union(Self.catalogKeys()).union(Self.enumKeys())
         let orphans = Set(tables["en", default: [:]].keys).subtracting(used).sorted()
@@ -182,6 +182,7 @@ final class LocalizationTests: XCTestCase {
     private static func enumKeys() -> Set<String> {
         var keys = Set(AppLanguage.allCases.map(\.titleKey))
         keys.formUnion(PresetAlign.allCases.map(\.titleKey))
+        keys.formUnion(IconLibrary.all.map(\.title))
         return keys
     }
 
@@ -380,6 +381,13 @@ final class LocalizationTests: XCTestCase {
     private func ownValue(_ key: String) -> Any? {
         // `object(forKey:)` would fall through to the global domain once the override is removed.
         defaults.persistentDomain(forName: suiteName)?[key]
+    }
+
+    /// VoiceOver says the icon's name for a button with only an icon, and the icon picker shows it.
+    func testEveryIconNameIsTranslated() {
+        assertLocalized(Set(IconLibrary.all.map(\.title)), what: "Icon names")
+        XCTAssertEqual(tables["pt-BR"]?["Forward Message"], "Encaminhar", "Mail's forward is not the browser's")
+        XCTAssertEqual(tables["pt-BR"]?["Forward"], "Avançar")
     }
 
     // MARK: Helpers

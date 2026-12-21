@@ -59,9 +59,10 @@ All notable changes to Toque are written here. The format follows
   it documents `keyCombo`, `shortcut`, actions written on the item, key codes and how `matchAppId` matches.
 
 ### Fixed
-- VoiceOver reads the name of every icon button on the bar ("Back", "Share Screen", "Raise Hand"); it read
-  nothing, because the coloured copy of the icon the button draws lost the icon's description. The symbol,
-  close and mute that the Palco theme draws as shapes of its own are named too, in the Mac's language.
+- VoiceOver reads the name of every icon button on the bar, in the Mac's language ("Back", "Voltar", "后退");
+  it read nothing, because the coloured copy of the icon the button draws lost the icon's description. The
+  symbol, close and mute that the Palco theme draws as shapes of its own are named too, and the icon picker
+  shows and finds the icons by their translated names.
 - Customize Touch Bar no longer offers a title, image, width, position or "only in app" for the theme item,
   which is never drawn.
 

@@ -24,7 +24,7 @@ struct IconPickerView: View {
         let terms = query.lowercased().split(separator: " ").map(String.init)
         return IconLibrary.all.filter { icon in
             IconLibrary.image(named: icon.name) != nil
-                && terms.allSatisfy { icon.title.lowercased().contains($0) || icon.name.contains($0) || icon.category.rawValue.lowercased().contains($0) }
+                && terms.allSatisfy { icon.title.lowercased().contains($0) || icon.localizedTitle.lowercased().contains($0) || icon.name.contains($0) || icon.category.rawValue.lowercased().contains($0) }
         }
     }
 
@@ -58,7 +58,7 @@ struct IconPickerView: View {
                     .padding(.vertical, 2)
                 }
             }
-            Text((hovered ?? selected.flatMap(IconLibrary.info(for:)))?.title ?? " ")
+            Text((hovered ?? selected.flatMap(IconLibrary.info(for:)))?.localizedTitle ?? " ")
                 .font(.caption).foregroundColor(.secondary).lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -84,8 +84,8 @@ struct IconPickerView: View {
         .onHover { inside in
             if inside { hovered = icon } else if hovered == icon { hovered = nil }
         }
-        .help(icon.title)
-        .accessibilityLabel(icon.title)
+        .help(icon.localizedTitle)
+        .accessibilityLabel(icon.localizedTitle)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
