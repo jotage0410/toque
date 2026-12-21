@@ -73,6 +73,8 @@ To do:
 - [x] The Palco mascot rests while the bar is hidden, on Low Power Mode and with Reduce motion
 - [x] Materials (native, liquid glass, frosted, outline, flat), gradients and RGB effects as theme keys;
       effects hold a still frame while the bar is hidden, on Low Power Mode and with Reduce motion
+- [x] The typing bar: while you type, the words macOS suggests and an emoji strip in the theme, instead
+      of the stock bar; `suggestions`, `emoji` and `whileTyping` to place them yourself
 - [ ] Every animation pauses when the screen is locked
 
 Done when:
