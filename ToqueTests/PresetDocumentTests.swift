@@ -535,7 +535,7 @@ final class PresetDocumentTests: XCTestCase {
         }
         XCTAssertEqual(ItemCatalog.all.map(\.type).sorted(), ItemCatalog.all.map(\.type).sorted())
         XCTAssertEqual(Set(ItemCatalog.commonFields.map(\.key)), ["title", "width", "align", "bordered", "background", "image", "matchAppId", "whileTyping"])
-        XCTAssertEqual(ItemCatalog.actionTypes.map(\.action), ["hidKey", "keyPress", "appleScript", "shellScript", "openUrl"])
+        XCTAssertEqual(ItemCatalog.actionTypes.map(\.action), ["hidKey", "keyPress", "keyCombo", "appleScript", "shellScript", "openUrl"])
     }
 
     func testCatalogCoversDecoderTypes() {

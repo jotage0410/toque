@@ -452,7 +452,7 @@ Displays upcoming events from macOS Calendar.  Does not display current event.
 A button with one action can carry it directly, and a tap runs it:
 
 ```json
-{ "type": "staticButton", "title": "Save", "action": "keyCombo", "keycode": 1, "modifiers": ["command"] }
+{ "type": "staticButton", "title": "Save", "action": "keyCombo", "key": "s", "modifiers": ["command"] }
 ```
 
 For more than one action, or another gesture, use an `actions` array; each entry has a `trigger`:
@@ -520,13 +520,19 @@ For more than one action, or another gesture, use an `actions` array; each entry
  "url": "https://google.com",
 ```
 
-- `keyCombo`: a key with modifiers (`command`, `shift`, `option` or `alternate`, `control`)
+- `keyCombo`: a shortcut, a key with modifiers (`command`, `shift`, `option` or `alternate`, `control`).
+  Name the key by the character it types and it is the same shortcut on any keyboard layout:
 
 ```json
  "action": "keyCombo",
- "keycode": 11,
+ "key": "[",
  "modifiers": ["command"]
 ```
+
+  `key` is a character as on your keyboard (`"b"`, `"["`, `"/"`, `" "`), or one of `return`, `tab`, `space`,
+  `delete`, `esc`, `left`, `right`, `up`, `down`, `f1` to `f12`. A `keycode` instead of `key` still works: it
+  is a physical position on a US layout (below), so punctuation lands elsewhere on other layouts. In the
+  editor this action is *Shortcut*.
 
 - `shortcut`: runs a shortcut of the Shortcuts app by its name
 

@@ -529,6 +529,11 @@
 "The tabs of the front Chrome or Safari window, in your theme; tap one to switch to it. Toque already puts them in the browser's bar." = "用你的主题显示 Chrome 或 Safari 前台窗口的标签页；轻点即可切换。Toque 已把它们放进浏览器的触控栏。";
 "Tabs" = "标签页数";
 "How many tabs side by side." = "并排显示几个标签页。";
+"Shortcut" = "快捷键";
+"Key" = "按键";
+"The character the shortcut types, as on your keyboard: [ for ⌘[, or return, tab, space, esc, left, f5." = "快捷键输入的字符，按你的键盘：[ 表示 ⌘[，或 return、tab、space、esc、left、f5。";
+"Modifiers" = "修饰键";
+"command, shift, option, control." = "command、shift、option、control。";
 "Only while typing, hidden while typing, or always there." = "仅输入时、输入时隐藏，或始终显示。";
 "option.show" = "仅输入时";
 "option.hide" = "输入时隐藏";

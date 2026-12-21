@@ -509,6 +509,8 @@ struct Action: Decodable {
         case hidKey(keycode: Int32)
         case keyPress(keycode: Int)
         case keyCombo(keycode: Int, modifiers: [String])
+        /// A shortcut by the character it types ("key": "["), so it is the same shortcut on any layout.
+        case keyCharacter(key: String, modifiers: [String])
         case appleScript(source: SourceProtocol)
         case shellScript(executable: String, parameters: [String])
         case custom(closure: () -> Void)
@@ -530,6 +532,7 @@ struct Action: Decodable {
         case trigger
         case action
         case keycode
+        case key
         case modifiers
         case actionAppleScript
         case executablePath
@@ -557,9 +560,12 @@ struct Action: Decodable {
             value = .keyPress(keycode: keycode)
 
         case .some(.keyCombo):
-            let keycode = try container.decode(Int.self, forKey: .keycode)
             let modifiers = try container.decodeIfPresent([String].self, forKey: .modifiers) ?? []
-            value = .keyCombo(keycode: keycode, modifiers: modifiers)
+            if let key = try container.decodeIfPresent(String.self, forKey: .key), !key.isEmpty {
+                value = .keyCharacter(key: key, modifiers: modifiers)
+            } else {
+                value = .keyCombo(keycode: try container.decode(Int.self, forKey: .keycode), modifiers: modifiers)
+            }
 
         case .some(.appleScript):
             let source = try container.decode(Source.self, forKey: .actionAppleScript)
@@ -593,6 +599,7 @@ enum LegacyActionType: Decodable {
     case hidKey(keycode: Int32)
     case keyPress(keycode: Int)
     case keyCombo(keycode: Int, modifiers: [String])
+    case keyCharacter(key: String, modifiers: [String])
     case appleScript(source: SourceProtocol)
     case shellScript(executable: String, parameters: [String])
     case custom(closure: () -> Void)
@@ -601,6 +608,7 @@ enum LegacyActionType: Decodable {
     private enum CodingKeys: String, CodingKey {
         case action
         case keycode
+        case key
         case modifiers
         case actionAppleScript
         case executablePath
@@ -634,9 +642,12 @@ enum LegacyActionType: Decodable {
             self = .keyPress(keycode: keycode)
 
         case .some(.keyCombo):
-            let keycode = try container.decode(Int.self, forKey: .keycode)
             let modifiers = try container.decodeIfPresent([String].self, forKey: .modifiers) ?? []
-            self = .keyCombo(keycode: keycode, modifiers: modifiers)
+            if let key = try container.decodeIfPresent(String.self, forKey: .key), !key.isEmpty {
+                self = .keyCharacter(key: key, modifiers: modifiers)
+            } else {
+                self = .keyCombo(keycode: try container.decode(Int.self, forKey: .keycode), modifiers: modifiers)
+            }
 
         case .some(.appleScript):
             let source = try container.decode(Source.self, forKey: .actionAppleScript)

@@ -255,6 +255,27 @@ final class TouchBarVisibilityTests: XCTestCase {
         }
     }
 
+    func testAShortcutCanNameTheCharacterItTypes() throws {
+        let json = #"""
+        [{ "type": "staticButton", "title": "back", "action": "keyCombo", "key": "[", "modifiers": ["command"] },
+         { "type": "staticButton", "title": "old", "action": "keyCombo", "keycode": 33, "modifiers": ["command"] },
+         { "type": "staticButton", "title": "run", "actions": [{ "trigger": "singleTap", "action": "keyCombo", "key": "f5" }] }]
+        """#
+        let items = try JSONDecoder().decode([BarItemDefinition].self, from: Data(json.utf8))
+        guard case let .keyCharacter(key, modifiers) = items[0].legacyAction else { return XCTFail("\(items[0].legacyAction)") }
+        XCTAssertEqual(key, "[")
+        XCTAssertEqual(modifiers, ["command"])
+        guard case let .keyCombo(keycode, _) = items[1].legacyAction else { return XCTFail("a keycode still works") }
+        XCTAssertEqual(keycode, 33)
+        guard case let .keyCharacter(run, none)? = items[2].actions.first?.value else { return XCTFail("in actions too") }
+        XCTAssertEqual(run, "f5")
+        XCTAssertEqual(none, [])
+
+        XCTAssertEqual(KeyLayout.usKeyCodes["["], 33)
+        XCTAssertEqual(KeyLayout.usKeyCodes["f5"], 96)
+        XCTAssertEqual(KeyLayout.usKeyCodes["return"], 36)
+    }
+
     func testBrowserTabsDecode() throws {
         let json = #"[{ "type": "browserTabs", "count": 4 }, { "type": "browserTabs" }]"#
         let items = try JSONDecoder().decode([BarItemDefinition].self, from: Data(json.utf8))

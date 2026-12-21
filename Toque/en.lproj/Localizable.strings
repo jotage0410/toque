@@ -529,6 +529,11 @@
 "The tabs of the front Chrome or Safari window, in your theme; tap one to switch to it. Toque already puts them in the browser's bar." = "The tabs of the front Chrome or Safari window, in your theme; tap one to switch to it. Toque already puts them in the browser's bar.";
 "Tabs" = "Tabs";
 "How many tabs side by side." = "How many tabs side by side.";
+"Shortcut" = "Shortcut";
+"Key" = "Key";
+"The character the shortcut types, as on your keyboard: [ for ⌘[, or return, tab, space, esc, left, f5." = "The character the shortcut types, as on your keyboard: [ for ⌘[, or return, tab, space, esc, left, f5.";
+"Modifiers" = "Modifiers";
+"command, shift, option, control." = "command, shift, option, control.";
 "Only while typing, hidden while typing, or always there." = "Only while typing, hidden while typing, or always there.";
 "option.show" = "only while typing";
 "option.hide" = "hidden while typing";

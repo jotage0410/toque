@@ -7,8 +7,8 @@
   { "type": "staticButton", "title": "", "align": "center", "width": 52, "image": { "systemName": "rectangle" }, "action": "keyPress", "keycode": 15, "matchAppId": "com\\.figma\\.Desktop" },
   { "type": "staticButton", "title": "", "align": "center", "width": 52, "image": { "systemName": "pencil.tip" }, "action": "keyPress", "keycode": 35, "matchAppId": "com\\.figma\\.Desktop" },
   { "type": "staticButton", "title": "", "align": "center", "width": 52, "image": { "systemName": "textformat" }, "action": "keyPress", "keycode": 17, "matchAppId": "com\\.figma\\.Desktop" },
-  { "type": "staticButton", "title": "", "align": "right", "width": 52, "image": { "systemName": "arrow.up.left.and.arrow.down.right" }, "action": "keyCombo", "keycode": 18, "modifiers": ["shift"], "matchAppId": "com\\.figma\\.Desktop" },
-  { "type": "staticButton", "title": "", "align": "right", "width": 52, "image": { "systemName": "sidebar.squares.left" }, "action": "keyCombo", "keycode": 42, "modifiers": ["command"], "matchAppId": "com\\.figma\\.Desktop" },
+  { "type": "staticButton", "title": "", "align": "right", "width": 52, "image": { "systemName": "arrow.up.left.and.arrow.down.right" }, "action": "keyCombo", "key": "1", "modifiers": ["shift"], "matchAppId": "com\\.figma\\.Desktop" },
+  { "type": "staticButton", "title": "", "align": "right", "width": 52, "image": { "systemName": "sidebar.squares.left" }, "action": "keyCombo", "key": "\\", "modifiers": ["command"], "matchAppId": "com\\.figma\\.Desktop" },
   { "type": "staticButton", "title": "", "align": "right", "width": 52, "image": { "systemName": "eyedropper" }, "action": "shellScript", "executablePath": "/usr/bin/open", "shellArguments": ["-a", "Digital Color Meter"] },
-  { "type": "staticButton", "title": "", "align": "right", "width": 52, "image": { "systemName": "camera.viewfinder" }, "action": "keyCombo", "keycode": 21, "modifiers": ["command", "shift"] }
+  { "type": "staticButton", "title": "", "align": "right", "width": 52, "image": { "systemName": "camera.viewfinder" }, "action": "keyCombo", "key": "4", "modifiers": ["command", "shift"] }
 ]

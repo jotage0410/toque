@@ -529,6 +529,11 @@
 "The tabs of the front Chrome or Safari window, in your theme; tap one to switch to it. Toque already puts them in the browser's bar." = "As abas da janela da frente do Chrome ou do Safari, no seu tema; toque numa para ir até ela. O Toque já as coloca na barra do navegador.";
 "Tabs" = "Abas";
 "How many tabs side by side." = "Quantas abas lado a lado.";
+"Shortcut" = "Atalho";
+"Key" = "Tecla";
+"The character the shortcut types, as on your keyboard: [ for ⌘[, or return, tab, space, esc, left, f5." = "O caractere que o atalho digita, como no seu teclado: [ para ⌘[, ou return, tab, space, esc, left, f5.";
+"Modifiers" = "Modificadores";
+"command, shift, option, control." = "command, shift, option, control.";
 "Only while typing, hidden while typing, or always there." = "Só ao digitar, some ao digitar, ou sempre na barra.";
 "option.show" = "só ao digitar";
 "option.hide" = "some ao digitar";

@@ -906,6 +906,8 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
             return { GenericKeyPress(keyCode: CGKeyCode(keycode)).send() }
         case let .keyCombo(keycode: keycode, modifiers: modifiers):
             return { GenericKeyCombo(keyCode: CGKeyCode(keycode), modifiers: modifiers).send() }
+        case let .keyCharacter(key: key, modifiers: modifiers):
+            return { KeyLayout.press(key, modifiers) }
         case let .appleScript(source: source):
             guard let appleScript = source.appleScript else {
                 print("cannot create apple script for item \(action)")
@@ -952,6 +954,8 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
             return { GenericKeyPress(keyCode: CGKeyCode(keycode)).send() }
         case let .keyCombo(keycode: keycode, modifiers: modifiers):
             return { GenericKeyCombo(keyCode: CGKeyCode(keycode), modifiers: modifiers).send() }
+        case let .keyCharacter(key: key, modifiers: modifiers):
+            return { KeyLayout.press(key, modifiers) }
         case let .appleScript(source: source):
             guard let appleScript = source.appleScript else {
                 print("cannot create apple script for item \(item)")

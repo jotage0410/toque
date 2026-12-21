@@ -4,7 +4,7 @@
   { "type": "brightnessDown", "align": "right", "width": 64, "image": { "systemName": "sun.min" } },
   { "type": "brightnessUp", "align": "right", "width": 64, "image": { "systemName": "sun.max" } },
   { "type": "staticButton", "title": "", "align": "right", "width": 64, "image": { "systemName": "rectangle.3.group" }, "action": "shellScript", "executablePath": "/usr/bin/open", "shellArguments": ["-a", "Mission Control"] },
-  { "type": "staticButton", "title": "", "align": "right", "width": 64, "image": { "systemName": "magnifyingglass" }, "action": "keyCombo", "keycode": 49, "modifiers": ["command"] },
+  { "type": "staticButton", "title": "", "align": "right", "width": 64, "image": { "systemName": "magnifyingglass" }, "action": "keyCombo", "key": "space", "modifiers": ["command"] },
   { "type": "illuminationDown", "align": "right", "width": 64, "image": { "systemName": "light.min" } },
   { "type": "illuminationUp", "align": "right", "width": 64, "image": { "systemName": "light.max" } },
   { "type": "previous", "align": "right", "width": 64, "image": { "systemName": "backward.fill" } },
