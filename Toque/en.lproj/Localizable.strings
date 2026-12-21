@@ -275,6 +275,8 @@
 "Shell Script Button" = "Shell Script Button";
 "A button whose title is the output of a shell script." = "A button whose title is the output of a shell script.";
 "Group" = "Group";
+"Space" = "Space";
+"An empty gap that keeps a button away from its neighbours, so it is not touched by accident." = "An empty gap that keeps a button away from its neighbours, so it is not touched by accident.";
 "Close Group" = "Close Group";
 "Closes an open group and returns to the main bar." = "Closes an open group and returns to the main bar.";
 "Swipe Gesture" = "Swipe Gesture";

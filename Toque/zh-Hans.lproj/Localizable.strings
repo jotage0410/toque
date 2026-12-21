@@ -275,6 +275,8 @@
 "Shell Script Button" = "Shell 脚本按钮";
 "A button whose title is the output of a shell script." = "标题为 Shell 脚本输出内容的按钮。";
 "Group" = "分组";
+"Space" = "间隔";
+"An empty gap that keeps a button away from its neighbours, so it is not touched by accident." = "一段空白，让按钮与相邻按钮隔开，避免误触。";
 "Close Group" = "关闭分组";
 "Closes an open group and returns to the main bar." = "关闭已打开的分组并返回主栏。";
 "Swipe Gesture" = "轻扫手势";

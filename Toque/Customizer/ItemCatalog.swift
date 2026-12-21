@@ -342,6 +342,7 @@ enum ItemCatalog {
             // "items" is lifted into PresetItem.children by PresetDocument; it is here so the JSON decodes.
             defaultJSON: obj("group", ("title", .string("Group")), ("items", .array([])))
         ),
+        ItemTypeInfo(type: "space", displayName: "Space", category: .layout, symbolName: "arrow.left.and.right", summary: "An empty gap that keeps a button away from its neighbours, so it is not touched by accident.", fields: [], supportsActions: false, defaultJSON: obj("space")),
         ItemTypeInfo(type: "close", displayName: "Close Group", category: .layout, symbolName: "xmark", summary: "Closes an open group and returns to the main bar.", fields: [], supportsActions: false, defaultJSON: obj("close")),
         ItemTypeInfo(
             type: "swipe", displayName: "Swipe Gesture", category: .layout, symbolName: "hand.draw",

@@ -93,6 +93,14 @@ saving, so it cannot write a file Toque would reject. *Edit Preset File…* open
 - channel (a value any script puts on the bar), claudeCode, askClaude, httpJson ([integrations.md](integrations.md))
 - volumeCord (volume as a cord you pull)
 - suggestions and emoji (the typing bar, [below](#the-typing-bar))
+- space (an empty gap, 16 points or its `width`, that keeps a button away from its neighbours so it is not
+  touched by accident)
+
+```json
+  { "type": "volume", "align": "right", "width": 150 },
+  { "type": "space", "align": "right", "width": 40 },
+  { "type": "sleep", "align": "right" }
+```
 
 ## Gestures
 

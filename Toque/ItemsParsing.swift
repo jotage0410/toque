@@ -202,6 +202,8 @@ enum ItemType: Decodable {
     case theme
     /// The volume as a taut string across the free middle of the bar: drag it to change the volume.
     case volumeCord
+    /// An empty gap between items, 16 points unless "width" says otherwise (SpaceBarItem.swift).
+    case space
     /// A name and the mascot across the free middle of the bar: "title" (default "toque"), the part of it in
     /// the marker highlight ("highlight") and a dimmed part ("dim"), as in shiplog.dev.
     case palco(title: String?, highlight: String?, dim: String?)
@@ -296,6 +298,7 @@ enum ItemType: Decodable {
         case upnext
         case theme
         case volumeCord
+        case space
         case palco
         case channel
         case claudeCode
@@ -455,6 +458,9 @@ enum ItemType: Decodable {
 
         case .volumeCord:
             self = .volumeCord
+
+        case .space:
+            self = .space
 
         case .palco:
             self = .palco(title: try container.decodeIfPresent(String.self, forKey: .title),

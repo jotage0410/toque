@@ -275,6 +275,8 @@
 "Shell Script Button" = "Botão de script shell";
 "A button whose title is the output of a shell script." = "Um botão cujo título é a saída de um script shell.";
 "Group" = "Grupo";
+"Space" = "Espaço";
+"An empty gap that keeps a button away from its neighbours, so it is not touched by accident." = "Um vão vazio que afasta um botão dos vizinhos, para ele não ser tocado sem querer.";
 "Close Group" = "Fechar grupo";
 "Closes an open group and returns to the main bar." = "Fecha um grupo aberto e volta à barra principal.";
 "Swipe Gesture" = "Gesto de deslizar";

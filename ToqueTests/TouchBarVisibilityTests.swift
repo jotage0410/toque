@@ -474,3 +474,21 @@ final class ExamplePresetTests: XCTestCase {
         XCTAssertEqual(TouchBarController.layers(in: everyday), ["option"], "the example of a layer while holding ⌥")
     }
 }
+
+/// `"type": "space"` (MTMR #69): a gap that keeps a button from its neighbours.
+final class SpaceItemTests: XCTestCase {
+    func testASpaceIsSixteenPointsUnlessTheWidthSaysOtherwise() throws {
+        let items = try JSONDecoder().decode([BarItemDefinition].self, from: Data(#"[{"type": "space"}, {"type": "space", "width": 40}]"#.utf8))
+        guard case .space = items[0].type, case .space = items[1].type else { return XCTFail("\(items.map(\.type))") }
+
+        let plain = SpaceBarItem(identifier: .init("space-test"))
+        plain.view.layoutSubtreeIfNeeded()
+        XCTAssertEqual(plain.view.fittingSize.width, SpaceBarItem.defaultWidth)
+
+        let wide = SpaceBarItem(identifier: .init("space-test-wide"))
+        wide.setWidth(value: 40)
+        wide.view.layoutSubtreeIfNeeded()
+        XCTAssertEqual(wide.view.fittingSize.width, 40, "the preset's width wins over the default, without a conflict")
+        XCTAssertFalse(wide.view.isAccessibilityElement(), "VoiceOver skips the gap")
+    }
+}

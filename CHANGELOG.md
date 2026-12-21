@@ -11,6 +11,8 @@ All notable changes to Toque are written here. The format follows
   stays in every layer. A quick shortcut, or a hold that types or clicks, never brings the layer up. Customize
   Touch Bar offers it under *While holding* and marks those items in the preview; `toque://holding?key=option`
   shows the layer without holding the key. The `everyday` example has a ⌥ layer. Asked for in MTMR #131.
+- **`space` item.** An empty gap, 16 points or its `width`, that keeps a button such as Sleep away from its
+  neighbours so it is not touched by accident; in Customize Touch Bar under Groups & Gestures. MTMR #69.
 - **Bars for apps.** While Chrome, Safari, Finder, Mail, Notes, Calendar, Reminders, Photos, VS Code,
   Obsidian, Zoom, Teams, Keynote, Numbers or Music is in front, the middle of the bar becomes that app's buttons in your theme: back,
   forward, reload, the front window's tabs and a new tab in the browser; views, Quick Look, a new folder and

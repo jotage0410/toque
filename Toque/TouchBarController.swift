@@ -82,6 +82,8 @@ extension ItemType {
             return "io.github.jotage0410.toque.theme."
         case .volumeCord:
             return "io.github.jotage0410.toque.volumeCord."
+        case .space:
+            return "io.github.jotage0410.toque.space."
         case .palco:
             return "io.github.jotage0410.toque.palco."
         case .channel:
@@ -771,6 +773,8 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
             return nil
         case .volumeCord:
             barItem = VolumeCordBarItem(identifier: identifier)
+        case .space:
+            barItem = SpaceBarItem(identifier: identifier)
         case let .palco(title, highlight, dim):
             barItem = PalcoBarItem(identifier: identifier, name: PalcoName(title: title, highlight: highlight, dim: dim))
         case let .channel(id: id, placeholder: placeholder):
