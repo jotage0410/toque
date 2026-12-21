@@ -282,4 +282,14 @@ final class WidgetInputTests: XCTestCase {
         XCTAssertNil(WeatherBarItem.reading(in: data(#"{"main": {"temp": 1e300}}"#)), "Int(1e300) traps")
         XCTAssertNotNil(WeatherBarItem.weatherURL(latitude: -12.97, longitude: -38.5, units: "metric ", key: "a b"))
     }
+
+    func testARefreshIntervalOfZeroOrLessIsNoLoop() throws {
+        let json = #"[{"type": "cpu", "refreshInterval": 0}, {"type": "shellScriptTitledButton", "source": {"inline": "date"}, "refreshInterval": -5}, {"type": "cpu", "refreshInterval": 3}]"#
+        let items = try JSONDecoder().decode([BarItemDefinition].self, from: data(json))
+        guard case let .cpu(zero) = items[0].type, case let .shellScriptTitledButton(_, negative) = items[1].type,
+              case let .cpu(three) = items[2].type else { return XCTFail("decoded as other types") }
+        XCTAssertEqual(zero, ItemType.shortestRefresh)
+        XCTAssertEqual(negative, ItemType.shortestRefresh)
+        XCTAssertEqual(three, 3, "a sensible value is kept")
+    }
 }

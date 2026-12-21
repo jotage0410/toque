@@ -305,19 +305,27 @@ enum ItemType: Decodable {
         case browserTabs
     }
 
+    /// The shortest "refreshInterval" a preset gets: 0 or a negative number would run the item's timer (or its
+    /// script) in a loop.
+    static let shortestRefresh = 0.25
+
+    private static func refreshInterval(in container: KeyedDecodingContainer<CodingKeys>, default value: Double) throws -> Double {
+        max(shortestRefresh, try container.decodeIfPresent(Double.self, forKey: .refreshInterval) ?? value)
+    }
+
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let type = try container.decode(ItemTypeRaw.self, forKey: .type)
         switch type {
         case .appleScriptTitledButton:
             let source = try container.decode(Source.self, forKey: .source)
-            let interval = try container.decodeIfPresent(Double.self, forKey: .refreshInterval) ?? 1800.0
+            let interval = try Self.refreshInterval(in: container, default: 1800.0)
             let alternativeImages = try container.decodeIfPresent([String: Source].self, forKey: .alternativeImages) ?? [:]
             self = .appleScriptTitledButton(source: source, refreshInterval: interval, alternativeImages: alternativeImages)
             
         case .shellScriptTitledButton:
             let source = try container.decode(Source.self, forKey: .source)
-            let interval = try container.decodeIfPresent(Double.self, forKey: .refreshInterval) ?? 1800.0
+            let interval = try Self.refreshInterval(in: container, default: 1800.0)
             self = .shellScriptTitledButton(source: source, refreshInterval: interval)
 
         case .staticButton:
@@ -334,15 +342,15 @@ enum ItemType: Decodable {
             self = .battery
             
         case .cpu:
-            let refreshInterval = try container.decodeIfPresent(Double.self, forKey: .refreshInterval) ?? 5.0
+            let refreshInterval = try Self.refreshInterval(in: container, default: 5.0)
             self = .cpu(refreshInterval: refreshInterval)
 
         case .codexToday:
-            let refreshInterval = try container.decodeIfPresent(Double.self, forKey: .refreshInterval) ?? 10.0
+            let refreshInterval = try Self.refreshInterval(in: container, default: 10.0)
             self = .codexToday(refreshInterval: refreshInterval)
 
         case .codexQuota:
-            let refreshInterval = try container.decodeIfPresent(Double.self, forKey: .refreshInterval) ?? 10.0
+            let refreshInterval = try Self.refreshInterval(in: container, default: 10.0)
             self = .codexQuota(refreshInterval: refreshInterval)
 
         case .dock:
@@ -354,26 +362,26 @@ enum ItemType: Decodable {
             self = .volume
 
         case .brightness:
-            let interval = try container.decodeIfPresent(Double.self, forKey: .refreshInterval) ?? 0.5
+            let interval = try Self.refreshInterval(in: container, default: 0.5)
             self = .brightness(refreshInterval: interval)
 
         case .keyboardBrightness:
-            let interval = try container.decodeIfPresent(Double.self, forKey: .refreshInterval) ?? 0.5
+            let interval = try Self.refreshInterval(in: container, default: 0.5)
             self = .keyboardBrightness(refreshInterval: interval)
 
         case .weather:
-            let interval = try container.decodeIfPresent(Double.self, forKey: .refreshInterval) ?? 1800.0
+            let interval = try Self.refreshInterval(in: container, default: 1800.0)
             let units = try container.decodeIfPresent(String.self, forKey: .units) ?? "metric"
             let api_key = try container.decodeIfPresent(String.self, forKey: .api_key) ?? ""
             let icon_type = try container.decodeIfPresent(String.self, forKey: .icon_type) ?? "text"
             self = .weather(interval: interval, units: units, api_key: api_key, icon_type: icon_type)
             
         case .yandexWeather:
-            let interval = try container.decodeIfPresent(Double.self, forKey: .refreshInterval) ?? 1800.0
+            let interval = try Self.refreshInterval(in: container, default: 1800.0)
             self = .yandexWeather(interval: interval)
 
         case .currency:
-            let interval = try container.decodeIfPresent(Double.self, forKey: .refreshInterval) ?? 600.0
+            let interval = try Self.refreshInterval(in: container, default: 600.0)
             let from = try container.decodeIfPresent(String.self, forKey: .from) ?? "RUB"
             let to = try container.decodeIfPresent(String.self, forKey: .to) ?? "USD"
             let full = try container.decodeIfPresent(Bool.self, forKey: .full) ?? false
@@ -383,7 +391,7 @@ enum ItemType: Decodable {
             self = .inputsource
 
         case .music:
-            let interval = try container.decodeIfPresent(Double.self, forKey: .refreshInterval) ?? 5.0
+            let interval = try Self.refreshInterval(in: container, default: 5.0)
             let disableMarquee = try container.decodeIfPresent(Bool.self, forKey: .disableMarquee) ?? false
             self = .music(interval: interval, disableMarquee: disableMarquee)
 
@@ -474,7 +482,7 @@ enum ItemType: Decodable {
             let path = try container.decodeIfPresent(String.self, forKey: .path) ?? ""
             let format = try container.decodeIfPresent(String.self, forKey: .format) ?? "{value}"
             let decimals = try container.decodeIfPresent(Int.self, forKey: .decimals)
-            let interval = try container.decodeIfPresent(Double.self, forKey: .refreshInterval) ?? 300
+            let interval = try Self.refreshInterval(in: container, default: 300)
             self = .httpJson(url: url, path: path, format: format, decimals: decimals, refreshInterval: interval)
 
         case .suggestions:
