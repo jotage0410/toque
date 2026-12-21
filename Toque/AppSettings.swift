@@ -14,10 +14,19 @@ struct AppSettings {
     @UserDefault(key: "io.github.jotage0410.toque.blackListedApps", defaultValue: [])
     static var blacklistedAppIds: [String]
 
-    /// While a text field of another app has the focus, Toque steps aside so its typing suggestions show.
-    @UserDefault(key: "io.github.jotage0410.toque.settings.stepAsideWhileTyping", defaultValue: true)
-    static var stepAsideWhileTyping: Bool
-    
+    /// What happens while a text field of another app has the focus (TypingWatcher.swift). Before the typing
+    /// bar this was a switch, "stepAsideWhileTyping": whoever turned it off keeps the bar as it is.
+    static var whileTyping: TypingMode {
+        get {
+            let defaults = UserDefaults.standard
+            if let raw = defaults.string(forKey: whileTypingKey), let mode = TypingMode(rawValue: raw) { return mode }
+            return TypingMode.migrated(stepAsideWhileTyping: defaults.object(forKey: oldStepAsideKey) as? Bool)
+        }
+        set { UserDefaults.standard.set(newValue.rawValue, forKey: whileTypingKey) }
+    }
+    private static let whileTypingKey = "io.github.jotage0410.toque.settings.whileTyping"
+    private static let oldStepAsideKey = "io.github.jotage0410.toque.settings.stepAsideWhileTyping"
+
     @UserDefault(key: "io.github.jotage0410.toque.dock.persistent", defaultValue: [])
     static var dockPersistentAppIds: [String]
 

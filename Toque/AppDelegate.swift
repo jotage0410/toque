@@ -166,10 +166,42 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    @objc func toggleStepAsideWhileTyping(_ item: NSMenuItem) {
-        AppSettings.stepAsideWhileTyping.toggle()
-        item.state = AppSettings.stepAsideWhileTyping ? .on : .off
+    /// "While typing": Toque's typing bar, Apple's suggestions, or the bar as it is (TypingWatcher.swift).
+    func whileTypingMenuItem() -> NSMenuItem {
+        let item = NSMenuItem(title: NSLocalizedString("While typing", bundle: L10n.bundle, comment: "Status menu: what the bar does while a text field has the focus"), action: nil, keyEquivalent: "")
+        let submenu = NSMenu()
+        let choices: [(TypingMode, String)] = [
+            (.bar, NSLocalizedString("Suggestions and emoji in my theme", bundle: L10n.bundle, comment: "Status menu > While typing: Toque's typing bar")),
+            (.system, NSLocalizedString("Apple's suggestions", bundle: L10n.bundle, comment: "Status menu > While typing: Toque steps aside")),
+            (.keep, NSLocalizedString("Keep my bar as it is", bundle: L10n.bundle, comment: "Status menu > While typing: nothing changes")),
+        ]
+        for (mode, title) in choices {
+            let choice = NSMenuItem(title: title, action: #selector(chooseWhileTyping(_:)), keyEquivalent: "")
+            choice.target = self
+            choice.representedObject = mode.rawValue
+            choice.state = AppSettings.whileTyping == mode ? .on : .off
+            submenu.addItem(choice)
+        }
+        if AppSettings.whileTyping == .bar && !AXIsProcessTrusted() {
+            submenu.addItem(NSMenuItem.separator())
+            let allow = NSMenuItem(title: NSLocalizedString("Allow Accessibility to use it…", bundle: L10n.bundle, comment: "Status menu > While typing: the typing bar needs the Accessibility permission"), action: #selector(openAccessibilitySettings(_:)), keyEquivalent: "")
+            allow.target = self
+            submenu.addItem(allow)
+        }
+        item.submenu = submenu
+        return item
+    }
+
+    @objc func chooseWhileTyping(_ item: NSMenuItem) {
+        guard let raw = item.representedObject as? String, let mode = TypingMode(rawValue: raw) else { return }
+        AppSettings.whileTyping = mode
         TypingWatcher.shared.settingsChanged()
+        createMenu()
+    }
+
+    @objc func openAccessibilitySettings(_: Any?) {
+        guard let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") else { return }
+        NSWorkspace.shared.open(url)
     }
 
     @objc func toggleHapticFeedback(_ item: NSMenuItem) {
@@ -254,8 +286,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let toggleBlackList = NSMenuItem(title: String(format: NSLocalizedString("Use %@'s own Touch Bar", bundle: L10n.bundle, comment: "Status menu; %@ = the app in front"), frontName), action: #selector(toggleBlackListedApp(_:)), keyEquivalent: "B")
         toggleBlackList.state = isBlockedApp ? .on : .off
 
-        let typingAside = NSMenuItem(title: NSLocalizedString("Typing suggestions while typing", bundle: L10n.bundle, comment: "Status menu: Toque steps aside while a text field has the focus"), action: #selector(toggleStepAsideWhileTyping(_:)), keyEquivalent: "")
-        typingAside.state = AppSettings.stepAsideWhileTyping ? .on : .off
+        let whileTyping = whileTypingMenuItem()
 
         let hideControlStrip = NSMenuItem(title: NSLocalizedString("Hide Control Strip", bundle: L10n.bundle, comment: "Status menu"), action: #selector(toggleControlStrip(_:)), keyEquivalent: "T")
         hideControlStrip.state = AppSettings.showControlStripState ? .off : .on
@@ -285,7 +316,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(hapticFeedback)
         menu.addItem(hideControlStrip)
         menu.addItem(toggleBlackList)
-        menu.addItem(typingAside)
+        menu.addItem(whileTyping)
         menu.addItem(startAtLogin)
         menu.addItem(multitouchGestures)
         menu.addItem(languageMenuItem())

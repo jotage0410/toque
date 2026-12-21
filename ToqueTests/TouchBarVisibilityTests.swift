@@ -47,6 +47,126 @@ final class TouchBarVisibilityTests: XCTestCase {
         XCTAssertTrue(TypingWatcher.isTextInput(role: "AXGroup", subrole: nil) { true }, "a rich editor with an editable value")
     }
 
+    // MARK: The typing bar
+
+    func testTheTypingBarFallsBackToAppleWithoutAccessibility() {
+        XCTAssertEqual(TypingMode.bar.effective(trusted: true), .bar)
+        XCTAssertEqual(TypingMode.bar.effective(trusted: false), .system, "no permission: Apple's suggestions, not a bar that cannot write")
+        XCTAssertEqual(TypingMode.system.effective(trusted: true), .system)
+        XCTAssertEqual(TypingMode.keep.effective(trusted: false), .keep)
+    }
+
+    func testTheOldSwitchKeepsWhatThePersonChose() {
+        XCTAssertEqual(TypingMode.migrated(stepAsideWhileTyping: nil), .bar, "never touched: the typing bar")
+        XCTAssertEqual(TypingMode.migrated(stepAsideWhileTyping: true), .bar)
+        XCTAssertEqual(TypingMode.migrated(stepAsideWhileTyping: false), .keep, "turned off: the bar stays as it is")
+    }
+
+    func testWhileTypingTheMiddleGivesWayUnlessThePresetDesignedItsOwn() {
+        func shows(_ whileTyping: String? = nil, suggestions: Bool = false, automatic: Bool = false, centered: Bool = true,
+                   forThisApp: Bool = false, typing: Bool, designed: Bool = false) -> Bool {
+            TouchBarController.showsItem(whileTyping: whileTyping, isSuggestions: suggestions, isAutomatic: automatic, centered: centered,
+                                         forThisApp: forThisApp, typing: typing, designed: designed)
+        }
+        // A preset that says nothing: the palco in the middle gives way, esc and the sliders stay.
+        XCTAssertFalse(shows(typing: true), "the middle (palco) gives way while typing")
+        XCTAssertTrue(shows(typing: false))
+        XCTAssertTrue(shows(centered: false, typing: true), "left and right stay")
+        XCTAssertTrue(shows(forThisApp: true, typing: true), "B I U for Word stay while typing in Word")
+        XCTAssertTrue(shows(automatic: true, typing: true), "Toque's emoji and suggestions come in")
+        XCTAssertFalse(shows(automatic: true, typing: false))
+        // A preset with its own typing items: Toque adds nothing and hides nothing on its own.
+        XCTAssertFalse(shows(automatic: true, typing: true, designed: true))
+        XCTAssertTrue(shows(typing: true, designed: true))
+        XCTAssertTrue(shows(suggestions: true, typing: true, designed: true))
+        XCTAssertFalse(shows(suggestions: true, typing: false, designed: true), "suggestions only while typing")
+        // The item says.
+        XCTAssertTrue(shows("show", typing: true))
+        XCTAssertFalse(shows("show", typing: false))
+        XCTAssertFalse(shows("hide", centered: false, typing: true))
+        XCTAssertTrue(shows("hide", typing: false))
+        XCTAssertTrue(shows("keep", typing: true), "keep: the palco stays while typing")
+    }
+
+    func testAPresetPlacesItsOwnTypingItemsWithSuggestionsEmojiOrShow() throws {
+        let json = #"""
+        [{ "type": "suggestions" }, { "type": "staticButton", "title": "x", "whileTyping": "show" },
+         { "type": "staticButton", "title": "y", "whileTyping": "hide" }, { "type": "staticButton", "title": "z" }]
+        """#
+        let items = try JSONDecoder().decode([BarItemDefinition].self, from: Data(json.utf8))
+        XCTAssertEqual(items.map(TouchBarController.placesTypingItem), [true, true, false, false])
+        guard case let .suggestions(count) = items[0].type else { return XCTFail("decoded as \(items[0].type)") }
+        XCTAssertEqual(count, 3)
+        XCTAssertEqual(items[2].text(.whileTyping), "hide")
+        let emoji = TouchBarController.emojiButton()
+        let definition = BarItemDefinition(type: emoji.item, actions: emoji.actions, action: emoji.legacyAction,
+                                           legacyLongAction: emoji.legacyLongAction, additionalParameters: emoji.parameters)
+        XCTAssertTrue(TouchBarController.placesTypingItem(definition), "an emoji button placed by hand")
+        XCTAssertEqual(emoji.actions.map(\.trigger), [.singleTap, .longTap])
+    }
+
+    func testTheContextStartsOnAWholeCharacter() throws {
+        let text = "x😀" + String(repeating: "a", count: 199)
+        let caret = (text as NSString).length
+        let window = try XCTUnwrap(CaretContext.window(of: text, caret: caret))
+        XCTAssertEqual(window.text, String(repeating: "a", count: 199), "200 units back lands inside the emoji: start after it")
+        XCTAssertEqual(window.start, 3)
+        XCTAssertEqual(window.caret, caret)
+        XCTAssertEqual(CaretContext.window(of: "Eu vou", caret: 6), CaretContext(text: "Eu vou", start: 0))
+        XCTAssertEqual(CaretContext.window(of: "Eu vou", caret: 3), CaretContext(text: "Eu ", start: 0))
+        XCTAssertNil(CaretContext.window(of: "Eu", caret: 5))
+        XCTAssertEqual(CaretContext.trimmed("\u{FFFD}bom", start: 10), CaretContext(text: "bom", start: 11),
+                       "half an emoji read from the app goes")
+    }
+
+    func testTheWordAsTypedShowsBetweenQuotes() {
+        XCTAssertEqual(Suggestion.label(for: "fac ", replacing: "fac"), "\u{201C}fac\u{201D}")
+        XCTAssertEqual(Suggestion.label(for: "faculdade ", replacing: "fac"), "faculdade")
+        XCTAssertEqual(Suggestion.label(for: "Eu ", replacing: ""), "Eu", "a prediction after a space")
+        let context = CaretContext(text: "Eu vou na fac", start: 40)
+        let suggestion = Suggestion(text: "faculdade ", range: NSRange(location: 10, length: 3), context: context.text)
+        XCTAssertEqual(suggestion.label, "faculdade")
+        XCTAssertEqual(suggestion.target(in: context), NSRange(location: 50, length: 3))
+    }
+
+    func testOnlyWordsThatSaySomethingAndNoRepeats() {
+        let range = NSRange(location: 10, length: 3)
+        let results = ["fac ", " ", "faculdade ", "faculdade ", "faca ", "face "].map {
+            NSTextCheckingResult.replacementCheckingResult(range: range, replacementString: $0)
+        }
+        let list = Suggestion.list(results, context: "Eu vou na fac", count: 3)
+        XCTAssertEqual(list.map(\.label), ["\u{201C}fac\u{201D}", "faculdade", "faca"])
+    }
+
+    func testWritingASuggestionNeverWritesInTheWrongPlace() {
+        let word = NSRange(location: 10, length: 3)
+        func outcome(selected: Bool, replaced: Bool, after: NSRange?, target: NSRange = word) -> TypingSuggestions.Outcome {
+            TypingSuggestions.outcome(target: target, text: "faculdade ", selected: selected, replaced: replaced,
+                                      selectionAfter: after, caretBefore: 13, typedLength: 3)
+        }
+        XCTAssertEqual(outcome(selected: true, replaced: true, after: NSRange(location: 20, length: 0)), .done)
+        XCTAssertEqual(outcome(selected: true, replaced: true, after: word), .typeOverSelection,
+                       "the app said yes but kept the word selected (Chrome): type over it")
+        XCTAssertEqual(outcome(selected: true, replaced: false, after: word), .typeOverSelection)
+        XCTAssertEqual(outcome(selected: false, replaced: false, after: NSRange(location: 13, length: 0)), .deleteThenType(3),
+                       "the word could not be selected: delete it with the keyboard")
+        XCTAssertEqual(outcome(selected: false, replaced: false, after: NSRange(location: 5, length: 0)), .leave,
+                       "the caret moved: leave the field alone")
+        XCTAssertEqual(outcome(selected: true, replaced: true, after: nil), .done, "the app does not say: trust it")
+        let atCaret = NSRange(location: 13, length: 0)
+        XCTAssertEqual(outcome(selected: true, replaced: false, after: atCaret, target: atCaret), .typeOverSelection,
+                       "a prediction after a space goes where the caret is")
+    }
+
+    func testTheEmojiYouUseComeFirst() {
+        XCTAssertEqual(EmojiPalette.recents(adding: "🔥", to: ["😂", "🔥"]), ["🔥", "😂"])
+        let full = (0..<20).map { String(UnicodeScalar(0x1F600 + $0)!) }
+        XCTAssertEqual(EmojiPalette.recents(adding: "❤️", to: full).count, EmojiPalette.maxRecents)
+        let strip = EmojiPalette.strip(recents: ["🫠"] + [EmojiPalette.common[3]])
+        XCTAssertEqual(Array(strip.prefix(2)), ["🫠", EmojiPalette.common[3]])
+        XCTAssertEqual(strip.count, EmojiPalette.common.count + 1, "a recent one is not shown twice")
+    }
+
     func testTypingStepsAsideExceptInAnAppTheBarHasButtonsFor() {
         XCTAssertTrue(TouchBarController.stepsAside(appUsesOwnTouchBar: false, typing: true, barHasButtonsForApp: false),
                       "typing in an app without buttons of its own: make way for the suggestions")

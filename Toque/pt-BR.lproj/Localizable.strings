@@ -19,7 +19,11 @@
 "Hide Control Strip" = "Ocultar Control Strip";
 "Use %@'s own Touch Bar" = "Usar a Touch Bar do próprio %@";
 "this app" = "este app";
-"Typing suggestions while typing" = "Sugestões de digitação ao digitar";
+"While typing" = "Ao digitar";
+"Suggestions and emoji in my theme" = "Sugestões e emoji no meu tema";
+"Apple's suggestions" = "Sugestões da Apple";
+"Keep my bar as it is" = "Deixar minha barra como está";
+"Allow Accessibility to use it…" = "Permitir Acessibilidade para usar…";
 "Start at login" = "Abrir ao iniciar sessão";
 "Volume/Brightness gestures" = "Gestos de volume e brilho";
 "Quit" = "Sair";
@@ -509,3 +513,15 @@
 "install Claude Code (claude)" = "instale o Claude Code (claude)";
 "no claude" = "sem o claude";
 "failed" = "falhou";
+
+/* Typing bar (TypingBarItems.swift) */
+"Emoji" = "Emoji";
+"While typing: opens the emoji strip in the suggestions. Long press opens the Mac's emoji window." = "Ao digitar: abre a faixa de emoji no lugar das sugestões. Segurar abre a janela de emoji do Mac.";
+"Typing Suggestions" = "Sugestões de digitação";
+"The words macOS suggests while you type, in your theme; tap one to write it. Shown only while typing." = "As palavras que o macOS sugere enquanto você digita, no seu tema; toque numa para escrevê-la. Só aparece ao digitar.";
+"Words" = "Palavras";
+"How many suggestions side by side." = "Quantas sugestões lado a lado.";
+"Only while typing, hidden while typing, or always there." = "Só ao digitar, some ao digitar, ou sempre na barra.";
+"option.show" = "só ao digitar";
+"option.hide" = "some ao digitar";
+"option.keep" = "sempre";

@@ -83,6 +83,11 @@ struct PresetItem: Identifiable, Equatable {
     /// Gestures and the theme have no button of their own: no title, image, width, position or "only in app".
     var isDrawnOnBar: Bool { !isGesture && !isTheme }
 
+    /// Shown on the bar only while a text field has the focus: the typing suggestions, or `"whileTyping": "show"`.
+    var showsOnlyWhileTyping: Bool {
+        type == "suggestions" || json["whileTyping"]?.stringValue == "show"
+    }
+
     /// Optional frontmost-app bundle identifier regex (`"matchAppId"`).
     var matchAppIdPattern: String? {
         guard let pattern = json["matchAppId"]?.stringValue, !pattern.isEmpty else { return nil }

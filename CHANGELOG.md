@@ -6,6 +6,13 @@ All notable changes to Toque are written here. The format follows
 ## [Unreleased]
 
 ### Added
+- **The typing bar.** While a text field has the focus, the middle of the bar becomes an emoji button and
+  the words macOS suggests, drawn in your theme, instead of giving the bar back to the stock one. Tap a word
+  to write it; the emoji button opens a strip of emoji, the ones you use first. Place `suggestions` and
+  `emoji` yourself and say what each item does while typing with `"whileTyping"`. It needs the
+  Accessibility permission; without it Toque uses Apple's suggestions. `toque://typing` shows it for a few
+  seconds with example words, so a theme can be checked while typing; the editor marks those items
+  *While typing*.
 - **Make it yours by asking.** Open the repository in Claude Code and ask for the bar you want: `CLAUDE.md`
   and the `touchbar` skill (`.claude/skills/touchbar`) teach it to install Toque, start from a preset, write
   the bar, a theme or a character, apply it and look at the real Touch Bar. `AGENTS.md` points other coding
@@ -23,7 +30,9 @@ All notable changes to Toque are written here. The format follows
 - The character docs give the size on the bar, line widths, drawing order and a full example with shoes
   and every eye; the `palco` item is documented as working with any motion, so a theme keeps its outlines.
 - The bar stays while you type in an app it has its own buttons for: B I U in Word work while you write,
-  and J K L in a video editor no longer hide it. Elsewhere it still makes way for the typing suggestions.
+  and J K L in a video editor no longer hide it.
+- The menu's *Typing suggestions while typing* switch is now *While typing*: suggestions and emoji in your
+  theme, Apple's suggestions, or the bar as it is. Whoever had turned the switch off keeps the bar as it is.
 - `docs/widgets.md` is Toque's reference now: MTMR's install steps, links and tracking pixel are gone, and
   it documents `keyCombo`, `shortcut`, actions written on the item, key codes and how `matchAppId` matches.
 

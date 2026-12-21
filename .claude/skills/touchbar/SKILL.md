@@ -131,9 +131,12 @@ Back up a theme file the same way before you change one that is already there.
   `net.whatsapp.WhatsApp`, Telegram `ru.keepcoder.Telegram`, Discord `com.hnc.Discord`, Obsidian
   `md.obsidian`. Take shortcuts from the app's own help or its vendor's shortcut page; leave out one you
   cannot confirm.
-- **Buttons for one app stay while the person types in it.** Elsewhere Toque makes way for the typing
-  suggestions whenever a text field has the focus, so a button meant for writing (B I U, a footnote) only
-  works inside an app it is scoped to.
+- **While typing** the middle of the bar becomes Toque's typing bar: an emoji button and the words macOS
+  suggests, in the theme (`docs/widgets.md`, *The typing bar*). Items for the app in front stay, so a button
+  meant for writing (B I U, a footnote) works while they write, scoped with `matchAppId`. To change what
+  shows while typing, place `suggestions` and `emoji` and mark items `"whileTyping": "show"`, `"hide"` or
+  `"keep"`. It needs the Accessibility permission; without it, or with *While typing → Apple's suggestions*
+  in the menu, Toque steps aside for the stock bar instead.
 - **Music:** the `music` item follows the first player running (Music before Spotify) and is blank when
   nothing plays. Tell them macOS asks once whether Toque may control the player.
 - Scripts run with the person's rights: write only what they asked for and tell them what each one runs.
@@ -191,15 +194,21 @@ open -g "toque://reload"; caffeinate -u -t 2 & sleep 1.5; screencapture -b -x "$
 cp "$TMPDIR/items-real.json" items.json; open -g "toque://reload"
 ```
 
+**While typing** the middle of the bar changes (step 3). Look at it too, without a text field:
+
+```bash
+open -g "toque://typing?seconds=8"; caffeinate -u -t 2 & sleep 1.5; screencapture -b -x "$TMPDIR/toque-typing.png"
+```
+
 When it looks right, show them the picture if your client can show files, and describe the bar in one line,
 in their app and in the others. Toque's menus are in the Mac's language (English, Português, 简体中文):
-name a menu item in theirs, for example *Sugestões de digitação ao digitar* for *Typing suggestions while
-typing*.
+name a menu item in theirs, for example *Ao digitar* for *While typing*.
 
 - **The capture is black:** most often the screen is locked (only the person can unlock it; ask them to
   touch the keyboard and try again), or the display is asleep. Otherwise Toque stepped aside, either because
-  a text field has the focus (it makes way for the typing suggestions; `toque://reload` brings it back) or
-  because the front app is set to use its own Touch Bar (menu bar icon → *Use …'s own Touch Bar*).
+  a text field has the focus and the menu says *While typing → Apple's suggestions* (or Toque has no
+  Accessibility permission; `toque://reload` brings it back), or because the front app is set to use its
+  own Touch Bar (menu bar icon → *Use …'s own Touch Bar*).
 - **No file, or an error:** the Mac has no Touch Bar. Turn on the bar on screen and capture only its
   window, never the whole screen (other windows are theirs):
 

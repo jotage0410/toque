@@ -86,10 +86,12 @@ there, but keys and media keys still need the Accessibility permission.
 ### Where did the typing suggestions and the app's own buttons go?
 
 The stock Touch Bar changes with the app: suggestions while you type, tabs in Chrome, tools in Finder.
-Toque covers the whole bar, so it steps aside on its own while you type: click into a text field of any
-app and the bar shrinks to its button in the Control Strip, the suggestions show, and Toque comes back when
-you leave the field. Tap the Toque button in the Control Strip to bring it back while you keep typing.
-Turn it off with *Typing suggestions while typing* in the menu.
+Toque covers the whole bar, so it brings the suggestions itself: click into a text field and the middle of
+the bar becomes an emoji button and the words macOS suggests, in your theme; the rest of the bar stays
+([the typing bar](widgets.md#the-typing-bar)). *While typing* in the menu switches to Apple's own
+suggestions (Toque steps aside until you leave the field; tap its button in the Control Strip to bring it
+back) or keeps the bar as it is. The typing bar needs the Accessibility permission; without it Toque uses
+Apple's suggestions. For an app's own buttons, *Use Chrome's own Touch Bar* gives that app its stock bar.
 
 With the Accessibility permission Toque asks the app where the focus is (a text field, never its text);
 password fields never count. Without the permission, and in apps that do not tell (Chrome and Electron

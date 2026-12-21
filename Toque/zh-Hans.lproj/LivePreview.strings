@@ -6,6 +6,7 @@
 "%@ — draft preview. Save edits (⌘S) to apply to the Touch Bar." = "%@ — 草稿预览。存储编辑（⌘S）后即可应用到触控栏。";
 "%@ — hidden on the Touch Bar because its output is empty." = "%@ — 因输出为空而在触控栏上隐藏。";
 "%@ — shown only when the frontmost app matches “%@”." = "%@ — 仅在最前方应用匹配“%@”时显示。";
+"%@ — shown only while you type." = "%@ — 仅在输入时显示。";
 "%g / %g pt" = "%g / %g pt";
 "%g pt" = "%g pt";
 "0 pt (covered)" = "0 pt（已覆盖）";
@@ -67,3 +68,4 @@
 "Touch Bar is not currently mounted; showing simulated layout" = "当前未检测到活跃触控栏，正在显示模拟布局";
 "Unsaved (%ld)" = "未保存 (%ld)";
 "Unsaved draft" = "未保存草稿";
+"While typing" = "输入时";

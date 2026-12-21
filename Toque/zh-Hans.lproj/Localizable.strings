@@ -19,7 +19,11 @@
 "Hide Control Strip" = "隐藏控制条";
 "Use %@'s own Touch Bar" = "使用 %@ 自己的触控栏";
 "this app" = "此应用";
-"Typing suggestions while typing" = "输入时显示输入建议";
+"While typing" = "输入时";
+"Suggestions and emoji in my theme" = "用我的主题显示建议和表情";
+"Apple's suggestions" = "Apple 的输入建议";
+"Keep my bar as it is" = "保持我的触控栏不变";
+"Allow Accessibility to use it…" = "允许辅助功能以使用…";
 "Start at login" = "登录时启动";
 "Volume/Brightness gestures" = "音量/亮度手势";
 "Quit" = "退出";
@@ -509,3 +513,15 @@
 "install Claude Code (claude)" = "请安装 Claude Code (claude)";
 "no claude" = "没有 claude";
 "failed" = "失败";
+
+/* Typing bar (TypingBarItems.swift) */
+"Emoji" = "表情";
+"While typing: opens the emoji strip in the suggestions. Long press opens the Mac's emoji window." = "输入时：在建议的位置打开表情条。长按打开 Mac 的表情窗口。";
+"Typing Suggestions" = "输入建议";
+"The words macOS suggests while you type, in your theme; tap one to write it. Shown only while typing." = "用你的主题显示 macOS 在输入时给出的词；轻点即可写入。仅在输入时显示。";
+"Words" = "词数";
+"How many suggestions side by side." = "并排显示几个建议。";
+"Only while typing, hidden while typing, or always there." = "仅输入时、输入时隐藏，或始终显示。";
+"option.show" = "仅输入时";
+"option.hide" = "输入时隐藏";
+"option.keep" = "始终";

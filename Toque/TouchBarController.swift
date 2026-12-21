@@ -92,6 +92,8 @@ extension ItemType {
             return "io.github.jotage0410.toque.askClaude."
         case .httpJson:
             return "io.github.jotage0410.toque.httpJson."
+        case .suggestions:
+            return "io.github.jotage0410.toque.suggestions."
         }
     }
 }
@@ -111,6 +113,12 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
     private(set) var isReloadPending = false
     private(set) var generation = 0
     private var sourceIdentifiers: [NSTouchBarItem.Identifier] = []
+    /// The emoji button and the suggestions Toque adds while you type, when the preset does not place its own.
+    private var typingAutoIdentifiers: [NSTouchBarItem.Identifier] = []
+    /// The preset places its own typing items (suggestions, emoji, or items with "whileTyping": "show").
+    private var typingDesigned = false
+    /// Items put away while you type (the palco, say), to come back as they were instead of starting over.
+    private var parkedItems: [NSTouchBarItem.Identifier: NSTouchBarItem] = [:]
     private var presentedGroups: [GroupBarItem] = []
     var presentedGroupPath: [Int] { presentedGroups.last?.sourcePath ?? [] }
     var presetURL: URL { URL(fileURLWithPath: lastPresetPath) }
@@ -141,6 +149,8 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
                            action: Action(trigger: .singleTap, value: .custom(closure: { self?.exitTouchBar() })),
                            parameters: [.role: .text("simbolo")])
         }
+
+        SupportedTypesHolder.sharedInstance.register(typename: "emoji") { _ in Self.emojiButton() }
 
         SupportedTypesHolder.sharedInstance.register(typename: "close") { [weak self] _ in
             makeIconButton("close", fallback: NSImage(named: NSImage.stopProgressFreestandingTemplateName),
@@ -178,6 +188,8 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
         leftIdentifiers.removeAll()
         centerIdentifiers.removeAll()
         rightIdentifiers.removeAll()
+        typingAutoIdentifiers.removeAll()
+        parkedItems.removeAll()
 
         loadItemDefinitions(jsonItems: jsonItems)
         
@@ -247,6 +259,23 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
         } else if centerItems.count == 1, let wide = centerItems.first, wide is VolumeCordBarItem || wide is PalcoBarItem {
             // The cord and the palco span the whole free middle, so they replace the scroller instead of sitting inside it.
             basicView = BasicView(identifier: basicViewIdentifier, items: leftItems + [wide] + rightItems, swipeItems: swipeItems)
+        } else if centerItems.contains(where: { $0 is SuggestionsBarItem }) {
+            // The suggestions share the free middle like the stock bar, with the emoji button beside them at
+            // its own size.
+            for item in centerItems where !(item is SuggestionsBarItem) {
+                item.view?.setContentHuggingPriority(.defaultHigh, for: .horizontal)
+            }
+            basicView = BasicView(identifier: basicViewIdentifier, items: leftItems + centerItems + rightItems, swipeItems: swipeItems)
+            // The bar takes its fitting width, which is the words' width: ask for the whole panel, so the right
+            // items sit on the edge and the words spread out. It gives way when the panel has less room.
+            let panel = MTMRMainTouchBarSize()
+            if BarOutput.current == .touchBar, panel.width > 0, let view = basicView?.view {
+                let fill = view.widthAnchor.constraint(equalToConstant: panel.width)
+                fill.priority = NSLayoutConstraint.Priority(500)
+                fill.isActive = true
+                // The room goes to the words (they hug least), not to a gap after the right items.
+                (view as? NSStackView)?.distribution = .fill
+            }
         } else {
             basicView = BasicView(identifier: basicViewIdentifier, items: leftItems + [scrollArea] + rightItems, swipeItems: swipeItems)
         }
@@ -260,16 +289,20 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
         updateActiveApp()
     }
 
-    /// The front app keeps its own Touch Bar (the per-app list) or a text field of it has the focus.
+    /// The front app keeps its own Touch Bar (the per-app list), or a text field of it has the focus and the
+    /// "While typing" menu says Apple's suggestions.
     var stepsAside: Bool {
         Self.stepsAside(
             appUsesOwnTouchBar: frontmostApplicationIdentifier.map(blacklistAppIdentifiers.contains) ?? false,
-            typing: TypingWatcher.shared.isTyping,
+            typing: TypingWatcher.shared.stepsAsideForTyping,
             barHasButtonsForApp: barHasButtonsForFrontmostApp
         )
     }
 
-    /// Typing makes way for the typing suggestions, except in an app the bar has its own buttons for: those
+    /// Toque's own typing bar is up: suggestions and emoji in the theme.
+    var showsTypingBar: Bool { TypingWatcher.shared.showsTypingBar }
+
+    /// Typing makes way for Apple's suggestions, except in an app the bar has its own buttons for: those
     /// buttons are for the moment you type (B I U in Word) or are shortcuts that only look like typing
     /// (J K L in a video editor).
     static func stepsAside(appUsesOwnTouchBar: Bool, typing: Bool, barHasButtonsForApp: Bool) -> Bool {
@@ -293,6 +326,11 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
     }
 
     func updateActiveApp() {
+        if TypingWatcher.shared.previewing && TypingWatcher.shared.textElement == nil {
+            TypingSuggestions.shared.showExamples()
+        } else {
+            TypingSuggestions.shared.follow(showsTypingBar ? TypingWatcher.shared.textElement : nil)
+        }
         if stepsAside {
             if isTouchBarPresented {
                 dismissTouchBar()
@@ -397,6 +435,61 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
                 centerIdentifiers.append(identifier)
             }
         }
+        typingDesigned = jsonItems.contains(where: Self.placesTypingItem)
+        if !typingDesigned {
+            // While you type, the middle of the bar becomes an emoji button and the suggestions, in the theme.
+            let emoji = Self.emojiButton()
+            let added = [
+                BarItemDefinition(type: emoji.item, actions: emoji.actions, action: emoji.legacyAction, legacyLongAction: emoji.legacyLongAction,
+                                  additionalParameters: emoji.parameters.merging([.align: .align(.center)]) { $1 }),
+                BarItemDefinition(type: .suggestions(count: 3), actions: [], action: .none, legacyLongAction: .none,
+                                  additionalParameters: [.align: .align(.center)]),
+            ]
+            for definition in added {
+                let identifier = NSTouchBarItem.Identifier(definition.type.identifierBase + "typing--" + UUID().uuidString)
+                itemDefinitions[identifier] = definition
+                centerIdentifiers.append(identifier)
+                typingAutoIdentifiers.append(identifier)
+            }
+        }
+    }
+
+    /// The preset says itself what shows while typing: it has suggestions, an emoji button, or an item with
+    /// "whileTyping": "show".
+    static func placesTypingItem(_ item: BarItemDefinition) -> Bool {
+        if case .suggestions = item.type { return true }
+        if item.text(.whileTyping) == "show" { return true }
+        return item.text(.role) == "emoji"
+    }
+
+    /// The typing bar's emoji button (TypingBarItems.swift): the strip in the suggestions, or the Mac's emoji
+    /// window on a long press or when there are no suggestions on the bar.
+    static func emojiButton() -> (item: ItemType, actions: [Action], legacyAction: LegacyActionType, legacyLongAction: LegacyLongActionType,
+                                  parameters: [GeneralParameters.CodingKeys: GeneralParameter]) {
+        var button = makeIconButton("emoji", fallbackTitle: "emoji",
+                                    action: Action(trigger: .singleTap, value: .custom(closure: { TypingSuggestions.shared.emojiButtonTapped() })),
+                                    parameters: [.role: .text("emoji")])
+        button.actions.append(Action(trigger: .longTap, value: .custom(closure: { TypingSuggestions.openEmojiWindow() })))
+        return button
+    }
+
+    /// Whether an item shows, with or without the typing bar up.
+    /// - whileTyping "show": only while typing; "hide": never while typing; "keep": always.
+    /// - suggestions and the items Toque adds: only while typing.
+    /// - the rest: always, except that while typing, in a preset that does not place its own typing items, the
+    ///   middle of the bar gives way to Toque's (items meant for the app in front stay: B I U in Word).
+    static func showsItem(whileTyping: String?, isSuggestions: Bool, isAutomatic: Bool, centered: Bool,
+                          forThisApp: Bool, typing: Bool, designed: Bool) -> Bool {
+        if isAutomatic { return typing && !designed }
+        switch whileTyping {
+        case "show": return typing
+        case "hide": return !typing
+        case "keep": return true
+        default:
+            if isSuggestions { return typing }
+            guard typing, !designed else { return true }
+            return !centered || forThisApp
+        }
     }
 
     func createItems() {
@@ -405,19 +498,30 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
         var nextItems: [NSTouchBarItem.Identifier: NSTouchBarItem] = [:]
         var nextSwipeItems: [SwipeItem] = []
 
-        for (index, identifier) in sourceIdentifiers.enumerated() {
+        let typing = showsTypingBar
+        for (index, identifier) in (sourceIdentifiers + typingAutoIdentifiers).enumerated() {
             guard let definition = itemDefinitions[identifier] else { continue }
             var show = true
-            
-            if let frontApp = frontmostApplicationIdentifier {
-                if case let .matchAppId(regexString)? = definition.additionalParameters[.matchAppId],
-                   !Self.appId(frontApp, matches: regexString) {
-                    show = false
-                }
+            var forThisApp = false
+
+            if let frontApp = frontmostApplicationIdentifier,
+               case let .matchAppId(regexString)? = definition.additionalParameters[.matchAppId] {
+                forThisApp = Self.appId(frontApp, matches: regexString)
+                show = forThisApp
             }
-            
+
+            var isSuggestions = false
+            if case .suggestions = definition.type { isSuggestions = true }
+            let typingShows = Self.showsItem(whileTyping: definition.text(.whileTyping), isSuggestions: isSuggestions,
+                                             isAutomatic: typingAutoIdentifiers.contains(identifier), centered: definition.align == .center,
+                                             forThisApp: forThisApp, typing: typing, designed: typingDesigned)
+            if show && !typingShows {
+                show = false
+                if let item = previousItems[identifier] ?? parkedItems[identifier] { parkedItems[identifier] = item }
+            }
+
             if show {
-                if let previousItem = previousItems[identifier] {
+                if let previousItem = previousItems[identifier] ?? parkedItems.removeValue(forKey: identifier) {
                     nextItems[identifier] = previousItem
                     continue
                 }
@@ -439,6 +543,7 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
 
         items = nextItems
         swipeItems = nextSwipeItems
+        TypingSuggestions.shared.isOnBar = nextItems.values.contains { $0 is SuggestionsBarItem }
     }
 
     @objc func setupControlStripPresence() {
@@ -466,7 +571,7 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
     /// A script just changed the bar (`toque://reload`, `toque://theme`): if the bar stepped aside for
     /// typing, bring it back until the focus moves, so the person (or Claude) sees the change.
     func bringBackAfterChange() {
-        guard TypingWatcher.shared.isTyping else { return }
+        guard TypingWatcher.shared.stepsAsideForTyping else { return }
         TypingWatcher.shared.userBroughtBarBack()
         updateActiveApp()
     }
@@ -617,6 +722,8 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
             barItem = ChannelBarItem(identifier: identifier, channel: id, placeholder: placeholder)
         case .claudeCode:
             barItem = ClaudeCodeBarItem(identifier: identifier)
+        case let .suggestions(count: count):
+            barItem = SuggestionsBarItem(identifier: identifier, count: count)
         case let .askClaude(title: title, prompt: prompt, model: model, input: input, output: output):
             barItem = AskClaudeBarItem(identifier: identifier, title: title, prompt: prompt, model: model, input: input, output: output)
         case let .httpJson(url: url, path: path, format: format, decimals: decimals, refreshInterval: interval):
@@ -1161,6 +1268,8 @@ struct ItemStyle {
     func apply(to barItem: NSTouchBarItem) {
         if let button = barItem as? CustomButtonTouchBarItem {
             apply(to: button)
+        } else if let suggestions = barItem as? SuggestionsBarItem {
+            suggestions.style = { button in self.apply(to: button) }
         } else if let group = barItem as? GroupBarItem, stylesGroup || TouchBarMotion.palco {
             let level = group.levelKind
             group.applyStyle(width: width) { button in

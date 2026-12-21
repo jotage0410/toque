@@ -80,5 +80,6 @@
  {"name":"refresh","title":"Refresh","category":"General"},
  {"name":"user","title":"User","category":"General"},
  {"name":"flag","title":"Flag","category":"General"},
- {"name":"map-pin","title":"Location","category":"General"}
+ {"name":"map-pin","title":"Location","category":"General"},
+ {"name":"emoji","title":"Emoji","category":"General"}
 ]

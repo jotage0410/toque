@@ -92,6 +92,7 @@ saving, so it cannot write a file Toque would reject. *Edit Preset File…* open
 - palco (the stage where the character walks, [themes.md](themes.md#motion))
 - channel (a value any script puts on the bar), claudeCode, askClaude, httpJson ([integrations.md](integrations.md))
 - volumeCord (volume as a cord you pull)
+- suggestions and emoji (the typing bar, [below](#the-typing-bar))
 
 ## Gestures
 
@@ -562,6 +563,44 @@ A `theme` item (anywhere in the preset, it is not drawn) colours the whole bar a
 Any item can set the same keys (`background` instead of `buttonBackground`) to override the theme. Groups accept
 them too, in both styles, and a slider's knob is drawn on a pill in the button colour.
 
+## The typing bar
+
+While a text field has the focus, the middle of the bar becomes an emoji button and the three words macOS
+suggests (the same ones the stock Touch Bar shows), in your theme. Tap a word to write it; the emoji button
+swaps the words for a strip of emoji, the ones you use first, and a long press opens the Mac's emoji window.
+Esc, sliders and everything on the left and right stay, and so do buttons meant for the app in front
+(`matchAppId`). The bar comes back as it was when the focus leaves the field.
+
+*While typing* in the menu chooses: *Suggestions and emoji in my theme* (the typing bar), *Apple's
+suggestions* (Toque steps aside for the stock bar) or *Keep my bar as it is*. The typing bar needs the
+Accessibility permission, to read the word you are typing and to write the one you tap; without it Toque
+uses Apple's suggestions. It reads at most the 200 characters before the caret, in memory, never from a
+password field. In Chrome and Electron apps (Slack, VS Code, Discord) it turns on their accessibility
+support, as a screen reader would, which can make them use a little more memory.
+
+To place the typing items yourself, put them in the file; Toque then adds nothing and hides nothing on its
+own while you type:
+
+```json
+[
+  { "type": "escape" },
+  { "type": "palco", "whileTyping": "hide" },
+  { "type": "emoji", "whileTyping": "show" },
+  { "type": "suggestions", "count": 3 },
+  { "type": "mute", "align": "right" }
+]
+```
+
+- `suggestions`: the words, `count` side by side (1 to 6, default 3). Shown only while typing.
+- `emoji`: the emoji button. Shown always unless `whileTyping` says otherwise.
+- `whileTyping` on any item: `"show"` only while typing, `"hide"` hidden while typing, `"keep"` always there
+  (keeps the palco on the bar even when Toque fills the middle for you).
+
+The words and the emoji follow the theme like any button: `buttonBackground`, `textColor`, `font`,
+`material` and the rest ([themes.md](themes.md)), or set them on the `suggestions` item itself.
+`open -g "toque://typing?seconds=8"` shows the typing bar for eight seconds with example words, without a
+text field, to check how it looks; add `&emoji=1` to see the emoji strip.
+
 ## Additional parameters:
 
 - `width` restrict how much room a particular button will take
@@ -615,6 +654,13 @@ by using background with color "#000000" and bordered == false you can create bu
   "matchAppId": "com\\.apple\\.Safari|org\\.mozilla\\.firefox"
 ```
 
+- `whileTyping` says what the item does while a text field has the focus: `"show"`, `"hide"` or `"keep"`
+  ([the typing bar](#the-typing-bar)).
+
+```json
+  "whileTyping": "hide"
+```
+
 
 ## Troubleshooting
 
@@ -625,9 +671,10 @@ by using background with color "#000000" and bordered == false you can create bu
 - **Esc, volume, brightness or shortcut buttons do nothing:** Toque needs **System Settings → Privacy &
   Security → Accessibility**. Builds without a stable signature (the free downloads, your own ad hoc builds)
   lose it on every update: remove Toque from the list and add it again.
-- **The bar disappears while you type:** Toque makes way for the typing suggestions and the app's own
-  buttons, and comes back when the focus leaves the text field. *Typing suggestions while typing* in the menu
-  turns it off ([FAQ](faq.md)).
+- **The bar disappears while you type:** *While typing* in the menu is on *Apple's suggestions*, or Toque has
+  no Accessibility permission and uses them instead of its typing bar ([the typing bar](#the-typing-bar)).
+- **No words on the typing bar:** the app does not tell where the caret is (some games and terminals), or
+  there is a selection; the emoji button still works.
 
 ## Credits
 

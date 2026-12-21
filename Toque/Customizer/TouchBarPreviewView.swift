@@ -615,6 +615,8 @@ struct TouchBarPreviewView: View {
             return (L10n.preview("Empty output"), .secondary)
         case .conditionalHidden:
             return (L10n.preview("App-specific"), .purple)
+        case .whileTyping:
+            return (L10n.preview("While typing"), .teal)
         case .live:
             return summary.isGroup ? (L10n.preview("Group"), .accentColor) : nil
         }
@@ -1131,6 +1133,7 @@ final class LivePreviewStrip: NSView {
                 livePath = nil
             }
             let isConditionalHidden = source == nil && livePath != nil && item.matchAppIdPattern != nil
+            let isWhileTyping = source == nil && livePath != nil && !isConditionalHidden && item.showsOnlyWhileTyping
 
             let existing = tiles[item.id]
             if let existing, existing.source != nil, let snap = existing.captureSnapshot() {
@@ -1140,13 +1143,15 @@ final class LivePreviewStrip: NSView {
             let tile: LivePreviewItemView
             if let existing, existing.source === source, existing.item.json == item.json,
                (existing.item.children != nil) == (item.children != nil),
-               (existing.status == .conditionalHidden(item.matchAppIdPattern ?? "")) == isConditionalHidden {
+               (existing.status == .conditionalHidden(item.matchAppIdPattern ?? "")) == isConditionalHidden,
+               (existing.status == .whileTyping) == isWhileTyping {
                 tile = existing
             } else {
                 let fallback = snapshots[item.id]
                 existing?.disconnect()
                 existing?.removeFromSuperview()
-                tile = LivePreviewItemView(item: item, source: source, isConditionalHidden: isConditionalHidden, fallback: fallback)
+                tile = LivePreviewItemView(item: item, source: source, isConditionalHidden: isConditionalHidden,
+                                           isWhileTyping: isWhileTyping, fallback: fallback)
                 tile.widthDidChange = { [weak self] in
                     self?.needsLayout = true
                     self?.reportSummaries()

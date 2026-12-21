@@ -19,7 +19,11 @@
 "Hide Control Strip" = "Hide Control Strip";
 "Use %@'s own Touch Bar" = "Use %@'s own Touch Bar";
 "this app" = "this app";
-"Typing suggestions while typing" = "Typing suggestions while typing";
+"While typing" = "While typing";
+"Suggestions and emoji in my theme" = "Suggestions and emoji in my theme";
+"Apple's suggestions" = "Apple's suggestions";
+"Keep my bar as it is" = "Keep my bar as it is";
+"Allow Accessibility to use it…" = "Allow Accessibility to use it…";
 "Start at login" = "Start at login";
 "Volume/Brightness gestures" = "Volume/Brightness gestures";
 "Quit" = "Quit";
@@ -509,3 +513,15 @@
 "install Claude Code (claude)" = "install Claude Code (claude)";
 "no claude" = "no claude";
 "failed" = "failed";
+
+/* Typing bar (TypingBarItems.swift) */
+"Emoji" = "Emoji";
+"While typing: opens the emoji strip in the suggestions. Long press opens the Mac's emoji window." = "While typing: opens the emoji strip in the suggestions. Long press opens the Mac's emoji window.";
+"Typing Suggestions" = "Typing Suggestions";
+"The words macOS suggests while you type, in your theme; tap one to write it. Shown only while typing." = "The words macOS suggests while you type, in your theme; tap one to write it. Shown only while typing.";
+"Words" = "Words";
+"How many suggestions side by side." = "How many suggestions side by side.";
+"Only while typing, hidden while typing, or always there." = "Only while typing, hidden while typing, or always there.";
+"option.show" = "only while typing";
+"option.hide" = "hidden while typing";
+"option.keep" = "always";

@@ -210,6 +210,8 @@ enum ItemType: Decodable {
     case claudeCode
     case askClaude(title: String, prompt: String, model: String?, input: String, output: String)
     case httpJson(url: String, path: String, format: String, decimals: Int?, refreshInterval: Double)
+    /// The typing bar's words, as many as `count` (TypingBarItems.swift).
+    case suggestions(count: Int)
 
     private enum CodingKeys: String, CodingKey {
         case type
@@ -256,6 +258,7 @@ enum ItemType: Decodable {
         case decimals
         case highlight
         case dim
+        case count
     }
 
     /// CaseIterable so PresetDocumentTests can check that every type has a customizer catalog entry.
@@ -296,6 +299,7 @@ enum ItemType: Decodable {
         case claudeCode
         case askClaude
         case httpJson
+        case suggestions
     }
 
     init(from decoder: Decoder) throws {
@@ -469,6 +473,9 @@ enum ItemType: Decodable {
             let decimals = try container.decodeIfPresent(Int.self, forKey: .decimals)
             let interval = try container.decodeIfPresent(Double.self, forKey: .refreshInterval) ?? 300
             self = .httpJson(url: url, path: path, format: format, decimals: decimals, refreshInterval: interval)
+
+        case .suggestions:
+            self = .suggestions(count: try container.decodeIfPresent(Int.self, forKey: .count) ?? 3)
         }
     }
 }
@@ -773,11 +780,13 @@ struct GeneralParameters: Decodable {
         case buttonOpacity
         /// RGB effect (BarEffects.swift).
         case effect
+        /// The typing bar (TypingBarItems.swift): "show" only while typing, "hide" never while typing, "keep" always.
+        case whileTyping
 
         static let colorKeys: [CodingKeys] = [.textColor, .iconColor, .borderColor, .trackColor, .trackBackground, .buttonBackground,
                                               .accentColor, .stampColor, .characterColor, .patternColor]
         static let numberKeys: [CodingKeys] = [.borderWidth, .cornerRadius, .patternOpacity, .patternSpacing, .fontWeight]
-        static let textKeys: [CodingKeys] = [.motion, .role, .use, .pattern, .font]
+        static let textKeys: [CodingKeys] = [.motion, .role, .use, .pattern, .font, .whileTyping]
         /// Read leniently: a value of another type is skipped instead of failing the preset ("highlight" is
         /// also the palco item's text).
         static let lenientNumberKeys: [CodingKeys] = [.backgroundAngle, .highlight, .shadow, .buttonOpacity]

@@ -5,11 +5,12 @@ enum PreviewItemStatus: Equatable {
     case live
     case hiddenEmptyOutput
     case conditionalHidden(String)
+    case whileTyping
     case draft
 
     var isHiddenByRuntime: Bool {
         switch self {
-        case .hiddenEmptyOutput, .conditionalHidden: return true
+        case .hiddenEmptyOutput, .conditionalHidden, .whileTyping: return true
         case .live, .draft: return false
         }
     }
@@ -126,6 +127,7 @@ final class LivePreviewItemView: NSView, TouchBarPreviewObserver {
 
     private let fallbackSnapshot: PreviewItemSnapshot?
     private let savedMatchAppId: String?
+    private let savedWhileTyping: Bool
     private weak var pressedTarget: NSTouchBarItem?
     private var pressedWithOption = false
     private var mouseDownWindowPoint: NSPoint = .zero
@@ -162,11 +164,13 @@ final class LivePreviewItemView: NSView, TouchBarPreviewObserver {
         item.type == "volume" || item.type == "brightness"
     }
 
-    init(item: PresetItem, source: NSTouchBarItem?, isConditionalHidden: Bool = false, fallback: PreviewItemSnapshot? = nil) {
+    init(item: PresetItem, source: NSTouchBarItem?, isConditionalHidden: Bool = false, isWhileTyping: Bool = false,
+         fallback: PreviewItemSnapshot? = nil) {
         self.item = item
         self.source = source
         self.fallbackSnapshot = fallback
         self.savedMatchAppId = isConditionalHidden ? item.matchAppIdPattern : nil
+        self.savedWhileTyping = isWhileTyping
 
         super.init(frame: .zero)
         appearance = TouchBarMetrics.appearance
@@ -366,6 +370,8 @@ final class LivePreviewItemView: NSView, TouchBarPreviewObserver {
             status = .live
         } else if let pattern = savedMatchAppId {
             status = .conditionalHidden(pattern)
+        } else if savedWhileTyping {
+            status = .whileTyping
         } else {
             status = .draft
         }
@@ -377,6 +383,8 @@ final class LivePreviewItemView: NSView, TouchBarPreviewObserver {
             toolTip = String(format: L10n.preview("%@ — hidden on the Touch Bar because its output is empty."), item.listTitle)
         case let .conditionalHidden(pattern):
             toolTip = String(format: L10n.preview("%@ — shown only when the frontmost app matches “%@”."), item.listTitle, pattern)
+        case .whileTyping:
+            toolTip = String(format: L10n.preview("%@ — shown only while you type."), item.listTitle)
         case .live:
             if item.children != nil {
                 toolTip = String(format: L10n.preview("%@ — double-click to edit contents, Option-click to test"), item.listTitle)
@@ -419,7 +427,7 @@ final class LivePreviewItemView: NSView, TouchBarPreviewObserver {
             } else {
                 contentWidth = 0
             }
-        case .conditionalHidden:
+        case .conditionalHidden, .whileTyping:
             if shouldShowGhost {
                 let image = item.resolvedImage ?? NSImage(systemSymbolName: item.symbolName, accessibilityDescription: nil)
                 contentWidth = showGhostLabel(title: item.configuredTitle ?? item.typeDisplayName, image: image)

@@ -257,6 +257,7 @@ enum Integrations {
     /// toque://set?id=deploy&title=OK&icon=checkmark&color=%233CCB7F&state=done&expires=30
     /// toque://clear?id=deploy · toque://toast?text=Hi&seconds=4 · toque://theme?use=palco
     /// toque://reload · toque://ask?prompt=...&input=clipboard&output=bar · toque://bar?show=toggle|on|off
+    /// toque://typing?seconds=8&emoji=1 (the typing bar with example words; emoji=1 opens the emoji strip)
     static func handle(_ url: URL) {
         let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
         var query: [String: String] = [:]
@@ -291,6 +292,10 @@ enum Integrations {
             default: TouchBarController.shared.toggleScreenBar()
             }
             (NSApp.delegate as? AppDelegate)?.createMenu()
+        case "typing":
+            // The typing bar for a few seconds, as it looks while typing, without a text field.
+            TypingWatcher.shared.preview(seconds: Double(query["seconds"] ?? "") ?? 8)
+            if ["1", "true", "on", "yes"].contains(query["emoji"]?.lowercased() ?? "") { TypingSuggestions.shared.showEmojiExample() }
         case "customize":
             // The editor window (Customize Touch Bar).
             (NSApp.delegate as? AppDelegate)?.openCustomizer(nil)

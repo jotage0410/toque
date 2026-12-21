@@ -6,6 +6,7 @@
 "%@ — draft preview. Save edits (⌘S) to apply to the Touch Bar." = "%@ — prévia de rascunho. Salve (⌘S) para aplicar na Touch Bar.";
 "%@ — hidden on the Touch Bar because its output is empty." = "%@ — oculto na Touch Bar porque a saída está vazia.";
 "%@ — shown only when the frontmost app matches “%@”." = "%@ — aparece só quando o app em primeiro plano corresponde a “%@”.";
+"%@ — shown only while you type." = "%@ — aparece só enquanto você digita.";
 "%g / %g pt" = "%g / %g pt";
 "%g pt" = "%g pt";
 "0 pt (covered)" = "0 pt (coberto)";
@@ -67,3 +68,4 @@
 "Touch Bar is not currently mounted; showing simulated layout" = "A Touch Bar não está montada agora; mostrando o layout simulado";
 "Unsaved (%ld)" = "Não salvo (%ld)";
 "Unsaved draft" = "Rascunho não salvo";
+"While typing" = "Ao digitar";

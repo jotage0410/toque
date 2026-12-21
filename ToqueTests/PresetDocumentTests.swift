@@ -10,7 +10,7 @@ final class PresetDocumentTests: XCTestCase {
     /// are normally registered by TouchBarController, which does not exist in this process.
     private static let registerStubs: Void = {
         let names = ["brightnessUp", "brightnessDown", "illuminationUp", "illuminationDown", "volumeDown", "volumeUp",
-                     "mute", "previous", "play", "next", "exitTouchbar", "close"]
+                     "mute", "previous", "play", "next", "exitTouchbar", "close", "emoji"]
         for name in names {
             SupportedTypesHolder.sharedInstance.register(typename: name, item: .staticButton(title: ""), actions: [], legacyAction: .none, legacyLongAction: .none)
         }
@@ -534,15 +534,15 @@ final class PresetDocumentTests: XCTestCase {
             XCTAssertFalse(ItemCatalog.types(in: category).isEmpty, category.rawValue)
         }
         XCTAssertEqual(ItemCatalog.all.map(\.type).sorted(), ItemCatalog.all.map(\.type).sorted())
-        XCTAssertEqual(Set(ItemCatalog.commonFields.map(\.key)), ["title", "width", "align", "bordered", "background", "image", "matchAppId"])
+        XCTAssertEqual(Set(ItemCatalog.commonFields.map(\.key)), ["title", "width", "align", "bordered", "background", "image", "matchAppId", "whileTyping"])
         XCTAssertEqual(ItemCatalog.actionTypes.map(\.action), ["hidKey", "keyPress", "appleScript", "shellScript", "openUrl"])
     }
 
     func testCatalogCoversDecoderTypes() {
         // Types registered by hand in SupportedTypesHolder (ItemsParsing.swift) and TouchBarController
-        // ("exitTouchbar", "close"); keep in sync when one is added there.
+        // ("exitTouchbar", "close", "emoji"); keep in sync when one is added there.
         let builtIns = ["escape", "delete", "brightnessUp", "brightnessDown", "illuminationUp", "illuminationDown", "volumeDown", "volumeUp",
-                        "mute", "previous", "play", "next", "sleep", "displaySleep", "exitTouchbar", "close"]
+                        "mute", "previous", "play", "next", "sleep", "displaySleep", "exitTouchbar", "close", "emoji"]
         // Every type ItemType decodes, enumerated: a new decoder type fails here until it has a catalog entry,
         // otherwise the customizer shows it with a "?" and cannot add it from the palette.
         let raw = ItemType.ItemTypeRaw.allCases.map(\.rawValue)

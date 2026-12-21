@@ -118,6 +118,7 @@ enum IconLibrary {
         IconInfo("user", "User", .general),
         IconInfo("flag", "Flag", .general),
         IconInfo("map-pin", "Location", .general),
+        IconInfo("emoji", "Emoji", .general),
     ]
 
     private static let byName: [String: IconInfo] = Dictionary(uniqueKeysWithValues: all.map { ($0.name, $0) })

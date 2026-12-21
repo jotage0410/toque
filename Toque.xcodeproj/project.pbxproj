@@ -85,6 +85,7 @@
 		6027D1B92080E52A004FFDC7 /* BrightnessViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6027D1B72080E52A004FFDC7 /* BrightnessViewController.swift */; };
 		6027D1BA2080E52A004FFDC7 /* VolumeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6027D1B82080E52A004FFDC7 /* VolumeViewController.swift */; };
 		FA1C0000000000000000A001 /* PalcoBarItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1C0000000000000000A002 /* PalcoBarItem.swift */; };
+		FA1C0000000000000000B701 /* TypingBarItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1C0000000000000000B702 /* TypingBarItems.swift */; };
 		6042B6A72083E03A00C525C8 /* AppScrubberTouchBarItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6042B6A62083E03A00C525C8 /* AppScrubberTouchBarItem.swift */; };
 		60669B4320AD8FA80074E817 /* GroupBarItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60669B4220AD8FA80074E817 /* GroupBarItem.swift */; };
 		607EEA4B2087835F009DA5F0 /* WeatherBarItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 607EEA4A2087835F009DA5F0 /* WeatherBarItem.swift */; };
@@ -242,6 +243,7 @@
 		FA1CEC84621EE4BD907AFFC0 /* IntegrationScripts.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = IntegrationScripts.swift; sourceTree = "<group>"; };
 		FA1CF6CF51C0DC4AE6E140D3 /* IntegrationBarItems.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = IntegrationBarItems.swift; sourceTree = "<group>"; };
 		FA1C0000000000000000A002 /* PalcoBarItem.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PalcoBarItem.swift; sourceTree = "<group>"; };
+		FA1C0000000000000000B702 /* TypingBarItems.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TypingBarItems.swift; sourceTree = "<group>"; };
 		6042B6A62083E03A00C525C8 /* AppScrubberTouchBarItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppScrubberTouchBarItem.swift; sourceTree = "<group>"; };
 		60669B4220AD8FA80074E817 /* GroupBarItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupBarItem.swift; sourceTree = "<group>"; };
 		607EEA4A2087835F009DA5F0 /* WeatherBarItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherBarItem.swift; sourceTree = "<group>"; };
@@ -533,6 +535,7 @@
 				FA1CEC84621EE4BD907AFFC0 /* IntegrationScripts.swift */,
 				FA1CF6CF51C0DC4AE6E140D3 /* IntegrationBarItems.swift */,
 				FA1C0000000000000000A002 /* PalcoBarItem.swift */,
+				FA1C0000000000000000B702 /* TypingBarItems.swift */,
 				607EEA4A2087835F009DA5F0 /* WeatherBarItem.swift */,
 				4CFF5E5B22E623DD00BFB1EE /* YandexWeatherBarItem.swift */,
 				B08126F0217BE19000A98970 /* WidgetProtocol.swift */,
@@ -714,6 +717,7 @@
 				60173D3E20C0031B002C305F /* LaunchAtLoginController.m in Sources */,
 				6027D1BA2080E52A004FFDC7 /* VolumeViewController.swift in Sources */,
 				FA1C0000000000000000A001 /* PalcoBarItem.swift in Sources */,
+				FA1C0000000000000000B701 /* TypingBarItems.swift in Sources */,
 				5CB0A0000000000000000001 /* ScreenBar.swift in Sources */,
 				5CB0A0000000000000000003 /* ScreenBarPanel.swift in Sources */,
 				5CB0A0000000000000000005 /* ScreenBarMenu.swift in Sources */,

@@ -116,6 +116,13 @@ enum ItemCatalog {
         button("nightShift", "Night Shift", "sun.haze", "Toggles Night Shift."),
         button("darkMode", "Dark Mode", "circle.lefthalf.filled", "Toggles the system appearance."),
         button("inputsource", "Input Source", "keyboard", "Shows the current keyboard layout; tap to switch."),
+        button("emoji", "Emoji", "face.smiling", "While typing: opens the emoji strip in the suggestions. Long press opens the Mac's emoji window."),
+        ItemTypeInfo(
+            type: "suggestions", displayName: "Typing Suggestions", category: .buttons, symbolName: "text.cursor",
+            summary: "The words macOS suggests while you type, in your theme; tap one to write it. Shown only while typing.",
+            fields: [FieldSpec(key: "count", label: "Words", kind: .integer(range: 1 ... 6), help: "How many suggestions side by side.", defaultValue: .int(3))],
+            supportsActions: false, defaultJSON: obj("suggestions")
+        ),
         ItemTypeInfo(
             type: "sidecar", displayName: "iPad Display (Sidecar)", category: .buttons, symbolName: "ipad.landscape",
             summary: "Connects an iPad as an external display, or disconnects it.",
@@ -380,7 +387,7 @@ enum ItemCatalog {
         all.filter { $0.category == category }
     }
 
-    /// Parameters every visual item accepts: title, width, align, bordered, background, image, matchAppId.
+    /// Parameters every visual item accepts: title, width, align, bordered, background, image, matchAppId, whileTyping.
     static let commonFields: [FieldSpec] = [
         text("title", "Title", nil, "Text shown on the button.", nil),
         FieldSpec(key: "width", label: "Width", kind: .integer(range: 1 ... 2000), help: "Width in points; omit for automatic.", defaultValue: .int(64)),
@@ -390,6 +397,7 @@ enum ItemCatalog {
         // Same {filePath|base64} object shape as a script source; the UI renders an image picker for this key.
         FieldSpec(key: "image", label: "Image", kind: .scriptSource, help: "Icon (resized to 24x24): base64 data or a file path.", defaultValue: nil),
         text("matchAppId", "Only in app", "com\\.apple\\.Safari", "Regular expression on the bundle identifier; the item is shown only in matching apps.", nil),
+        choice("whileTyping", "While typing", ["show", "hide", "keep"], "Only while typing, hidden while typing, or always there.", "show"),
     ]
 
     /// "singleTap", "doubleTap", "tripleTap", "longTap".
