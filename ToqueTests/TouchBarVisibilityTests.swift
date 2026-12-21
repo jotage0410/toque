@@ -198,6 +198,11 @@ final class TouchBarVisibilityTests: XCTestCase {
         XCTAssertEqual(AppBars.bar(for: "com.apple.iCal")?.name, "calendar")
         XCTAssertEqual(AppBars.bar(for: "com.apple.reminders")?.name, "reminders")
         XCTAssertEqual(AppBars.bar(for: "com.apple.Photos")?.name, "photos")
+        XCTAssertEqual(AppBars.bar(for: "md.obsidian")?.name, "obsidian")
+        XCTAssertEqual(AppBars.bar(for: "us.zoom.xos")?.name, "zoom")
+        XCTAssertEqual(AppBars.bar(for: "com.microsoft.teams2")?.name, "teams")
+        XCTAssertEqual(AppBars.bar(for: "com.microsoft.teams")?.name, "teams", "classic Teams")
+        XCTAssertNil(AppBars.bar(for: "com.hnc.Discord"), "its shortcuts are not on a page Toque could check")
         XCTAssertNil(AppBars.bar(for: "com.apple.dt.Xcode"))
         XCTAssertNil(AppBars.bar(for: "org.mozilla.firefox"), "no AppleScript for its tabs: it keeps Toque's middle")
     }
@@ -331,7 +336,8 @@ final class TouchBarVisibilityTests: XCTestCase {
             XCTAssertFalse(items.isEmpty, bar.name)
             XCTAssertLessThanOrEqual(items.count, 10, "\(bar.name): more buttons than fit beside esc and the right side")
         }
-        for icon in ["rotate-ccw", "wand", "crop", "circle-check", "indent", "outdent", "list-plus"] {
+        for icon in ["rotate-ccw", "wand", "crop", "circle-check", "indent", "outdent", "list-plus",
+                     "screen-share", "hand", "record", "phone-off", "graph"] {
             XCTAssertTrue(IconLibrary.all.contains { $0.name == icon }, "\(icon) is in the icon library")
         }
         XCTAssertEqual(KeyLayout.usKeyCodes["left"], 123, "⌘← in Calendar")

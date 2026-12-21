@@ -106,5 +106,10 @@
  {"name":"circle-check","title":"Done","category":"General"},
  {"name":"indent","title":"Indent","category":"General"},
  {"name":"outdent","title":"Outdent","category":"General"},
- {"name":"list-plus","title":"New List","category":"General"}
+ {"name":"list-plus","title":"New List","category":"General"},
+ {"name":"screen-share","title":"Share Screen","category":"General"},
+ {"name":"hand","title":"Raise Hand","category":"General"},
+ {"name":"record","title":"Record","category":"General"},
+ {"name":"phone-off","title":"Hang Up","category":"General"},
+ {"name":"graph","title":"Graph","category":"General"}
 ]

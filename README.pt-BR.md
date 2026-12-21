@@ -91,7 +91,8 @@ O Toque deixa ela com a sua cara:
 - **Os seus apps também no seu tema.** Voltar, avançar, recarregar e as suas abas no Chrome e no Safari;
   modos de visualização e nova pasta no Finder; responder e arquivar no Mail; checklist e estilos no Notas;
   paleta de comandos, terminal e depurador no VS Code; hoje, os modos de exibição e novo evento no Calendário;
-  concluir, sinalizar e recuar nos Lembretes; favoritar, girar, editar e recortar no Fotos, com o visual do resto
+  concluir, sinalizar e recuar nos Lembretes; favoritar, girar, editar e recortar no Fotos; paleta, links e grafo
+  no Obsidian; microfone, câmera, compartilhar tela e levantar a mão no Zoom e no Teams, com o visual do resto
   da barra em vez da barra padrão.
 - **Sem Touch Bar? Ela mora na tela.** Aperte ⌃⌥⌘T e a mesma barra flutua acima do Dock, em qualquer Mac,
   com o seu tema e os seus botões.

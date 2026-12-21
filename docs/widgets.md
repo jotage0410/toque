@@ -609,7 +609,7 @@ text field, to check how it looks; add `&emoji=1` to see the emoji strip.
 
 ## Bars for apps
 
-While Chrome, Safari, Finder, Mail, Notes, VS Code, Calendar, Reminders or Photos is in front, the middle of the bar becomes that app's
+While Chrome, Safari, Finder, Mail, Notes, Calendar, Reminders, Photos, VS Code, Obsidian, Zoom or Teams is in front, the middle of the bar becomes that app's
 buttons, drawn in your theme, instead of Toque's own middle (the palco) or the app's stock bar. Esc and everything on the left and
 right stay; the middle comes back when you switch apps.
 
@@ -620,6 +620,9 @@ right stay; the middle comes back when you switch apps.
 ![Calendar's bar: previous, Today, next, the Day, Week, Month and Year views, a new event and search](images/apps/calendar.png)
 ![Reminders' bar: new, done, flag, outdent, indent, subtasks, new list and the sidebar](images/apps/reminders.png)
 ![Photos' bar: previous, next, favorite, rotate, Edit, enhance, crop and delete](images/apps/photos.png)
+![Obsidian's bar: back, forward, new note, open, the command palette, reading view, checkbox, link, search and the graph](images/apps/obsidian.png)
+![Zoom's bar: mute, video, share screen, raise hand, chat, participants, view and record](images/apps/zoom.png)
+![Teams' bar: mute, video, share, raise hand, leave, new chat and search](images/apps/teams.png)
 
 - **Chrome and Safari** (and Brave, Edge, Vivaldi, Chromium): back, forward, reload, the tabs of the front
   window around the one you are on, and a new tab. Tap a tab to switch to it, or the current one to go to the
@@ -639,9 +642,17 @@ right stay; the middle comes back when you switch apps.
 - **Reminders**: new reminder, mark as done, flag, outdent, indent, show subtasks, new list and the sidebar.
 - **Photos**: previous, next, favorite, rotate left, Edit, auto enhance, crop and delete (the Delete key, so
   Photos asks first).
+- **Obsidian**: back, forward, new note, the quick switcher, the command palette, reading view, checkbox,
+  insert link, search and the graph, with Obsidian's default hotkeys (a hotkey you changed in Obsidian is not
+  followed).
+- **Zoom**: mute, video, share screen, raise hand, chat, participants, switch view and record. The buttons
+  toggle: they press Zoom's hot keys and do not show whether you are muted.
+- **Teams** (new and classic): mute, video, share, raise hand, leave the call, new chat and search. As in Zoom,
+  they toggle without showing the state.
 
 The buttons press the app's own shortcuts (⌘[ ⌘] ⌘R ⌘T in the browser, ⌘1 ⌘2 ⌘3 in Finder, the ones in
-Apple's help for Mail, Notes, Calendar, Reminders and Photos, VS Code's defaults), by the character they type, so they work on any keyboard layout.
+Apple's help for Mail, Notes, Calendar, Reminders and Photos, the defaults of VS Code and Obsidian, the hot
+keys on Zoom's and Microsoft's support pages), by the character they type, so they work on any keyboard layout.
 
 A preset with buttons of its own for the app (`matchAppId`) keeps those instead. *Apps in my theme* in the
 menu turns these bars off; *Use Chrome's own Touch Bar* gives one app its stock bar back.

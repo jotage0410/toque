@@ -2,7 +2,7 @@
 //  AppBarItems.swift
 //  Toque
 //
-//  The app's bar, in the theme: while Chrome, Safari, Finder, Mail, Notes, VS Code, Calendar, Reminders or Photos is in front, the middle of the bar becomes that
+//  The app's bar, in the theme: while one of the apps in `AppBars.all` is in front, the middle of the bar becomes that
 //  app's buttons drawn like the rest of the bar, instead of Toque's own middle or the app's stock bar.
 //  Esc and everything on the left and right stay. A preset with its own buttons for the app (`matchAppId`)
 //  keeps them instead; "Use …'s own Touch Bar" still gives the app its stock bar.
@@ -511,6 +511,40 @@ enum AppBars {
              button("crop", "crop") { KeyLayout.press("c", [], usKey: 8) },
              // The Delete key: Photos asks before deleting (⌘⌫ would not).
              button("trash", "delete") { KeyLayout.press("delete", []) }]
+        }),
+        // Obsidian's default hotkeys, as its own app registers them (Settings > Hotkeys shows the same).
+        AppBar(name: "obsidian", matches: { $0 == "md.obsidian" }, items: {
+            [button("arrow-left", "<") { KeyLayout.press("left", ["command", "option"]) },
+             button("arrow-right", ">") { KeyLayout.press("right", ["command", "option"]) },
+             button("plus", "new") { KeyLayout.press("n", ["command"], usKey: 45) },
+             button("document", "open") { KeyLayout.press("o", ["command"], usKey: 31) },
+             button("command", "cmds") { KeyLayout.press("p", ["command"], usKey: 35) },
+             button("eye", "read") { KeyLayout.press("e", ["command"], usKey: 14) },
+             button("checklist", "check") { KeyLayout.press("l", ["command"], usKey: 37) },
+             button("link", "link") { KeyLayout.press("k", ["command"], usKey: 40) },
+             button("magnifier", "search") { KeyLayout.press("f", ["command", "shift"], usKey: 3) },
+             button("graph", "graph") { KeyLayout.press("g", ["command"], usKey: 5) }]
+        }),
+        // Zoom's macOS hot keys (support.zoom.com, "Using hot keys and keyboard shortcuts").
+        AppBar(name: "zoom", matches: { $0 == "us.zoom.xos" }, items: {
+            [button("microphone", "mute") { KeyLayout.press("a", ["command", "shift"], usKey: 0) },
+             button("camera", "video") { KeyLayout.press("v", ["command", "shift"], usKey: 9) },
+             button("screen-share", "share") { KeyLayout.press("s", ["command", "shift"], usKey: 1) },
+             button("hand", "hand") { KeyLayout.press("y", ["option"], usKey: 16) },
+             button("message", "chat") { KeyLayout.press("h", ["command", "shift"], usKey: 4) },
+             button("user", "people") { KeyLayout.press("u", ["command"], usKey: 32) },
+             button("app-grid", "view") { KeyLayout.press("w", ["command", "shift"], usKey: 13) },
+             button("record", "record") { KeyLayout.press("r", ["command", "shift"], usKey: 15) }]
+        }),
+        // Microsoft's "Keyboard shortcuts for Microsoft Teams", Mac column (new Teams and classic).
+        AppBar(name: "teams", matches: { ["com.microsoft.teams2", "com.microsoft.teams"].contains($0) }, items: {
+            [button("microphone", "mute") { KeyLayout.press("m", ["command", "shift"], usKey: 46) },
+             button("camera", "video") { KeyLayout.press("o", ["command", "shift"], usKey: 31) },
+             button("screen-share", "share") { KeyLayout.press("e", ["command", "shift"], usKey: 14) },
+             button("hand", "hand") { KeyLayout.press("k", ["command", "shift"], usKey: 40) },
+             button("phone-off", "leave") { KeyLayout.press("h", ["command", "shift"], usKey: 4) },
+             button("compose", "chat") { KeyLayout.press("n", ["command"], usKey: 45) },
+             button("magnifier", "search") { KeyLayout.press("e", ["command"], usKey: 14) }]
         }),
     ]
 
