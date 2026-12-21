@@ -66,6 +66,7 @@ All notable changes to Toque are written here. The format follows
 - The CPU item no longer adds a reference to the system's host port at every reading (one every few seconds
   for as long as Toque ran), and no longer crashes when the kernel's tick counter wraps around after weeks
   of uptime. The unused per-thread code it came with is gone.
+- The input source item no longer keeps a copy of the keyboard layout each time the layout changes or you tap it.
 - Customize Touch Bar no longer offers a title, image, width, position or "only in app" for the theme item,
   which is never drawn.
 

@@ -35,7 +35,7 @@ class InputSourceBarItem: CustomButtonTouchBarItem {
     }
 
     @objc public func textInputSourceDidChange() {
-        let currentSource = TISCopyCurrentKeyboardInputSource().takeUnretainedValue()
+        let currentSource = TISCopyCurrentKeyboardInputSource().takeRetainedValue()
 
         var iconImage: NSImage?
 
@@ -58,7 +58,7 @@ class InputSourceBarItem: CustomButtonTouchBarItem {
     @objc private func switchInputSource() {
         var inputSources: [TISInputSource] = []
 
-        let currentSource = TISCopyCurrentKeyboardInputSource().takeUnretainedValue()
+        let currentSource = TISCopyCurrentKeyboardInputSource().takeRetainedValue()
         let inputSourceNSArray = TISCreateInputSourceList(nil, false).takeRetainedValue() as NSArray
         let elements = inputSourceNSArray as! [TISInputSource]
 
