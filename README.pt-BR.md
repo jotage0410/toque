@@ -108,6 +108,14 @@ O Toque deixa ela com a sua cara:
   <sub>Capturas de uma Touch Bar de verdade. Mais na <a href="docs/gallery.md">galeria</a>.</sub>
 </p>
 
+<p align="center">
+  <img src="docs/images/apps/browser.png" alt="A mesma barra no Chrome: voltar, avançar, recarregar, três abas com a atual em negrito e nova aba" width="100%"><br>
+  <img src="docs/images/apps/finder.png" alt="No Finder: voltar, avançar, Visualização Rápida, ícones, lista, colunas, nova pasta e lixo" width="100%"><br>
+  <img src="docs/images/apps/mail.png" alt="No Mail: nova mensagem, responder, responder a todos, encaminhar, arquivar, lido ou não lido, buscar e-mails" width="100%"><br>
+  <img src="docs/images/apps/notes.png" alt="No Notas: nova nota, Título, Cabeçalho, Corpo, checklist, tabela, anexar e buscar" width="100%"><br>
+  <sub>Uma barra, app por app: no Chrome, no Finder, no Mail e no Notas o meio vira os botões do app, no seu tema.</sub>
+</p>
+
 | O Claude está pensando | Rodando uma ferramenta | Precisa de você | Pronto |
 | --- | --- | --- | --- |
 | ![Pensando](docs/images/claude-thinking.png) | ![Rodando uma ferramenta](docs/images/claude-tool.png) | ![Precisa de você](docs/images/claude-needs-you.png) | ![Pronto](docs/images/claude-done.png) |
