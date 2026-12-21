@@ -109,10 +109,8 @@ Toque makes it yours:
 </p>
 
 <p align="center">
-  <img src="docs/images/apps/browser.png" alt="The same bar in Chrome: back, forward, reload, three tabs with the current one in bold, and a new tab" width="100%"><br>
-  <img src="docs/images/apps/finder.png" alt="In Finder: back, forward, Quick Look, icon, list and column views, a new folder and the trash" width="100%"><br>
-  <img src="docs/images/apps/mail.png" alt="In Mail: new message, reply, reply all, forward, archive, read or unread, get new mail" width="100%"><br>
-  <sub>One bar, app by app: in Chrome, Finder and Mail the middle becomes the app's buttons, in your theme.</sub>
+  <img src="docs/images/apps/switching.gif" alt="A real Touch Bar in the Palco theme: the typing suggestions, then the bars of Chrome with its tabs, Finder, Mail, Notes and VS Code, while esc and the right side stay" width="100%"><br>
+  <sub>One bar, app by app: while you type, in Chrome, Finder, Mail, Notes and VS Code the middle becomes what that moment needs, in your theme.</sub>
 </p>
 
 | Claude is thinking | Running a tool | Needs you | Done |

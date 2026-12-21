@@ -613,6 +613,11 @@ While Chrome, Safari, Finder, Mail, Notes or VS Code is in front, the middle of 
 buttons, drawn in your theme, instead of Toque's own middle (the palco) or the app's stock bar. Esc and everything on the left and
 right stay; the middle comes back when you switch apps.
 
+![The browser's bar: back, forward, reload, three tabs and a new tab](images/apps/browser.png)
+![Finder's bar](images/apps/finder.png)
+![Mail's bar](images/apps/mail.png)
+![Notes' bar, with the styles in Portuguese on a Mac in Portuguese](images/apps/notes.png)
+
 - **Chrome and Safari** (and Brave, Edge, Vivaldi, Chromium): back, forward, reload, the tabs of the front
   window around the one you are on, and a new tab. Tap a tab to switch to it, or the current one to go to the
   address bar. Toque reads the tab titles with AppleScript while the browser is in front, so macOS asks once

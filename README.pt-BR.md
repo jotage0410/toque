@@ -109,11 +109,8 @@ O Toque deixa ela com a sua cara:
 </p>
 
 <p align="center">
-  <img src="docs/images/apps/browser.png" alt="A mesma barra no Chrome: voltar, avançar, recarregar, três abas com a atual em negrito e nova aba" width="100%"><br>
-  <img src="docs/images/apps/finder.png" alt="No Finder: voltar, avançar, Visualização Rápida, ícones, lista, colunas, nova pasta e lixo" width="100%"><br>
-  <img src="docs/images/apps/mail.png" alt="No Mail: nova mensagem, responder, responder a todos, encaminhar, arquivar, lido ou não lido, buscar e-mails" width="100%"><br>
-  <img src="docs/images/apps/notes.png" alt="No Notas: nova nota, Título, Cabeçalho, Corpo, checklist, tabela, anexar e buscar" width="100%"><br>
-  <sub>Uma barra, app por app: no Chrome, no Finder, no Mail e no Notas o meio vira os botões do app, no seu tema.</sub>
+  <img src="docs/images/apps/switching.gif" alt="Uma Touch Bar de verdade no tema Palco: as sugestões de digitação, depois as barras do Chrome com as abas, do Finder, do Mail, do Notas e do VS Code, com o esc e a direita parados" width="100%"><br>
+  <sub>Uma barra, app por app: ao digitar, no Chrome, no Finder, no Mail, no Notas e no VS Code o meio vira o que aquele momento pede, no seu tema.</sub>
 </p>
 
 | O Claude está pensando | Rodando uma ferramenta | Precisa de você | Pronto |
