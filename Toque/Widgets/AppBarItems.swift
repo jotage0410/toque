@@ -137,13 +137,26 @@ final class BrowserTabs {
         read()
     }
 
-    /// Asks the browser for its tabs, off the main thread; only while it is in front, so it is never launched.
+    /// A tabs item came onto the bar or left it: read at once instead of waiting for the timer.
+    func placementChanged() {
+        if timer != nil { read() }
+    }
+
+    /// True while one of the items is on the bar. Off it (you are typing, another app's bar, the bars turned
+    /// off) its view has no window, and the browser is not asked.
+    static func anyOnBar(_ items: [TabsBarItem]) -> Bool {
+        items.contains { $0.view.window != nil }
+    }
+
+    /// Asks the browser for its tabs, off the main thread; only while it is in front, so it is never launched,
+    /// and only while the tabs are on the bar.
     private func read() {
         guard items.count > 0 else {
             timer?.invalidate()
             timer = nil
             return
         }
+        guard Self.anyOnBar(items.allObjects) else { return }
         guard let browser = browser, let family = Self.family(of: browser), !refused.contains(browser), !reading,
               NSWorkspace.shared.frontmostApplication?.bundleIdentifier == browser else { return }
         reading = true
@@ -160,7 +173,7 @@ final class BrowserTabs {
                     self.refused.insert(browser)
                     log.info("not allowed to read the tabs of \(browser, privacy: .public)")
                 }
-                guard browser == self.browser else { return }
+                guard browser == self.browser, code != Self.tooSlow else { return }
                 let (titles, current) = parsed ?? ([], 0)
                 guard titles != self.titles || current != self.current else { return }
                 self.titles = titles
@@ -178,36 +191,47 @@ final class BrowserTabs {
         return (titles, min(max(index - 1, 0), max(titles.count - 1, 0)))
     }
 
+    /// Seconds a browser has to answer. The scripts share one queue with every AppleScript item, and a busy
+    /// browser once took a minute to answer the first question: past this, the bar keeps the tabs it has.
+    static let patience = 3
+    /// AppleScript's "the browser did not answer in time".
+    static let tooSlow = -1712
+
+    /// The script that reads the front window's tabs.
+    static func readSource(browser: String, family: Family) -> String {
+        let (index, title) = family == .chromium ? ("active tab index", "title") : ("index of current tab", "name")
+        return """
+        tell application id "\(browser)"
+            with timeout of \(patience) seconds
+                if (count of windows) is 0 then return ""
+                set w to front window
+                set out to (\(index) of w) as text
+                repeat with t in (tabs of w)
+                    set out to out & linefeed & (\(title) of t)
+                end repeat
+                return out
+            end timeout
+        end tell
+        """
+    }
+
+    /// The script that switches to a tab (0-based).
+    static func chooseSource(browser: String, family: Family, index: Int) -> String {
+        let change = family == .chromium
+            ? "set active tab index of front window to \(index + 1)"
+            : "tell front window to set current tab to tab \(index + 1)"
+        return """
+        tell application id "\(browser)"
+            with timeout of \(patience) seconds
+                \(change)
+            end timeout
+        end tell
+        """
+    }
+
     private func script(for browser: String, family: Family) -> NSAppleScript? {
         if let script = scripts[browser] { return script }
-        let source: String
-        switch family {
-        case .chromium:
-            source = """
-            tell application id "\(browser)"
-                if (count of windows) is 0 then return ""
-                set w to front window
-                set out to (active tab index of w) as text
-                repeat with t in (tabs of w)
-                    set out to out & linefeed & (title of t)
-                end repeat
-                return out
-            end tell
-            """
-        case .safari:
-            source = """
-            tell application id "\(browser)"
-                if (count of windows) is 0 then return ""
-                set w to front window
-                set out to (index of current tab of w) as text
-                repeat with t in (tabs of w)
-                    set out to out & linefeed & (name of t)
-                end repeat
-                return out
-            end tell
-            """
-        }
-        let script = NSAppleScript(source: source)
+        let script = NSAppleScript(source: Self.readSource(browser: browser, family: family))
         scripts[browser] = script
         return script
     }
@@ -219,11 +243,7 @@ final class BrowserTabs {
             KeyLayout.press("l", ["command"], usKey: 37)
             return
         }
-        let source: String
-        switch family {
-        case .chromium: source = "tell application id \"\(browser)\" to set active tab index of front window to \(index + 1)"
-        case .safari: source = "tell application id \"\(browser)\" to tell front window to set current tab to tab \(index + 1)"
-        }
+        let source = Self.chooseSource(browser: browser, family: family, index: index)
         current = index
         publish()
         DispatchQueue.appleScriptQueue.async { [weak self] in
@@ -270,6 +290,16 @@ final class BrowserTabs {
 
 // MARK: - The tabs item
 
+/// A view that says when it is put on the bar or taken off it.
+final class PlacementView: NSView {
+    var moved: ((Bool) -> Void)?
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        moved?(window != nil)
+    }
+}
+
 /// An item that takes the whole free middle of the bar (the typing suggestions, the browser's tabs): the bar
 /// is laid out to the panel's width around it, and the theme reaches its buttons through `style`.
 protocol FillsMiddle: AnyObject {
@@ -313,7 +343,7 @@ final class TabsBarItem: NSCustomTouchBarItem, FillsMiddle {
             stack.addArrangedSubview(button.view)
         }
         // A view with no width of its own takes the free middle (see SuggestionsBarItem).
-        let room = NSView(frame: NSRect(x: 0, y: 0, width: CGFloat(self.count) * 90, height: TouchBarMetrics.height))
+        let room = PlacementView(frame: NSRect(x: 0, y: 0, width: CGFloat(self.count) * 90, height: TouchBarMetrics.height))
         stack.frame = room.bounds
         stack.autoresizingMask = [.width, .height]
         room.addSubview(stack)
@@ -322,6 +352,10 @@ final class TabsBarItem: NSCustomTouchBarItem, FillsMiddle {
         let wide = room.widthAnchor.constraint(greaterThanOrEqualToConstant: CGFloat(self.count) * 90)
         wide.priority = NSLayoutConstraint.Priority(240)
         wide.isActive = true
+        room.moved = { onBar in
+            log.debug("tabs \(onBar ? "on" : "off", privacy: .public) the bar")
+            BrowserTabs.shared.placementChanged()
+        }
         view = room
         BrowserTabs.shared.register(self)
         refresh()

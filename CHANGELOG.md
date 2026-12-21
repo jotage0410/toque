@@ -9,7 +9,7 @@ All notable changes to Toque are written here. The format follows
 - **Bars for apps.** While Chrome, Safari, Finder, Mail, Notes or VS Code is in front, the middle of the bar
   becomes that app's buttons in your theme: back, forward, reload, the front window's tabs and a new tab in the
   browser; views, Quick Look, a new folder and the trash in Finder; reply, forward and archive in Mail; the
-  text styles, checklist and table in Notes; the command palette, terminal, search and debugging in VS Code. Tap a tab to switch to it. The shortcuts work on any
+  text styles, checklist and table in Notes; the command palette, terminal, search and debugging in VS Code. Tap a tab to switch to it; the browser is asked for its tabs only while they are on the bar. The shortcuts work on any
   keyboard layout. A preset's own buttons for the app win, and the menu turns the bars off.
   `browserTabs` puts the tabs anywhere; `toque://app` shows an app's bar for a few seconds.
 - Shortcuts by the character they type: `{"action": "keyCombo", "key": "[", "modifiers": ["command"]}` is ⌘[

@@ -620,7 +620,9 @@ right stay; the middle comes back when you switch apps.
 
 - **Chrome and Safari** (and Brave, Edge, Vivaldi, Chromium): back, forward, reload, the tabs of the front
   window around the one you are on, and a new tab. Tap a tab to switch to it, or the current one to go to the
-  address bar. Toque reads the tab titles with AppleScript while the browser is in front, so macOS asks once
+  address bar. Toque reads the tab titles with AppleScript only while the browser is in front and its tabs are
+  on the bar (not while you type, nor with the bars turned off), and a browser that takes more than three
+  seconds to answer keeps the tabs already shown. macOS asks once
   whether Toque may control it (System Settings > Privacy & Security > Automation); without that the middle
   shows the address bar instead of the tabs. The titles stay in memory and are never written anywhere.
 - **Finder**: back, forward, Quick Look, the icon, list and column views, a new folder and Move to Trash.

@@ -286,6 +286,40 @@ final class TouchBarVisibilityTests: XCTestCase {
         XCTAssertEqual(fallback, 3)
     }
 
+    func testTheBrowserIsAskedOnlyWhileItsTabsAreOnTheBar() {
+        let item = TabsBarItem(identifier: NSTouchBarItem.Identifier("test.browserTabs"), count: 3)
+        var moves: [Bool] = []
+        (item.view as? PlacementView).map { room in
+            let earlier = room.moved
+            room.moved = { moves.append($0); earlier?($0) }
+        }
+        XCTAssertFalse(BrowserTabs.anyOnBar([item]), "made, not on the bar yet")
+
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 600, height: 30), styleMask: [.borderless],
+                              backing: .buffered, defer: true)
+        window.contentView?.addSubview(item.view)
+        XCTAssertTrue(BrowserTabs.anyOnBar([item]))
+
+        item.view.removeFromSuperview()
+        XCTAssertFalse(BrowserTabs.anyOnBar([item]), "typing, or another app's bar")
+        XCTAssertEqual(moves, [true, false])
+    }
+
+    func testASlowBrowserNeverHoldsTheAppleScriptQueue() {
+        for family in [BrowserTabs.Family.chromium, .safari] {
+            let read = BrowserTabs.readSource(browser: "com.example.browser", family: family)
+            let choose = BrowserTabs.chooseSource(browser: "com.example.browser", family: family, index: 1)
+            for source in [read, choose] {
+                XCTAssertTrue(source.contains("with timeout of \(BrowserTabs.patience) seconds"), source)
+                XCTAssertTrue(source.contains("end timeout"), source)
+                XCTAssertTrue(source.contains(#"tell application id "com.example.browser""#), source)
+            }
+            XCTAssertTrue(choose.contains("tab 2") || choose.contains("to 2"), "tabs are 1-based in AppleScript: \(choose)")
+        }
+        XCTAssertLessThanOrEqual(BrowserTabs.patience, 5)
+        XCTAssertEqual(BrowserTabs.tooSlow, -1712)
+    }
+
     func testOnlyABurstOfKeysMeansTyping() {
         XCTAssertFalse(TypingWatcher.burstMeansTyping(keysInLastSecond: 1), "a shortcut")
         XCTAssertFalse(TypingWatcher.burstMeansTyping(keysInLastSecond: 2))
