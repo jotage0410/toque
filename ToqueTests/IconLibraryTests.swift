@@ -124,6 +124,23 @@ final class IconLibraryTests: XCTestCase {
         XCTAssertEqual(item.view.accessibilityLabel(), L10n.tr("Exit Touch Bar"), "in the Mac's language")
     }
 
+    func testALabelNamesAnItemDrawnOnlyWithAnImage() throws {
+        let json = #"[{"type": "staticButton", "title": "", "label": "Weather"}, {"type": "group", "label": "Work apps", "items": []}]"#
+        let items = try JSONDecoder().decode([BarItemDefinition].self, from: Data(json.utf8))
+        XCTAssertEqual(items.map { $0.text(.label) }, ["Weather", "Work apps"])
+
+        let button = CustomButtonTouchBarItem(identifier: NSTouchBarItem.Identifier("test.label"), title: "")
+        button.role = "simbolo"
+        button.spokenLabel = "Weather"
+        button.role = "simbolo"
+        XCTAssertEqual(button.view.accessibilityLabel(), "Weather", "the preset's label wins over the role's name")
+
+        let group = GroupBarItem(identifier: .init("test.group"), items: [], showsIcon: true) { _, _ in nil }
+        group.iconImage = IconLibrary.image(named: "app-grid")
+        group.spokenLabel = "Work apps"
+        XCTAssertEqual(group.collapsedRepresentation.accessibilityLabel(), "Work apps")
+    }
+
     func testFallbackIsUsedOnlyWhenTheIconIsMissing() {
         let fallback = NSImage(size: NSSize(width: 1, height: 1))
         XCTAssertTrue(IconLibrary.image(named: "brightness-up", fallback: fallback) !== fallback)

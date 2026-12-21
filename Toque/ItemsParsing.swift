@@ -772,6 +772,8 @@ struct GeneralParameters: Decodable {
         case motion
         /// What the button is to the bar ("esc", "simbolo", "fechar", "mudo", "siri"), for the palco mascot.
         case role
+        /// What VoiceOver says for an item shown only as an image ("Weather", "Work apps").
+        case label
         /// Theme item: the theme file to start from ("palco", "elastica", a file in themes/ or a path).
         case use
         /// Theme: highlight under the finger and slider values; stamps (buttons with their own colour); the mascot.
@@ -803,7 +805,7 @@ struct GeneralParameters: Decodable {
         static let colorKeys: [CodingKeys] = [.textColor, .iconColor, .borderColor, .trackColor, .trackBackground, .buttonBackground,
                                               .accentColor, .stampColor, .characterColor, .patternColor]
         static let numberKeys: [CodingKeys] = [.borderWidth, .cornerRadius, .patternOpacity, .patternSpacing, .fontWeight]
-        static let textKeys: [CodingKeys] = [.motion, .role, .use, .pattern, .font, .whileTyping]
+        static let textKeys: [CodingKeys] = [.motion, .role, .label, .use, .pattern, .font, .whileTyping]
         /// Read leniently: a value of another type is skipped instead of failing the preset ("highlight" is
         /// also the palco item's text).
         static let lenientNumberKeys: [CodingKeys] = [.backgroundAngle, .highlight, .shadow, .buttonOpacity]

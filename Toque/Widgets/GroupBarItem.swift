@@ -34,9 +34,16 @@ final class GroupBarItem: NSPopoverTouchBarItem, NSTouchBarDelegate, NSGestureRe
         didSet { updateCollapsedRepresentation() }
     }
 
+    /// The preset's "label": what VoiceOver says for the group's button when it shows only an image.
+    var spokenLabel: String? {
+        didSet { (iconButton?.view ?? collapsedRepresentation).setAccessibilityLabel(spokenName) }
+    }
+
+    private var spokenName: String { spokenLabel ?? collapsedRepresentationLabel }
+
     override var collapsedRepresentationLabel: String {
         didSet {
-            iconButton?.view.setAccessibilityLabel(collapsedRepresentationLabel)
+            iconButton?.view.setAccessibilityLabel(spokenName)
             if styleButton != nil, !showsIcon { iconButton?.title = collapsedRepresentationLabel }
         }
     }
@@ -105,7 +112,7 @@ final class GroupBarItem: NSPopoverTouchBarItem, NSTouchBarDelegate, NSGestureRe
             button.image = iconImage ?? IconLibrary.image(named: "folder", fallback: NSImage(named: NSImage.touchBarFolderTemplateName))
             button.setWidth(value: 32)
         }
-        button.view.setAccessibilityLabel(collapsedRepresentationLabel)
+        button.view.setAccessibilityLabel(spokenName)
         collapsedRepresentation = button.view
     }
 

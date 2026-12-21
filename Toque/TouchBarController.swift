@@ -894,6 +894,10 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
                 item.title = value
             }
         }
+        if let label = item.text(.label), !label.isEmpty {
+            (barItem as? CustomButtonTouchBarItem)?.spokenLabel = label
+            (barItem as? GroupBarItem)?.spokenLabel = label
+        }
         ItemStyle(definition: item, theme: theme).apply(to: barItem)
         return barItem
     }

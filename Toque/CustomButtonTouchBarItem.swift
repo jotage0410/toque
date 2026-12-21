@@ -190,8 +190,13 @@ class CustomButtonTouchBarItem: NSCustomTouchBarItem, NSGestureRecognizerDelegat
         didSet {
             if TouchBarMotion.palco, role == "mudo" { watchMac() }
             // The palco draws some of these as a symbol of its own, with no words and no named icon.
-            if let name = role.flatMap(Self.spokenName) { button?.setAccessibilityLabel(name) }
+            if spokenLabel == nil, let name = role.flatMap(Self.spokenName) { button?.setAccessibilityLabel(name) }
         }
+    }
+
+    /// The preset's "label": what VoiceOver says for this button, above all one drawn only with an image.
+    var spokenLabel: String? {
+        didSet { if let spokenLabel { button?.setAccessibilityLabel(spokenLabel) } }
     }
 
     /// What VoiceOver says for a button the bar knows by its role.

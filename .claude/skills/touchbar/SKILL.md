@@ -105,7 +105,8 @@ Back up a theme file the same way before you change one that is already there.
   least 200 pt and stretches to fill whatever is left in the middle. Buttons for different apps never show
   together, so count the widest app's set plus what is always there.
 - Icons are SF Symbols (`"image": {"systemName": "…"}`) or a file (`"image": {"filePath": "~/x.png"}`).
-  A name that does not exist draws no icon, so check the capture.
+  A name that does not exist draws no icon, so check the capture. A button or group that shows only an
+  image file and no title needs a `"label"` ("Weather"), the name VoiceOver reads for it.
 - **One action on the item itself:** `"action"` with its keys, run by a tap. `keyCombo` takes `keycode` and
   `modifiers` (`command`, `shift`, `option`, `control`); `keyPress` takes a `keycode` alone; also `openUrl`
   (`url`), `shellScript` (`executablePath`, `shellArguments`), `appleScript` and `shortcut` (the name of a

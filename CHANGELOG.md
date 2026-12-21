@@ -35,6 +35,8 @@ All notable changes to Toque are written here. The format follows
 - The README and the site show the real bar a fresh Claude made from one sentence.
 - On a Mac without a Touch Bar, the skill captures only the on-screen bar's window, not the whole screen.
 - A cat in `examples/characters/cat.json`, ready to use.
+- `"label"` names an item for VoiceOver: a button or a group that shows only your own image is read by that
+  name instead of as an unnamed button.
 - A README in Simplified Chinese (`README.zh-CN.md`).
 - How to add a bar for another app in `CONTRIBUTING.md`, with a *Bar for an app* request form.
 - Links to the Discussions: show your bar in Show and tell, ask in Q&A.

@@ -699,6 +699,13 @@ by using background with color "#000000" and bordered == false you can create bu
   "title": "hello"
 ```
 
+- `label` is what VoiceOver says for the item. Buttons with text and Toque's own icons already have a name;
+  give one to a button or a group that shows only your own image, so it is not read as an unnamed button.
+
+```json
+  "label": "Weather"
+```
+
 - `image` specify button icon
 
 ```js
