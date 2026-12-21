@@ -20,8 +20,20 @@ struct GenericKeyPress: KeyPress {
 struct GenericKeyCombo {
     var keyCode: CGKeyCode
     var modifiers: [String]
+    /// The character the shortcut is written with ("[" in ⌘[), when it was found by character.
+    var character: String?
+
+    init(keyCode: CGKeyCode, modifiers: [String], character: String? = nil) {
+        self.keyCode = keyCode
+        self.modifiers = modifiers
+        self.character = character
+    }
+
+    /// Set by tests to collect the shortcuts instead of pressing them in the front app.
+    static var recorder: ((GenericKeyCombo) -> Void)?
 
     func send() {
+        if let recorder = Self.recorder { return recorder(self) }
         let source = CGEventSource(stateID: .hidSystemState)
         let flags = modifiers.reduce(CGEventFlags()) { result, modifier in
             switch modifier.lowercased() {

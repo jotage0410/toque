@@ -60,7 +60,17 @@ enum KeyLayout {
             log.info("no key types \(character, privacy: .public)")
             return
         }
-        GenericKeyCombo(keyCode: code, modifiers: modifiers).send()
+        GenericKeyCombo(keyCode: code, modifiers: modifiers, character: wanted).send()
+    }
+
+    /// What the key types without modifiers on the current layout, for checking a shortcut found by character.
+    static func character(typedBy code: CGKeyCode) -> String? {
+        guard let source = TISCopyCurrentKeyboardLayoutInputSource()?.takeRetainedValue(),
+              let property = TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData) else { return nil }
+        let data = Unmanaged<CFData>.fromOpaque(property).takeUnretainedValue() as Data
+        return data.withUnsafeBytes { raw in
+            raw.bindMemory(to: UCKeyboardLayout.self).baseAddress.flatMap { typed(by: code, in: $0) }
+        }
     }
 
     /// Where each character is on a US keyboard, and the keys that type no character.

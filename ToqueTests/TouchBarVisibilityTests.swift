@@ -344,6 +344,47 @@ final class TouchBarVisibilityTests: XCTestCase {
         XCTAssertEqual(KeyLayout.usKeyCodes["delete"], 51, "the Delete key in Photos, which asks first")
     }
 
+    /// Taps every button of every app bar through the closure a real tap runs, with the keys collected
+    /// instead of pressed: each sends one shortcut, on a key that types its character on this Mac's layout
+    /// (US on CI, ABNT2 on a Brazilian Mac), and no two buttons of a bar send the same one.
+    func testEveryAppBarButtonSendsItsOwnShortcutOnThisLayout() {
+        var sent: [GenericKeyCombo] = []
+        GenericKeyCombo.recorder = { sent.append($0) }
+        defer { GenericKeyCombo.recorder = nil }
+        let named: Set<String> = ["return", "tab", "space", "delete", "esc", "left", "right", "up", "down"]
+        var count = 0
+        for bar in AppBars.all {
+            var seen: [String: Int] = [:]
+            for (index, item) in bar.items().enumerated() {
+                let taps = item.actions.compactMap { action -> (() -> Void)? in
+                    if case let .custom(closure) = action.value, action.trigger == .singleTap { return closure }
+                    return nil
+                }
+                guard let tap = taps.first else {
+                    if case .browserTabs = item.type { continue }
+                    XCTFail("\(bar.name) #\(index) has no tap"); continue
+                }
+                sent.removeAll()
+                tap()
+                count += 1
+                XCTAssertEqual(sent.count, 1, "\(bar.name) #\(index) sends one shortcut")
+                guard let combo = sent.first else { continue }
+                XCTAssertTrue(combo.modifiers.allSatisfy { ["command", "shift", "option", "control"].contains($0) }, "\(bar.name) #\(index)")
+                if let character = combo.character, !named.contains(character), character.count == 1 {
+                    let typed = KeyLayout.character(typedBy: combo.keyCode)
+                    // A dead key (` on ABNT2) types nothing alone: then the US key is pressed.
+                    if let typed, typed != character {
+                        XCTAssertNil(KeyLayout.keyCode(for: character), "\(bar.name) #\(index): \(character) has a key of its own")
+                    }
+                }
+                let key = "\(combo.modifiers.sorted())\(combo.keyCode)"
+                if let other = seen[key] { XCTFail("\(bar.name): #\(other) and #\(index) send the same shortcut") }
+                seen[key] = index
+            }
+        }
+        XCTAssertGreaterThan(count, 80, "every app bar button was tapped")
+    }
+
     func testOnlyABurstOfKeysMeansTyping() {
         XCTAssertFalse(TypingWatcher.burstMeansTyping(keysInLastSecond: 1), "a shortcut")
         XCTAssertFalse(TypingWatcher.burstMeansTyping(keysInLastSecond: 2))

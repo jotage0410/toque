@@ -38,6 +38,8 @@ All notable changes to Toque are written here. The format follows
 - `"label"` names an item for VoiceOver: a button or a group that shows only your own image is read by that
   name instead of as an unnamed button.
 - A README in Simplified Chinese (`README.zh-CN.md`).
+- A test taps every button of every app bar, with the keys collected instead of pressed: each sends one
+  shortcut, on the key that types its character on the Mac's layout, and no two buttons of a bar send the same.
 - How to add a bar for another app in `CONTRIBUTING.md`, with a *Bar for an app* request form.
 - Links to the Discussions: show your bar in Show and tell, ask in Q&A.
 
