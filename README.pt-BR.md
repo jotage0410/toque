@@ -27,7 +27,8 @@
   <a href="docs/integrations.md">Integrações</a> ·
   <a href="docs/widgets.md">Widgets</a> ·
   <a href="ROADMAP.md">Planos</a> ·
-  <a href="README.md">English</a>
+  <a href="README.md">English</a> ·
+  <a href="README.zh-CN.md">简体中文</a>
 </p>
 
 <p align="center">
