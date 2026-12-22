@@ -110,8 +110,8 @@ for each app.**
 - [ ] Preset packages with a security review on import
 - [x] The bar on screen: the real bar in a panel above the Dock, clicks as taps (first version in 0.1.0;
       next: per-display placement and a pixel-exact Touch Bar frame for captures)
-- [ ] Public JSON Schema and a command line tool: `migrate`, `apply`, `capture`, `theme lint` (`toque check`, which
-      validates a bar, is done)
+- [ ] Public JSON Schema and a command line tool: `migrate`, `apply`, `capture` (`toque check`, which validates
+      bars, themes and characters, is done)
 - [ ] Two more built-in themes made only with data, to prove the vocabulary
 
 Done when:

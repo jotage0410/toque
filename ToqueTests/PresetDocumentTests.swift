@@ -741,6 +741,51 @@ final class PresetCheckTests: XCTestCase {
         XCTAssertEqual(found.dropFirst().first, "item 2, button 2 (nxt): there is no such type. Did you mean \"next\"?")
     }
 
+    private func examples(_ folder: String) throws -> [URL] {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("examples/" + folder)
+        return try FileManager.default.contentsOfDirectory(at: url, includingPropertiesForKeys: nil).filter { $0.pathExtension == "json" }
+    }
+
+    func testEveryThemeAndCharacterOfTheRepositoryIsClean() throws {
+        for (folder, atLeast) in [("themes", 20), ("characters", 1)] {
+            let files = try examples(folder)
+            XCTAssertGreaterThanOrEqual(files.count, atLeast)
+            for file in files {
+                // The Mac that runs the tests may not have every font.
+                let found = PresetCheck.check(try Data(contentsOf: file)).problems.filter { !$0.contains("no font") }
+                XCTAssertEqual(found, [], file.lastPathComponent)
+            }
+        }
+        for (name, text) in ThemeLibrary.factory {
+            XCTAssertEqual(PresetCheck.check(Data(text.utf8)).problems.filter { !$0.contains("no font") }, [], name)
+        }
+    }
+
+    func testAThemesKeysAndValues() {
+        XCTAssertEqual(problems(##"{"textColour": "#fff"}"##), ["there is no key \"textColour\". Did you mean \"textColor\"?"])
+        XCTAssertEqual(problems(#"{"material": "liquidglas"}"#).first?.contains("Did you mean \"liquidGlass\"?"), true)
+        XCTAssertEqual(problems(#"{"cornerRadius": 40}"#), ["\"cornerRadius\" goes from 0 to 15, not 40"])
+        XCTAssertEqual(problems(#"{"cornerRadius": "8"}"#), ["\"cornerRadius\" is a number, without quotes"])
+        XCTAssertEqual(problems(##"{"buttonGradient": ["#fff", "blue"]}"##), ["\"buttonGradient\" is not a colour like #FF8800: blue"])
+        XCTAssertEqual(problems(#"{"effect": "rainbow"}"#).count, 1)
+        XCTAssertEqual(problems(#"{"effect": {"type": "wave", "sped": 2}}"#), ["there is no key \"effect.sped\". Did you mean \"speed\"?"])
+        XCTAssertEqual(problems(#"{"font": "No Such Typeface 9"}"#).first?.contains("no font"), true)
+        XCTAssertEqual(problems(##"{"_note": "mine", "effect": "wave", "font": "system", "textColor": "#fff", "shadow": 1}"##), [])
+        XCTAssertEqual(problems(##"[{"type": "theme", "use": "midnight", "width": 10, "textColour": "#fff"}]"##),
+                       ["item 1 (theme): there is no key \"textColour\". Did you mean \"textColor\"?"])
+    }
+
+    func testACharacter() {
+        XCTAssertEqual(problems(#"{"parts": {"body": "M0 0A5 5 0 0 1 10 10"}}"#),
+                       ["\"parts.body\" uses A; a path is drawn with M L H V C S Q Z only"])
+        XCTAssertEqual(problems(#"{"parts": {"boddy": "M0 0L9 9"}}"#), ["there is no key \"parts.boddy\". Did you mean \"body\"?"])
+        XCTAssertEqual(problems(#"{"parts": {"eye": [{"ellipse": [1, 2, 3]}]}}"#).count, 1)
+        XCTAssertEqual(problems(#"{"parts": {"body": ""}, "pivots": {"arm": [1]}, "colors": {"body": "blue"}}"#).count, 3)
+        XCTAssertEqual(problems(##"{"colors": {"body": "#fff"}}"##).count, 1)
+        XCTAssertEqual(problems(##"{"parts": {"body": {"rect": [1, 2, 3, 4]}}, "colors": {"sound": ["#fff", "#000"]}}"##), [])
+    }
+
     func testTheFileItself() {
         XCTAssertTrue(problems("[ { \"type\": \"play\" ").first?.isEmpty == false)
         XCTAssertEqual(problems("3").count, 1)

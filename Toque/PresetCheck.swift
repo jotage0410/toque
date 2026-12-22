@@ -42,9 +42,10 @@ enum PresetCheck {
         case let .array(items):
             let problems = items.enumerated().flatMap { check($1, at: "item \($0 + 1)", themeExists: themeExists) }
             return Result(problems: problems, summary: items.count == 1 ? "1 item" : "\(items.count) items")
-        case .object:
-            // A theme or a character. Their keys are not checked here.
-            return Result(summary: "valid JSON; only the items of a bar are checked in detail")
+        case let .object(object):
+            let isCharacter = !Set(object.keys).isDisjoint(with: ["parts", "pivots", "colors"])
+            return Result(problems: isCharacter ? characterProblems(object) : themeProblems(object),
+                          summary: isCharacter ? "a character" : "a theme")
         default:
             return Result(problems: ["a bar is a list of items between [ and ]"])
         }
@@ -71,7 +72,14 @@ enum PresetCheck {
         if type == "theme", let name = item["use"]?.stringValue, !themeExists(name) {
             problems.append("there is no theme \"\(name)\", built in or in themes/\(suggestion(for: name, in: ThemeLibrary.all.map(\.name)))")
         }
-        problems += imageProblems(item) + colourProblems(item)
+        if type == "theme" {
+            // Colours and all: a theme item takes the keys of a theme file, and a few of any item's.
+            let ofAnyItem = ["type", "use", "align", "width", "bordered", "title", "matchAppId"]
+            problems += themeProblems(JSONObject(item.entries.filter { !ofAnyItem.contains($0.key) }))
+        } else {
+            problems += colourProblems(item)
+        }
+        problems += imageProblems(item)
         if let pattern = item["matchAppId"]?.stringValue, (try? NSRegularExpression(pattern: pattern)) == nil {
             problems.append("\"matchAppId\" is not a valid regular expression: \(pattern)")
         }
@@ -127,12 +135,15 @@ enum PresetCheck {
 
     private static func colourProblems(_ item: JSONObject) -> [String] {
         colourKeys.compactMap { key in
-            guard let text = item[key]?.stringValue else { return nil }
-            // `hexColor` reads any six letters, so "yellow" is black on the bar.
-            let digits = text.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
-            guard text.hexColor == nil || !digits.allSatisfy(\.isHexDigit) else { return nil }
-            return "\"\(key)\" is not a colour like #FF8800: \(text)"
+            item[key].flatMap { colourProblem($0, key: key) }
         }
+    }
+
+    /// Stricter than the bar, which reads any six letters as a colour: "yellow" is black there.
+    private static func colourProblem(_ value: JSONValue, key: String) -> String? {
+        if case .null = value { return nil }
+        guard let text = value.stringValue else { return "\"\(key)\" is a colour between quotes, like \"#FF8800\"" }
+        return text.strictHexColor == nil ? "\"\(key)\" is not a colour like #FF8800: \(text)" : nil
     }
 
     /// ". Did you mean "weather"?" when a name is one or two letters away.
@@ -156,5 +167,127 @@ enum PresetCheck {
             }
         }
         return row[target.count]
+    }
+}
+
+// MARK: - Theme files
+
+extension PresetCheck {
+    /// The schema that editors use (themes/theme.schema.json), so a key it gains is known here too.
+    private static let schema = (try? JSONSerialization.jsonObject(with: Data(ThemeLibrary.schema.utf8))) as? [String: Any] ?? [:]
+
+    static func themeProblems(_ theme: JSONObject) -> [String] {
+        var problems = objectProblems(theme, rules: schema, inside: "")
+        if let font = theme["font"]?.stringValue, !font.isEmpty, ThemeFont.font(font, size: 14, weight: 400) == nil {
+            problems.append("this Mac has no font \"\(font)\", and there is no such file")
+        }
+        return problems
+    }
+
+    private static func objectProblems(_ object: JSONObject, rules: [String: Any], inside parent: String) -> [String] {
+        let known = rules["properties"] as? [String: Any] ?? [:]
+        return object.entries.flatMap { entry -> [String] in
+            guard let rule = known[entry.key] as? [String: Any] else {
+                return isNote(entry.key) ? [] : [unknownKey(entry.key, among: known.keys.sorted(), inside: parent)]
+            }
+            return valueProblems(entry.value, rule: rule, key: parent + entry.key)
+        }
+    }
+
+    private static func valueProblems(_ value: JSONValue, rule: [String: Any], key: String) -> [String] {
+        if case .null = value { return [] }
+        if let reference = rule["$ref"] as? String {
+            let name = reference.split(separator: "/").last.map(String.init) ?? ""
+            if name == "color" { return colourProblem(value, key: key).map { [$0] } ?? [] }
+            let definitions = schema["definitions"] as? [String: Any]
+            return valueProblems(value, rule: definitions?[name] as? [String: Any] ?? [:], key: key)
+        }
+        if let forms = rule["oneOf"] as? [[String: Any]] {
+            // "effect" is a name or an object: the form that looks like the value is the one that was meant.
+            let isObject = value.objectValue != nil
+            return forms.first { ($0["type"] as? String == "object") == isObject }.map { valueProblems(value, rule: $0, key: key) } ?? []
+        }
+        if let names = rule["enum"] as? [String] {
+            if let text = value.stringValue, names.contains(text) { return [] }
+            let given = value.stringValue.map { ", not \"\($0)\"" + suggestion(for: $0, in: names) } ?? ""
+            return ["\"\(key)\" is one of \(names.joined(separator: ", "))\(given)"]
+        }
+        switch rule["type"] as? String {
+        case "number":
+            guard let number = value.doubleValue else { return ["\"\(key)\" is a number, without quotes"] }
+            let low = (rule["minimum"] as? NSNumber)?.doubleValue ?? -.infinity
+            let high = (rule["maximum"] as? NSNumber)?.doubleValue ?? .infinity
+            return low ... high ~= number ? [] : [String(format: "\"%@\" goes from %g to %g, not %g", key, low, high, number)]
+        case "array":
+            guard let list = value.arrayValue, !list.isEmpty else { return ["\"\(key)\" is a list between [ and ]"] }
+            let each = rule["items"] as? [String: Any] ?? [:]
+            return list.flatMap { valueProblems($0, rule: each, key: key) }
+        case "object":
+            return value.objectValue.map { objectProblems($0, rules: rule, inside: key + ".") } ?? []
+        case "string":
+            return value.stringValue == nil ? ["\"\(key)\" is a text between quotes"] : []
+        default:
+            return []
+        }
+    }
+
+    private static func unknownKey(_ key: String, among known: [String], inside parent: String) -> String {
+        "there is no key \"\(parent)\(key)\"\(suggestion(for: key, in: known))"
+    }
+
+    /// A remark left in the file on purpose: "_note", "//", "comment", "$schema".
+    private static func isNote(_ key: String) -> Bool {
+        key.hasPrefix("_") || key.hasPrefix("/") || key.hasPrefix("$") || key.lowercased().hasPrefix("comment")
+    }
+}
+
+// MARK: - Characters
+
+extension PresetCheck {
+    private static let parts = ["body", "bodyShadow", "detail", "eye", "eyeClosed", "eyeStar", "mouth", "mouthOpen",
+                                "backLeg", "frontLeg", "backShoe", "frontShoe", "arm", "tail", "sound",
+                                "prop", "propShadow", "propMouth"]
+    private static let pivots = ["whole", "frontLeg", "backLeg", "arm", "prop", "eye", "mouthOpen", "sound"]
+    private static let characterColours = ["outline", "face", "body", "shoes", "eyeStar", "sound"]
+
+    static func characterProblems(_ character: JSONObject) -> [String] {
+        guard let drawn = character["parts"]?.objectValue else { return ["a character has its drawing in \"parts\": { … }"] }
+        var problems = drawn.entries.flatMap { part -> [String] in
+            guard parts.contains(part.key) else {
+                return isNote(part.key) ? [] : [unknownKey(part.key, among: parts, inside: "parts.")]
+            }
+            return shapeProblems(part.value, key: "parts." + part.key)
+        }
+        for pivot in character["pivots"]?.objectValue?.entries ?? [] where !isNote(pivot.key) {
+            if !pivots.contains(pivot.key) {
+                problems.append(unknownKey(pivot.key, among: pivots, inside: "pivots."))
+            } else if pivot.value.arrayValue?.compactMap(\.doubleValue).count != 2 {
+                problems.append("\"pivots.\(pivot.key)\" is a point, like [100, 190]")
+            }
+        }
+        for colour in character["colors"]?.objectValue?.entries ?? [] where !isNote(colour.key) {
+            if !characterColours.contains(colour.key) {
+                problems.append(unknownKey(colour.key, among: characterColours, inside: "colors."))
+            } else {
+                problems += (colour.value.arrayValue ?? [colour.value]).compactMap { colourProblem($0, key: "colors." + colour.key) }
+            }
+        }
+        return problems
+    }
+
+    private static func shapeProblems(_ value: JSONValue, key: String) -> [String] {
+        if let path = value.stringValue {
+            // Anything else, an arc (A) or a T, is skipped by the bar and leaves the drawing broken.
+            let others = Set(path.filter { $0.isLetter && !"MLHVCSQZE".contains($0.uppercased()) }).map(String.init).sorted()
+            if !others.isEmpty {
+                return ["\"\(key)\" uses \(others.joined(separator: ", ")); a path is drawn with M L H V C S Q Z only"]
+            }
+            return SVGPath.path(path).isEmpty ? ["\"\(key)\" draws nothing"] : []
+        }
+        if let list = value.arrayValue { return list.flatMap { shapeProblems($0, key: key) } }
+        let ellipse = value.objectValue?["ellipse"]?.arrayValue?.compactMap(\.doubleValue).count
+        let rect = value.objectValue?["rect"]?.arrayValue?.compactMap(\.doubleValue).count
+        if ellipse == 4 || rect == 4 || rect == 5 { return [] }
+        return ["\"\(key)\" is a path between quotes, {\"ellipse\": [x, y, w, h]} or {\"rect\": [x, y, w, h, radius]}"]
     }
 }

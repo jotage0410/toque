@@ -191,9 +191,10 @@ screencapture -b -x "$TMPDIR/toque-bar.png"
 ```
 
 `check` lists every mistake at once, with the line for a typing one: a type, theme, icon, colour or action
-that does not exist, a missing key, a bad `matchAppId`. The bar leaves most of those out without a word, so fix
-all of them before you apply. Of a theme or a character it reads only the JSON. If it answers `commands: …`,
-Toque is 0.2.0 or older: use `plutil -p <file>`, which finds only the typing mistakes.
+that does not exist, a missing key, a bad `matchAppId`; in a theme, a key, option or number out of range; in a
+character, a part that does not exist or a path command the bar cannot draw (an arc). The bar leaves most of
+those out without a word, so fix all of them before you apply. If it answers `commands: …`, Toque is 0.2.0 or
+older: use `plutil -p <file>`, which finds only the typing mistakes.
 
 `toque://reload` is the way to apply; saving the file alone is not always seen. Read
 `$TMPDIR/toque-bar.png` (2008 × 60 pixels: the whole Touch Bar at 2×) and check it the way the person

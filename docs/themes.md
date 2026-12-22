@@ -20,7 +20,9 @@ using to a new file and opens it. *From Preset* goes back to the theme written i
 
 ## Every key
 
-All keys are optional: what you leave out comes from the system look.
+All keys are optional: what you leave out comes from the system look. A key or a value that does not exist is
+left out too, without a word: `toque check ~/Library/Application\ Support/Toque/themes/yours.json` lists them
+([the `toque` command](integrations.md#the-toque-command)).
 
 | Key | Type | What it does |
 | --- | --- | --- |

@@ -6,10 +6,10 @@ All notable changes to Toque are written here. The format follows
 ## [Unreleased]
 
 ### Added
-- `toque check [file]` lists every mistake in a bar at once: the line of a typing one, and the types, themes,
-  icons, colours and actions that do not exist, which the bar leaves out without a word, with the closest name
-  that does. It answers in the Terminal, without opening Toque again; the Claude Code skill runs it before
-  applying a bar.
+- `toque check [file]` lists every mistake in a bar, a theme or a character at once: the line of a typing one,
+  and the types, themes, icons, colours, actions and keys that do not exist, which the bar leaves out without a
+  word, with the closest name that does. It answers in the Terminal, without opening Toque again; the Claude Code
+  skill runs it before applying a bar.
 
 ### Changed
 - A mistake in `items.json` shows on the bar with its line and column, as in *items.json: Unexpected “"” at

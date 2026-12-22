@@ -66,7 +66,7 @@ toque set <id> [title] [--icon NAME] [--color #RRGGBB] [--background #RRGGBB]
 toque clear <id>
 toque toast <text> [--seconds N]
 toque theme <name|preset>
-toque check [file]           (every mistake in items.json, or in another file)
+toque check [file]           (every mistake in items.json, or in another bar, theme or character file)
 toque reload
 toque bar [on|off|toggle]    (the bar on screen; toggle when left out)
 toque ask <prompt> [--input clipboard|selection|none] [--output bar|clipboard] [--model haiku]
