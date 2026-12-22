@@ -371,3 +371,20 @@ final class DockFilterTests: XCTestCase {
         XCTAssertTrue(AppScrubberTouchBarItem.shows("Café 🎵 Player", filter: player))
     }
 }
+
+/// Builds from the source said 0.29.1, inherited from MTMR: only the release workflow wrote the version.
+final class AppVersionTests: XCTestCase {
+    func testABuildFromTheSourceSaysTheNewestVersionOfTheChangelog() throws {
+        let info = try XCTUnwrap(Bundle.main.infoDictionary)
+        let version = try XCTUnwrap(info["CFBundleShortVersionString"] as? String)
+        let build = try XCTUnwrap(info["CFBundleVersion"] as? String)
+        XCTAssertGreaterThanOrEqual(try XCTUnwrap(Int(build), "not a number: \(build)"), 1000)
+        try XCTSkipIf(version == "0.0.0-dev", "built straight with Xcode, not with ./build.sh")
+
+        let changelog = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("CHANGELOG.md")
+        let heading = try XCTUnwrap(String(contentsOf: changelog, encoding: .utf8).components(separatedBy: "\n")
+            .first { $0.range(of: "^## \\[[0-9]", options: .regularExpression) != nil })
+        XCTAssertTrue(heading.hasPrefix("## [\(version)]"), "\(version) is not the version of \"\(heading)\"")
+    }
+}

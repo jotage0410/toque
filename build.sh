@@ -35,7 +35,8 @@ debug_build() {
     -derivedDataPath "$DERIVED_DATA" \
     "CODE_SIGN_IDENTITY=${SIGN_IDENTITY:--}" \
     CODE_SIGN_STYLE=Manual \
-    DEVELOPMENT_TEAM=
+    DEVELOPMENT_TEAM= \
+    "${VERSION_SETTINGS[@]}"
   [ -d "$DEBUG_APP" ] || die "no app at $DEBUG_APP"
   echo "$DEBUG_APP"
 }
@@ -57,6 +58,7 @@ run_tests() {
     CODE_SIGN_STYLE=Manual \
     DEVELOPMENT_TEAM= \
     ENABLE_HARDENED_RUNTIME=NO \
+    "${VERSION_SETTINGS[@]}" \
     "$@"
 }
 
@@ -70,7 +72,8 @@ native_release_build() {
     -derivedDataPath "$DERIVED_DATA" \
     "CODE_SIGN_IDENTITY=${SIGN_IDENTITY:--}" \
     CODE_SIGN_STYLE=Manual \
-    DEVELOPMENT_TEAM=
+    DEVELOPMENT_TEAM= \
+    "${VERSION_SETTINGS[@]}"
   local app="$DERIVED_DATA/Build/Products/Release/$APP_NAME.app"
   [ -d "$app" ] || die "no app at $app"
   echo "$app"

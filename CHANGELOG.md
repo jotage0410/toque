@@ -5,6 +5,10 @@ All notable changes to Toque are written here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- A Toque built from the source says its own version in *About Toque*, the newest one in this file, instead of
+  0.29.1, MTMR's when Toque started. A build made straight in Xcode says 0.0.0-dev.
+
 ## [0.2.0] - 2026-12-22
 
 ### Added

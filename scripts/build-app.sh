@@ -41,7 +41,7 @@ case "$SIGNING" in
     ;;
 esac
 
-# Versions come from scripts/set-version.sh. If anything in the build touches CFBundleVersion in the
+# A release's version comes from scripts/set-version.sh, any other build's from common.sh. If anything in the build touches CFBundleVersion in the
 # tracked Info.plist, put it back so the working tree stays clean.
 ORIGINAL_BUILD="$(plist_value "$PLIST" CFBundleVersion)"
 restore_build_number() {
@@ -66,6 +66,7 @@ xcb archive \
   -derivedDataPath "$DERIVED_DATA" \
   ARCHS="arm64 x86_64" \
   ONLY_ACTIVE_ARCH=NO \
+  "${VERSION_SETTINGS[@]}" \
   "${SIGN_SETTINGS[@]}"
 
 if [ "$SIGNING" = "developer-id" ]; then

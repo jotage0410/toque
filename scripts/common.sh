@@ -21,6 +21,13 @@ note() {
   echo "==> $*"
 }
 
+# The version of a build made from the source: the newest one in CHANGELOG.md, and 1000 plus the number of
+# commits as the build number, as in the releases. A copy without Git (a downloaded zip) gets build 1000.
+# In a release scripts/set-version.sh has already written the tag's version into Info.plist, and that wins.
+SOURCE_VERSION="$(awk -F '[][]' '/^## \[[0-9]/ { print $2; exit }' "$ROOT/CHANGELOG.md" 2>/dev/null || true)"
+SOURCE_BUILD=$((1000 + $(git -C "$ROOT" rev-list --count HEAD 2>/dev/null || echo 0)))
+VERSION_SETTINGS=("MARKETING_VERSION=${SOURCE_VERSION:-0.0.0-dev}" "CURRENT_PROJECT_VERSION=$SOURCE_BUILD")
+
 # xcodebuild with readable output: xcbeautify when it is installed (GitHub annotations on CI),
 # otherwise xcodebuild -quiet, which prints only warnings and errors.
 xcb() {

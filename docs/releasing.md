@@ -142,7 +142,8 @@ to it, and only after approval.
    the section is missing or empty.
 2. **Version number.** Nothing to edit: the tag sets `CFBundleShortVersionString`, and the build number
    (`CFBundleVersion`, which Sparkle compares) is 1000 plus the number of commits up to the tag. It grows
-   along `main` and stays above the build numbers inherited from MTMR.
+   along `main` and stays above the build numbers inherited from MTMR. Builds from the source (`./build.sh`)
+   take the newest version in `CHANGELOG.md` and count the commits the same way.
 3. **Commit** on `main` and wait for CI to pass on that commit.
 4. **Tag and push:**
 
