@@ -80,7 +80,7 @@ Take `{ "type": "channel", "id": "deploy", "align": "right", "width": 120 }` in 
 
 1. **Read.** `TouchBarController.reloadPreset(path:)` reads the file. `Data.barItemDefinitions()` parses
    it leniently (comments and trailing commas are fine) and decodes an array of `BarItemDefinition`.
-   A file that does not decode becomes a single "bad preset" button.
+   A file that does not decode becomes a single button with the reason (`BarItemDefinition.problem`).
 2. **Decode.** `BarItemDefinition.init(from:)` looks the `type` up in `SupportedTypesHolder` (aliases that
    expand to a full definition, such as `escape`) or in `ItemType.ItemTypeRaw`, and decodes the type's own
    keys into an `ItemType` case, here `.channel(id:placeholder:)`. Shared keys (`width`, `align`,

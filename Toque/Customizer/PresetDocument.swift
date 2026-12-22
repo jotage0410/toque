@@ -257,7 +257,7 @@ final class PresetDocument: ObservableObject {
         return nil
     }
 
-    private static func describe(_ error: Error) -> String {
+    static func describe(_ error: Error) -> String {
         guard let decoding = error as? DecodingError else { return error.localizedDescription }
         let context: DecodingError.Context
         var prefix = ""

@@ -413,8 +413,9 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
         let definitions = data?.barItemDefinitions()
         generation += 1
         appliedRevision = definitions == nil ? nil : data.map { PresetRevision(url: presetURL, data: $0) }
-        let items = definitions ?? [BarItemDefinition(type: .staticButton(title: "bad preset"), actions: [], action: .none, legacyLongAction: .none, additionalParameters: [:])]
-        createAndUpdatePreset(newJsonItems: items)
+        let reason = data?.presetProblem()
+            ?? NSLocalizedString("The preset could not be loaded", bundle: L10n.bundle, comment: "Preset load error")
+        createAndUpdatePreset(newJsonItems: definitions ?? [.problem(reason, in: (path as NSString).lastPathComponent)])
     }
 
     func loadItemDefinitions(jsonItems: [BarItemDefinition]) {

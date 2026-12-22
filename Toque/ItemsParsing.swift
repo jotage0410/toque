@@ -3,20 +3,52 @@ import Foundation
 
 extension Data {
     /// Returns nil for an unreadable or invalid preset instead of trapping: the caller
-    /// (TouchBarController.reloadPreset) then shows a "bad preset" button. The file watcher reloads
+    /// (TouchBarController.reloadPreset) then shows what is wrong. The file watcher reloads
     /// on every write, so a typo in a hand-edited file or a half-written save used to crash Toque.
     func barItemDefinitions() -> [BarItemDefinition]? {
-        guard let text = utf8string else { return nil }
         do {
-            // JSONValue understands // and /* */ comments and trailing commas without touching string
-            // contents. The former regex stripComments() also cut strings such as "echo a // b", so a
-            // preset the customizer had validated could still load as "bad preset".
-            let strict = try JSONValue.parse(text).serialized()
-            return try JSONDecoder().decode([BarItemDefinition].self, from: Data(strict.utf8))
+            return try decodedPreset()
         } catch {
             NSLog("Toque: cannot parse preset: \(error)")
             return nil
         }
+    }
+
+    /// Why the preset does not load, for people to read, or nil when it does.
+    func presetProblem() -> String? {
+        do {
+            _ = try decodedPreset()
+            return nil
+        } catch {
+            return PresetDocument.describe(error)
+        }
+    }
+
+    private func decodedPreset() throws -> [BarItemDefinition] {
+        guard let text = utf8string else {
+            throw PresetDocumentError.message(NSLocalizedString("The file is not valid UTF-8 text.", bundle: L10n.bundle, comment: "Preset load error"))
+        }
+        // JSONValue understands // and /* */ comments and trailing commas without touching string
+        // contents. The former regex stripComments() also cut strings such as "echo a // b", so a
+        // preset the customizer had validated could still fail to load.
+        let strict = try JSONValue.parse(text).serialized()
+        return try JSONDecoder().decode([BarItemDefinition].self, from: Data(strict.utf8))
+    }
+}
+
+extension BarItemDefinition {
+    /// The longest reason that fits the bar next to the file's name; the Customizer has room for all of it.
+    static let longestProblem = 70
+
+    /// The only button of a preset that does not load: the file and the reason, with the line and column
+    /// when it is a typing mistake. A tap opens the Customizer.
+    static func problem(_ reason: String, in file: String) -> BarItemDefinition {
+        let short = reason.count > longestProblem ? reason.prefix(longestProblem - 1) + "…" : reason
+        let open = Action(trigger: .singleTap, value: .custom(closure: {
+            (NSApp.delegate as? AppDelegate)?.openCustomizer(nil)
+        }))
+        return BarItemDefinition(type: .staticButton(title: "\(file): \(short)"), actions: [open], action: .none,
+                                 legacyLongAction: .none, additionalParameters: [:])
     }
 }
 

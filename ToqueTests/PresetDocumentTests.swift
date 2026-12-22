@@ -633,3 +633,53 @@ final class PresetDocumentTests: XCTestCase {
         }
     }
 }
+
+/// What the bar says when items.json has a mistake; it used to be only "bad preset".
+final class PresetProblemTests: XCTestCase {
+    private func title(of item: BarItemDefinition) throws -> String {
+        guard case let .staticButton(title) = item.type else { throw XCTSkip("not a button") }
+        return title
+    }
+
+    /// The preset of MTMR #468: no comma after "bordered".
+    func testAMissingCommaSaysWhere() throws {
+        let preset = Data("""
+        [
+          {
+            "type": "weather",
+            "bordered": false
+
+            "actions": []
+          }
+        ]
+        """.utf8)
+        XCTAssertNil(preset.barItemDefinitions())
+        let expected = JSONParseError.unexpectedCharacter("\"", line: 6, column: 5).localizedDescription
+        XCTAssertEqual(preset.presetProblem(), expected)
+
+        let item = BarItemDefinition.problem(expected, in: "items.json")
+        XCTAssertEqual(try title(of: item), "items.json: " + expected)
+        XCTAssertEqual(item.actions.count, 1)
+        XCTAssertEqual(item.actions.first?.trigger, .singleTap)
+    }
+
+    func testAPresetThatLoadsHasNoProblem() {
+        XCTAssertNil(Data("[ { \"type\": \"escape\" }, ] // mine".utf8).presetProblem())
+    }
+
+    func testOtherMistakesHaveAReasonToo() {
+        for text in ["", "[", "{}", "[ 1 ]", "[ { \"type\": 3 } ]"] {
+            XCTAssertFalse((Data(text.utf8).presetProblem() ?? "").isEmpty, text)
+        }
+        XCTAssertFalse((Data([0xFF, 0xFE, 0x5B]).presetProblem() ?? "").isEmpty)
+    }
+
+    /// The whole message has to fit the narrowest bar's app region (685 points).
+    func testTheMessageFitsTheBar() throws {
+        let long = String(repeating: "typeMismatch ", count: 30)
+        let button = CustomButtonTouchBarItem(identifier: .init("problem"),
+                                              title: try title(of: .problem(long, in: "items.json")))
+        XCTAssertLessThan(button.view.fittingSize.width, 685)
+        XCTAssertGreaterThan(button.view.fittingSize.width, 100)
+    }
+}

@@ -64,11 +64,12 @@ In `~/Library/Application Support/Toque/`: `items.json` (your bar), `themes/` (y
 built-in examples), `channels/` (values that scripts put on the bar) and `bin/toque` (the command line
 tool). *Open preset* in the menu opens `items.json`; the Customizer edits it visually.
 
-### The bar shows "bad preset".
+### The bar shows `items.json:` and an error (or "bad preset", up to 0.2.0).
 
-`items.json` is not valid. Toque accepts comments and trailing commas, but a missing bracket or quote
-breaks it. Open the Customizer, which validates the file before saving, or check the file in an editor
-with JSON support. Reverting your last change brings the bar back.
+`items.json` is not valid. Toque accepts comments and trailing commas, but a missing comma, bracket or
+quote breaks it. The bar says where: *Unexpected “"” at line 8* usually means that the line before it has no
+comma at the end. Fix it and save, and your bar comes back by itself. A tap on the message opens the
+Customizer, which has a button to edit the file.
 
 ### How do I start over?
 

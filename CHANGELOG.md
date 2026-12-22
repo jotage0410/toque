@@ -5,6 +5,10 @@ All notable changes to Toque are written here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- A mistake in `items.json` shows on the bar with its line and column, as in *items.json: Unexpected “"” at
+  line 8, column 5*, instead of "bad preset". A tap opens the Customizer (the mistake in MTMR #468).
+
 ### Fixed
 - The network item shows what goes through the Mac's network ports. It added up every interface, so a VPN's
   traffic counted twice and traffic that never left the Mac showed as internet (MTMR #218). It also reads the
