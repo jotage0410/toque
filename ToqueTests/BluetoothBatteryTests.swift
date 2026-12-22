@@ -447,3 +447,19 @@ final class ClockTests: XCTestCase {
         XCTAssertEqual(tokyo.title, formatter.string(from: Date()))
     }
 }
+
+/// MTMR #255: with three input sources, a tap only went back and forth between the first two.
+final class InputSourceOrderTests: XCTestCase {
+    func testATapGoesThroughEverySource() {
+        let sources = ["en", "ru", "fr"]
+        var visited = ["en"]
+        for _ in 0..<3 { visited.append(InputSourceBarItem.next(after: visited.last!, in: sources) ?? "nothing") }
+        XCTAssertEqual(visited, ["en", "ru", "fr", "en"])
+    }
+
+    func testOneSourceOrAnUnknownOne() {
+        XCTAssertNil(InputSourceBarItem.next(after: "en", in: ["en"]))
+        XCTAssertNil(InputSourceBarItem.next(after: "en", in: []))
+        XCTAssertEqual(InputSourceBarItem.next(after: "gone", in: ["en", "ru"]), "en")
+    }
+}

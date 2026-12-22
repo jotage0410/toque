@@ -11,6 +11,8 @@ All notable changes to Toque are written here. The format follows
   system's counters itself instead of keeping a `netstat` running.
 - The clock keeps its width as the seconds pass (MTMR #180), and `timeZone` takes names such as
   `America/New_York` on the bar too: only the editor's preview understood them, and the bar showed local time.
+- A tap on the input source item goes through all your keyboard layouts and languages in order; with three or
+  more it only switched between the first two (MTMR #255).
 - `"width"` on an icon group works in every theme: without a theme style the group kept its own 32 points
   (MTMR #350).
 - A Toque built from the source says its own version in *About Toque*, the newest one in this file, instead of

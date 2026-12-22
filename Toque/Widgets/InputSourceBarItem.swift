@@ -55,22 +55,26 @@ class InputSourceBarItem: CustomButtonTouchBarItem {
         }
     }
 
-    @objc private func switchInputSource() {
-        var inputSources: [TISInputSource] = []
+    /// The source after the current one, back to the first at the end. Nil when there is no other one.
+    static func next(after current: String, in sources: [String]) -> String? {
+        guard let index = sources.firstIndex(of: current) else { return sources.first }
+        let next = sources[(index + 1) % sources.count]
+        return next == current ? nil : next
+    }
 
+    @objc private func switchInputSource() {
         let currentSource = TISCopyCurrentKeyboardInputSource().takeRetainedValue()
         let inputSourceNSArray = TISCreateInputSourceList(nil, false).takeRetainedValue() as NSArray
         let elements = inputSourceNSArray as! [TISInputSource]
 
-        inputSources = elements.filter({
+        let inputSources = elements.filter({
             $0.category == TISInputSource.Category.keyboardInputSource && $0.isSelectable
         })
 
-        for item in inputSources {
-            if item.id != currentSource.id {
-                TISSelectInputSource(item)
-                break
-            }
+        // It used to take the first source other than the current one, so a third one was never reached.
+        let next = Self.next(after: currentSource.id, in: inputSources.map(\.id))
+        if let source = inputSources.first(where: { $0.id == next }) {
+            TISSelectInputSource(source)
         }
     }
 
