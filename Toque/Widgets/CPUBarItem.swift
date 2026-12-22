@@ -22,13 +22,7 @@ class CPUBarItem: CustomButtonTouchBarItem {
         }
         showLoadingPlaceholder()
         
-        // Set default action
-        if actions.filter({ $0.trigger == .singleTap }).isEmpty {
-            actions.append(ItemAction(
-                trigger: .singleTap,
-                { [weak self] in self?.defaultTapAction() }
-            ))
-        }
+        defaultTap = { [weak self] in self?.defaultTapAction() }
         
         refreshAndSchedule()
     }

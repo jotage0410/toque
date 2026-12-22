@@ -297,17 +297,20 @@ A group can also be closed with this button:
 
 #### `weather`
 
-> Provider: https://openweathermap.org \
-> Note: Register at https://openweathermap.org to get your API key \
-> Note: Wait for 20 minutes or so for Openweathermap to activate your API key.\
-> Note: allow Toque in **System Settings → Privacy & Security → Location Services**
+> Weather data by [Open-Meteo.com](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)),
+> which needs no key. With an `api_key` of [OpenWeather](https://openweathermap.org) it comes from there; a new
+> key takes a while to start working. \
+> Note: allow Toque in **System Settings → Privacy & Security → Location Services**. Your place goes to the
+> provider rounded to about a kilometre.
+
+A tap opens the provider's site, unless the item has a tap of its own.
 
 ```js
   "type": "weather",
   "refreshInterval": 600, // in seconds
   "units": "metric", // or imperial
   "icon_type": "text", // or images; both show the outline weather icons, this only picks the fallback (text glyph or emoji)
-  "api_key": "" // you can get the key on openweather
+  "api_key": "" // optional: an OpenWeather key
 ```
 
 #### `yandexWeather` (experimental)
@@ -359,7 +362,7 @@ A group can also be closed with this button:
 {
   "type": "pomodoro",
   "workTime": 1200, // set time work in seconds. Default 1500 (25 min)
-  "restTime": 600 // set time rest in seconds. Default 300 (5 min)
+  "restTime": 300 // set time rest in seconds. Default 600 (10 min)
 },
 ```
 

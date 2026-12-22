@@ -257,7 +257,7 @@
 "Currency Rate" = "汇率";
 "Shows an exchange rate (Coinbase)." = "显示汇率（Coinbase）。";
 "Weather" = "天气";
-"Shows the local weather (OpenWeatherMap)." = "显示本地天气（OpenWeatherMap）。";
+"Shows the local weather. No key needed: the data is from Open-Meteo.com." = "显示本地天气，无需密钥：数据来自 Open-Meteo.com。";
 "Yandex Weather" = "Yandex 天气";
 "Experimental: weather from Yandex; tap opens the forecast." = "实验性：来自 Yandex 的天气；轻点打开天气预报。";
 "Dock" = "Dock";
@@ -319,7 +319,7 @@
 "Temperature units." = "温度单位。";
 "Icons" = "图标";
 "API key" = "API 密钥";
-"Your OpenWeatherMap key; leave empty to use the built-in one." = "你的 OpenWeatherMap 密钥；留空则使用内置密钥。";
+"Optional: with your OpenWeatherMap key, the weather comes from there." = "可选：填入你的 OpenWeatherMap 密钥后，天气将来自该服务。";
 "Filter" = "过滤";
 "Regular expression; only matching app names are shown." = "正则表达式；仅显示名称匹配的应用。";
 "Auto resize" = "自动调整大小";
@@ -525,6 +525,8 @@
 "Claude did not answer" = "Claude 没有回应";
 "install Claude Code (claude)" = "请安装 Claude Code (claude)";
 "no claude" = "没有 claude";
+"location is off" = "定位已关闭";
+"wrong API key" = "API 密钥错误";
 "failed" = "失败";
 
 /* Typing bar (TypingBarItems.swift) */

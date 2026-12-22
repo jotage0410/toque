@@ -199,12 +199,12 @@ enum ItemCatalog {
         ),
         ItemTypeInfo(
             type: "weather", displayName: "Weather", category: .widgets, symbolName: "cloud.sun",
-            summary: "Shows the local weather (OpenWeatherMap).",
+            summary: "Shows the local weather. No key needed: the data is from Open-Meteo.com.",
             fields: [
                 refresh(1800),
                 choice("units", "Units", ["metric", "imperial"], "Temperature units.", "metric"),
                 choice("icon_type", "Icons", ["text", "images"], "Fallback if an outline icon is missing: text glyph or emoji.", "text"),
-                text("api_key", "API key", nil, "Your OpenWeatherMap key; leave empty to use the built-in one.", nil),
+                text("api_key", "API key", nil, "Optional: with your OpenWeatherMap key, the weather comes from there.", nil),
             ],
             supportsActions: true, defaultJSON: obj("weather")
         ),

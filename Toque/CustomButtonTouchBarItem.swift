@@ -31,6 +31,9 @@ class CustomButtonTouchBarItem: NSCustomTouchBarItem, NSGestureRecognizerDelegat
         }
     }
     
+    /// What a tap does when the preset gives the item no tap of its own.
+    var defaultTap: (() -> Void)?
+
     var actions: [ItemAction] = [] {
         didSet {
             multiClick.isDoubleClickEnabled = actions.filter({ $0.trigger == .doubleTap }).count > 0
@@ -565,6 +568,7 @@ class CustomButtonTouchBarItem: NSCustomTouchBarItem, NSGestureRecognizerDelegat
     
     func callActions(for trigger: Action.Trigger) {
         let itemActions = self.actions.filter { $0.trigger == trigger }
+        if itemActions.isEmpty, trigger == .singleTap { defaultTap?() }
         for itemAction in itemActions {
             itemAction.closure?()
         }

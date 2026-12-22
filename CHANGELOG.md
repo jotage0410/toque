@@ -10,7 +10,8 @@ All notable changes to Toque are written here. The format follows
   and the types, themes, icons, colours, actions and keys that do not exist, which the bar leaves out without a
   word, with the closest name that does. It answers in the Terminal, without opening Toque again; the Claude Code
   skill runs it before applying a bar.
-
+- The weather works without a key: it comes from [Open-Meteo](https://open-meteo.com). With an `api_key` it still
+  comes from OpenWeather. Your place is sent rounded to about a kilometre.
 - Two example scripts for a `shellScriptTitledButton`: `obs-status.sh` (OBS live, recording or just open, from
   its own log) and `internet.sh` (how good the connection is).
 
@@ -26,6 +27,12 @@ All notable changes to Toque are written here. The format follows
   `America/New_York` on the bar too: only the editor's preview understood them, and the bar showed local time.
 - A tap on the input source item goes through all your keyboard layouts and languages in order; with three or
   more it only switched between the first two (MTMR #255).
+- The weather item no longer stays an hourglass for ever: without a key it did, and the editor said an empty key
+  used a built-in one. It now says when the key is wrong or the location is off, and starts by itself once you
+  allow it (MTMR #438). It also locates the Mac once per update instead of all the time.
+- With no internet yet, right after login or waking, the weather and currency items try again in 30 seconds; it
+  was their whole interval, half an hour or ten minutes. A currency code that does not exist shows as `DOLAR?`.
+- A tap you give the CPU or Yandex weather item replaces their own: both ran, so Activity Monitor opened too.
 - A slow script button no longer holds back the others: they ran one at a time, so one that hung stopped every
   script button and swipe until its own interval was over.
 - A button for "every app but Excel" (`^(?!…)`), or one that shows only while typing, no longer turns off the

@@ -284,6 +284,60 @@ final class WidgetInputTests: XCTestCase {
         XCTAssertNotNil(WeatherBarItem.weatherURL(latitude: -12.97, longitude: -38.5, units: "metric ", key: "a b"))
     }
 
+    /// The editor said an empty key used a built-in one, which does not exist: the hourglass stayed for ever.
+    func testWeatherWithoutAKeyComesFromOpenMeteo() throws {
+        let url = try XCTUnwrap(WeatherBarItem.weatherURL(latitude: -12.970123, longitude: -38.454561, units: "metric", key: "")).absoluteString
+        XCTAssertTrue(url.hasPrefix("https://api.open-meteo.com/v1/forecast?latitude=-12.97&longitude=-38.45&"), url)
+        XCTAssertTrue(url.hasSuffix("temperature_unit=celsius"), url)
+        XCTAssertTrue(try XCTUnwrap(WeatherBarItem.weatherURL(latitude: 1, longitude: 2, units: "imperial", key: " ")).absoluteString
+            .hasSuffix("temperature_unit=fahrenheit"))
+        XCTAssertEqual(WeatherBarItem.weatherURL(latitude: 1, longitude: 2, units: "metric", key: "abc")?.host, "api.openweathermap.org")
+
+        let answer = #"{"latitude":-12.9,"current_units":{"temperature_2m":"°C"},"current":{"time":"2026-12-22T15:15","interval":900,"temperature_2m":31.1,"weather_code":0,"is_day":1}}"#
+        let reading = try XCTUnwrap(WeatherBarItem.reading(in: data(answer)))
+        XCTAssertEqual(reading.temperature, 31)
+        XCTAssertEqual(reading.icon, "01d")
+        XCTAssertNil(WeatherBarItem.reading(in: data(#"{"error": true, "reason": "Cannot initialize"}"#)))
+        XCTAssertEqual(WeatherBarItem.openWeatherIcon(weatherCode: 1, day: false), "01n")
+        XCTAssertNil(WeatherBarItem.openWeatherIcon(weatherCode: 12, day: true))
+        for code in [0, 1, 2, 3, 45, 48, 51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 71, 73, 75, 77, 80, 81, 82, 85, 86, 95, 96, 97, 99] {
+            let icon = WeatherBarItem.openWeatherIcon(weatherCode: code, day: true)
+            XCTAssertNotNil(icon.flatMap(IconLibrary.weatherIcon(openWeatherCode:)), "no icon for \(code)")
+        }
+    }
+
+    func testAWrongKeyOrCurrencyIsToldApartFromNoAnswerYet() {
+        XCTAssertTrue(WeatherBarItem.refusesKey(data(#"{"cod":401, "message": "Invalid API key."}"#)))
+        XCTAssertFalse(WeatherBarItem.refusesKey(data(#"{"cod": 429, "message": "too many"}"#)))
+        XCTAssertFalse(WeatherBarItem.refusesKey(data("<html>captive portal</html>")))
+
+        let rates = #"{"data": {"currency": "BTC", "rates": {"USD": "97123.5"}}}"#
+        let refused = #"{"error":"base currency not recognized","code":3,"message":"base currency not recognized"}"#
+        XCTAssertEqual(CurrencyBarItem.unknownCode(in: data(refused), from: "DOLAR", to: "BRL"), "DOLAR")
+        XCTAssertEqual(CurrencyBarItem.unknownCode(in: data(rates), from: "BTC", to: "REAL"), "REAL")
+        XCTAssertNil(CurrencyBarItem.unknownCode(in: data(rates), from: "BTC", to: "USD"))
+        XCTAssertNil(CurrencyBarItem.unknownCode(in: data("<html>captive portal</html>"), from: "BTC", to: "USD"))
+    }
+
+    /// A tap of the preset's on the CPU item opened Activity Monitor as well.
+    func testATapOfThePresetReplacesTheItemsOwn() {
+        let item = CustomButtonTouchBarItem(identifier: .init("tap"), title: "A")
+        var told: [String] = []
+        item.defaultTap = { told.append("item") }
+        item.callActions(for: .singleTap)
+        XCTAssertEqual(told, ["item"])
+        item.callActions(for: .longTap)
+        item.actions.append(ItemAction(trigger: .singleTap) { told.append("preset") })
+        item.callActions(for: .singleTap)
+        XCTAssertEqual(told, ["item", "preset"])
+    }
+
+    func testOnlyARequestThatNeverGotThereIsTriedAgain() {
+        XCTAssertTrue(NetworkRetry.isWorthIt(URLError(.notConnectedToInternet)))
+        XCTAssertTrue(NetworkRetry.isWorthIt(URLError(.timedOut)))
+        XCTAssertFalse(NetworkRetry.isWorthIt(URLError(.cancelled)), "a newer request took its place")
+    }
+
     func testARefreshIntervalOfZeroOrLessIsNoLoop() throws {
         let json = #"[{"type": "cpu", "refreshInterval": 0}, {"type": "shellScriptTitledButton", "source": {"inline": "date"}, "refreshInterval": -5}, {"type": "cpu", "refreshInterval": 3}]"#
         let items = try JSONDecoder().decode([BarItemDefinition].self, from: data(json))

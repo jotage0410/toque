@@ -257,7 +257,7 @@
 "Currency Rate" = "Currency Rate";
 "Shows an exchange rate (Coinbase)." = "Shows an exchange rate (Coinbase).";
 "Weather" = "Weather";
-"Shows the local weather (OpenWeatherMap)." = "Shows the local weather (OpenWeatherMap).";
+"Shows the local weather. No key needed: the data is from Open-Meteo.com." = "Shows the local weather. No key needed: the data is from Open-Meteo.com.";
 "Yandex Weather" = "Yandex Weather";
 "Experimental: weather from Yandex; tap opens the forecast." = "Experimental: weather from Yandex; tap opens the forecast.";
 "Dock" = "Dock";
@@ -319,7 +319,7 @@
 "Temperature units." = "Temperature units.";
 "Icons" = "Icons";
 "API key" = "API key";
-"Your OpenWeatherMap key; leave empty to use the built-in one." = "Your OpenWeatherMap key; leave empty to use the built-in one.";
+"Optional: with your OpenWeatherMap key, the weather comes from there." = "Optional: with your OpenWeatherMap key, the weather comes from there.";
 "Filter" = "Filter";
 "Regular expression; only matching app names are shown." = "Regular expression; only matching app names are shown.";
 "Auto resize" = "Auto resize";
@@ -525,6 +525,8 @@
 "Claude did not answer" = "Claude did not answer";
 "install Claude Code (claude)" = "install Claude Code (claude)";
 "no claude" = "no claude";
+"location is off" = "location is off";
+"wrong API key" = "wrong API key";
 "failed" = "failed";
 
 /* Typing bar (TypingBarItems.swift) */

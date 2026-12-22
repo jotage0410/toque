@@ -25,3 +25,26 @@ extension Timer {
         return timer
     }
 }
+
+/// One more try in half a minute when a request never reached the internet. Right after login or waking the Wi-Fi
+/// is not there yet, and an item's next regular turn can be half an hour away.
+final class NetworkRetry {
+    private static let wait: TimeInterval = 30
+    private var pending: DispatchWorkItem?
+
+    /// A request replaced by a newer one ends in an error too, but the newer one is already on its way.
+    static func isWorthIt(_ error: Error) -> Bool {
+        (error as? URLError)?.code != .cancelled
+    }
+
+    /// On the main queue; only the last one asked for runs.
+    func schedule(after error: Error, _ again: @escaping () -> Void) {
+        guard Self.isWorthIt(error) else { return }
+        pending?.cancel()
+        let work = DispatchWorkItem(block: again)
+        pending = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.wait, execute: work)
+    }
+
+    deinit { pending?.cancel() }
+}

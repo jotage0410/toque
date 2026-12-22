@@ -11,6 +11,7 @@ import CoreLocation
 
 class CurrencyBarItem: CustomButtonTouchBarItem {
     private var request: URLSessionDataTask?
+    private let retry = NetworkRetry()
     private let activity: NSBackgroundActivityScheduler
     private var prefix: String
     private var postfix: String
@@ -121,9 +122,15 @@ class CurrencyBarItem: CustomButtonTouchBarItem {
 
         request?.cancel()
         request = URLSession.shared.dataTask(with: URLRequest(url: url)) { [weak self] data, _, error in
-            guard let self, error == nil, let data, let value = Self.rate(in: data, to: self.to) else { return }
             DispatchQueue.main.async {
-                self.setCurrency(value: value)
+                guard let self else { return }
+                if let error {
+                    self.retry.schedule(after: error) { [weak self] in self?.updateCurrency() }
+                } else if let data, let value = Self.rate(in: data, to: self.to) {
+                    self.setCurrency(value: value)
+                } else if let data, self.oldValue == nil, let unknown = Self.unknownCode(in: data, from: self.from, to: self.to) {
+                    self.title = unknown + "?"
+                }
             }
         }
 
@@ -135,6 +142,16 @@ class CurrencyBarItem: CustomButtonTouchBarItem {
         var components = URLComponents(string: "https://api.coinbase.com/v2/exchange-rates")
         components?.queryItems = [URLQueryItem(name: "currency", value: from.trimmingCharacters(in: .whitespaces))]
         return components?.url
+    }
+
+    /// The code Coinbase does not know, when that is why there is no rate: "DOLAR" is not a currency code.
+    static func unknownCode(in data: Data, from: String, to: String) -> String? {
+        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        if let rates = (json["data"] as? [String: Any])?["rates"] as? [String: Any] {
+            let wanted = to.trimmingCharacters(in: .whitespaces)
+            return rates[wanted] == nil ? wanted : nil
+        }
+        return (json["error"] as? String)?.contains("currency") == true ? from : nil
     }
 
     /// The rate to `to` in Coinbase's answer, or nil when the answer is anything else (an error, a page, a list).

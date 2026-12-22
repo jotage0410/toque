@@ -67,12 +67,7 @@ class YandexWeatherBarItem: CustomButtonTouchBarItem, CLLocationManagerDelegate 
         manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
         manager.startUpdatingLocation()
         
-        if actions.filter({ $0.trigger == .singleTap }).isEmpty {
-            actions.append(ItemAction(
-                trigger: .singleTap,
-                { [weak self] in self?.defaultTapAction() }
-            ))
-        }
+        defaultTap = { [weak self] in self?.defaultTapAction() }
     }
 
     required init?(coder _: NSCoder) {

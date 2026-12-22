@@ -145,7 +145,9 @@ bar is hidden, on Low Power Mode and with Reduce motion turned on; it still reac
 ### Does Toque collect any data?
 
 No. There are no analytics and no accounts. Toque only goes online for the widgets you add (weather,
-currency, `httpJson`, your own scripts) and, once releases have an update feed, to check for updates.
+currency, `httpJson`, your own scripts) and, once releases have an update feed, to check for updates. The
+weather item sends your place, rounded to about a kilometre, to [Open-Meteo](https://open-meteo.com/en/terms),
+which keeps its server logs for up to 90 days, or to OpenWeather if you give it a key.
 
 ### What does Ask Claude send, and where?
 
