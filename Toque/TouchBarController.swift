@@ -320,13 +320,26 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
         return typing && !barHasButtonsForApp
     }
 
-    /// Whether some item of the bar is meant only for the front app (its `matchAppId` matches it).
+    /// Whether some item of the bar is meant only for the front app (its `matchAppId` names it).
     private var barHasButtonsForFrontmostApp: Bool {
         guard let frontApp = frontmostApplicationIdentifier else { return false }
-        return itemDefinitions.values.contains { definition in
+        return Self.hasButtons(for: frontApp, in: Array(itemDefinitions.values))
+    }
+
+    /// `besidesTyping`: leave out what shows only while typing. Those are no reason to give up the app's
+    /// ready-made bar, which is for the moments of not typing.
+    static func hasButtons(for frontApp: String, in items: [BarItemDefinition], besidesTyping: Bool = false) -> Bool {
+        items.contains { definition in
             guard case let .matchAppId(pattern)? = definition.additionalParameters[.matchAppId] else { return false }
-            return Self.appId(frontApp, matches: pattern)
+            if besidesTyping && placesTypingItem(definition) { return false }
+            return names(frontApp, in: pattern)
         }
+    }
+
+    /// Whether a pattern is about this app. "Every app but Excel" (`^(?!com\.microsoft\.Excel)`) matches Finder,
+    /// but it matches an app that does not exist too: it is not a button of Finder's.
+    static func names(_ frontApp: String, in pattern: String) -> Bool {
+        appId(frontApp, matches: pattern) && !appId("no.such.application", matches: pattern)
     }
 
     /// `matchAppId` is a regular expression searched anywhere in the bundle identifier.
@@ -479,8 +492,9 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
     /// The app bar Toque draws now, if any (AppBarItems.swift).
     private var activeAppBar: String? {
         if let preview = AppBars.previewing { return preview }
-        return Self.activeAppBar(front: frontmostApplicationIdentifier, enabled: AppSettings.appBars,
-                          presetHasButtons: barHasButtonsForFrontmostApp, typing: showsTypingBar)
+        let front = frontmostApplicationIdentifier
+        let presetHasButtons = front.map { Self.hasButtons(for: $0, in: Array(itemDefinitions.values), besidesTyping: true) } ?? false
+        return Self.activeAppBar(front: front, enabled: AppSettings.appBars, presetHasButtons: presetHasButtons, typing: showsTypingBar)
     }
 
     /// The front app has a bar of Toque's, the menu has them on, the preset has no buttons of its own for the app
@@ -560,8 +574,8 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
             } else {
                 if let frontApp = frontmostApplicationIdentifier,
                    case let .matchAppId(regexString)? = definition.additionalParameters[.matchAppId] {
-                    forThisApp = Self.appId(frontApp, matches: regexString)
-                    show = forThisApp
+                    show = Self.appId(frontApp, matches: regexString)
+                    forThisApp = Self.names(frontApp, in: regexString)
                 }
 
                 var isSuggestions = false

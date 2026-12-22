@@ -87,7 +87,9 @@ Draw in a 234 × 168 box that starts at (14, 28), with y going down; the shoes e
 character stands on y 190. The box is drawn 23 pt tall, so one unit is about 0.14 pt: bold shapes read,
 fine detail does not. Lines are 9 units thick, the body outline 8, the shoes' outline 7. Each part is SVG
 path data (`M L H V C S Q Z`, upper or lower case), an `{"ellipse": [x, y, w, h]}`, a
-`{"rect": [x, y, w, h, radius]}` or a list of those. Leave a part out and it is not drawn, except the eyes:
+`{"rect": [x, y, w, h, radius]}` or a list of those. `mouth` is a line and `mouthOpen` a filled shape, both in the face
+colour. `bodyShadow` is filled with the outline colour behind the body, so a two-coloured animal is a dark
+`bodyShadow` with a light `body` on it. Leave a part out and it is not drawn, except the eyes:
 without `eyeClosed` or `eyeStar` the open eyes stay. Leave a colour out and it comes from the theme
 (`textColor` for the outline, `characterColor` for the body, `stampColor` for the shoes).
 

@@ -463,3 +463,22 @@ final class InputSourceOrderTests: XCTestCase {
         XCTAssertEqual(InputSourceBarItem.next(after: "gone", in: ["en", "ru"]), "en")
     }
 }
+
+/// Script buttons ran one at a time: a slow one held back all the others.
+final class ShellScriptQueueTests: XCTestCase {
+    func testASlowScriptDoesNotHoldTheOthers() throws {
+        let started = Date()
+        let slow = try XCTUnwrap(ShellScriptTouchBarItem(identifier: .init("slow"), source: try Source.inline("sleep 9; echo slow"), interval: 60))
+        let quick = try XCTUnwrap(ShellScriptTouchBarItem(identifier: .init("quick"), source: try Source.inline("echo quick"), interval: 60))
+        let arrived = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in quick.attributedTitle.string == "quick" }, object: nil)
+        wait(for: [arrived], timeout: 10)
+        XCTAssertLessThan(Date().timeIntervalSince(started), 7)
+        XCTAssertNotEqual(slow.attributedTitle.string, "slow")
+    }
+}
+
+private extension Source {
+    static func inline(_ script: String) throws -> Source {
+        try JSONDecoder().decode(Source.self, from: JSONEncoder().encode(["inline": script]))
+    }
+}

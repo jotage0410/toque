@@ -101,7 +101,9 @@ Back up a theme file the same way before you change one that is already there.
 
 - `align` is `left`, `center` or `right`; `width` is in points. The bar is about 1000 pt wide. Items without
   a `width` take the room their content needs (count about 60 pt each), and there are a few points between
-  items; keep the total under about 900 so nothing is cut. The `palco` item is the exception: it takes at
+  items; keep the total under about 900. Past that the middle scrolls sideways under a finger, so what is out
+  of sight is easy to never find. While typing, the middle also holds an emoji button and the words, about 330
+  pt, next to the buttons for the app in front. The `palco` item is the exception: it takes at
   least 200 pt and stretches to fill whatever is left in the middle. Buttons for different apps never show
   together, so count the widest app's set plus what is always there.
 - Icons are SF Symbols (`"image": {"systemName": "…"}`) or a file (`"image": {"filePath": "~/x.png"}`).
@@ -122,6 +124,9 @@ Back up a theme file the same way before you change one that is already there.
   b 11, q 12, w 13, e 14, r 15, y 16, t 17, 1 18, 2 19, 3 20, 4 21, 6 22, 5 23, = 24, 9 25, 7 26, - 27, 8 28,
   0 29, ] 30, o 31, u 32, [ 33, i 34, p 35, return 36, l 37, j 38, ' 39, k 40, ; 41, \ 42, , 43, / 44, n 45,
   m 46, . 47, tab 48, space 49, ` 50, delete 51, esc 53, left 123, right 124, down 125, up 126.
+- **Buttons for a site** (Google Sheets, YouTube) do not exist: `matchAppId` sees the browser, not the page, so
+  they show in all of Chrome. Say so, and leave out shortcuts that do something else on other pages (⌘D is a
+  bookmark).
 - **Buttons for one app** get a `matchAppId`: a regular expression searched anywhere in the front app's
   bundle identifier (`com\\.apple\\.FinalCut` in JSON, or simply `FinalCut`). They show only while that
   app is in front, so a letter key never types into another app. Find an app's identifier with
@@ -148,25 +153,42 @@ Back up a theme file the same way before you change one that is already there.
   forward, reload, the tabs and a new tab in the browser; views, a new folder and the trash in Finder; reply,
   forward and archive in Mail; styles, checklist and table in Notes; palette, terminal and debugging in VS
   Code; views in Calendar; done and flag in Reminders; favorite, rotate and crop in Photos; palette and graph in Obsidian; mute, video and share in Zoom and Teams; play, slides and comments in Keynote; rows, columns, sort and filter in Numbers; volume and the mini player in Music (`docs/widgets.md`, *Bars for apps*). Buttons of the preset for one of these apps (`matchAppId`) replace it, so add them only
-  when they ask for something different there. `browserTabs` places the tabs elsewhere. Tell them macOS asks
+  when they ask for something different there, and then include what they would miss (in Chrome: back, forward,
+  reload and `browserTabs`). `browserTabs` places the tabs elsewhere. Tell them macOS asks
   once whether Toque may control the browser, to read the tab titles.
 - **Music:** the `music` item follows the first player running (Music before Spotify) and is blank when
   nothing plays. Tell them macOS asks once whether Toque may control the player.
 - Scripts run with the person's rights: write only what they asked for and tell them what each one runs.
+- **Ask Claude:** a button that sends the selected text to the `claude` command, and a channel that shows the
+  answer on the bar for 30 seconds (it is on the clipboard too, whatever the `output`):
+
+  ```json
+  { "type": "askClaude", "title": "Explain", "width": 100, "image": { "systemName": "questionmark.bubble" },
+    "prompt": "Explain this in one short sentence: {text}", "input": "selection", "output": "bar", "model": "haiku" },
+  { "type": "channel", "id": "claude-answer", "align": "center", "width": 240 }
+  ```
+
+  Ask for one short sentence: a longer answer does not fit. `"output": "replace"` writes over the selection
+  instead (`docs/integrations.md`).
+- **Is OBS live? Is the internet good?** `examples/scripts/obs-status.sh` and `internet.sh`, ready for a
+  `shellScriptTitledButton`; copy them into the support folder. The `network` item shows how much goes through,
+  not whether the connection is good.
 - **Live values:** a `channel` item, filled by `toque set <id> …` or `toque://set?id=…` from any script
   (`docs/integrations.md`, `examples/scripts`). Claude Code status: `{"type": "claudeCode"}`; its hooks
   are installed from the menu, only if they agree.
 
 **A new theme** is `themes/<name>.json` in the support folder: copy the closest one and change it (the
 built-in ones are copied, as files, to the support folder's `themes/examples/`; a copy moved up to `themes/`
-needs its `"$schema"` changed to `"./theme.schema.json"`). Every key is in `docs/themes.md`. Use it with
+needs its `"$schema"` changed to `"./theme.schema.json"`, the one for a theme written from nothing too). Every key is in `docs/themes.md`. Use it with
 `{"type": "theme", "use": "<name>"}` at the top of the bar. Keys worth knowing: `material` (`native`,
 `liquidGlass`, `frosted`, `outline`, `flat`, `solid`), `backgroundGradient`, `buttonGradient`, `textColor`,
 `accentColor`, `cornerRadius`, `font`, `motion` (`standard`, `elastica`, `palco`) and `effect`
 (`"aurora"`, or `{"type": "chase", "colors": […], "target": "borders"}`; types spectrum, breathing, wave,
 aurora, chase, starlight, ripple, reactive).
 
-**A character** walks on a `{"type": "palco"}` item, with any theme. `"motion": "palco"` (the `palco` and
+**A character** walks on a `{"type": "palco"}` item, with any theme. It goes away in the apps that
+get a bar of Toque's (Chrome, Notes, Finder…) and while they type, unless it has `"whileTyping": "keep"`: tell
+them, or they will think it broke. `"motion": "palco"` (the `palco` and
 `palco-night` themes) goes further: the whole bar becomes ink on paper, so buttons lose their outlines and
 materials, and the character also rides the volume knob. To keep a theme's look, such as
 Neon's pink outlines, keep its own motion and just add the `palco` item. Draw the character in

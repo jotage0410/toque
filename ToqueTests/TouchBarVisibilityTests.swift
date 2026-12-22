@@ -183,6 +183,26 @@ final class TouchBarVisibilityTests: XCTestCase {
         XCTAssertTrue(TouchBarController.appId("com.blackmagic-design.DaVinciResolve", matches: "FinalCut|DaVinciResolve"))
         XCTAssertFalse(TouchBarController.appId("com.apple.Safari", matches: "FinalCut"))
         XCTAssertFalse(TouchBarController.appId("com.apple.Safari", matches: "("), "an invalid pattern matches nothing")
+        // "Every app but Excel" is not a button of Finder's.
+        XCTAssertTrue(TouchBarController.names("com.apple.finder", in: "finder|Mail"))
+        XCTAssertFalse(TouchBarController.names("com.apple.finder", in: #"^(?!com\.microsoft\.Excel)"#))
+        XCTAssertFalse(TouchBarController.names("com.apple.finder", in: "."))
+        XCTAssertFalse(TouchBarController.names("com.apple.finder", in: "Excel"))
+    }
+
+    /// A clock for "every app but Excel", or an emoji button for Mail, took the ready-made bars of Finder and Mail away.
+    func testWhatCountsAsThePresetsOwnButtons() throws {
+        let items = try XCTUnwrap(Data(#"""
+        [
+          { "type": "timeButton", "matchAppId": "^(?!com\\.microsoft\\.Excel)" },
+          { "type": "staticButton", "title": "B", "matchAppId": "com\\.apple\\.mail", "whileTyping": "show" },
+          { "type": "staticButton", "title": "Sum", "matchAppId": "Excel" }
+        ]
+        """#.utf8).barItemDefinitions())
+        XCTAssertFalse(TouchBarController.hasButtons(for: "com.apple.finder", in: items))
+        XCTAssertTrue(TouchBarController.hasButtons(for: "com.microsoft.Excel", in: items, besidesTyping: true))
+        XCTAssertTrue(TouchBarController.hasButtons(for: "com.apple.mail", in: items), "it is there for typing")
+        XCTAssertFalse(TouchBarController.hasButtons(for: "com.apple.mail", in: items, besidesTyping: true), "Mail keeps its bar")
     }
 
     // MARK: Bars for apps

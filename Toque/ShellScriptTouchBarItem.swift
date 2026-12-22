@@ -107,5 +107,7 @@ class ShellScriptTouchBarItem: CustomButtonTouchBarItem {
 }
 
 extension DispatchQueue {
-    static let shellScriptQueue = DispatchQueue(label: "mtmr.shellscript")
+    /// Concurrent: one at a time, a script that takes long (or hangs until its interval kills it) held back every
+    /// other script button and swipe.
+    static let shellScriptQueue = DispatchQueue(label: "mtmr.shellscript", attributes: .concurrent)
 }

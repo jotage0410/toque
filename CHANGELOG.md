@@ -11,6 +11,9 @@ All notable changes to Toque are written here. The format follows
   word, with the closest name that does. It answers in the Terminal, without opening Toque again; the Claude Code
   skill runs it before applying a bar.
 
+- Two example scripts for a `shellScriptTitledButton`: `obs-status.sh` (OBS live, recording or just open, from
+  its own log) and `internet.sh` (how good the connection is).
+
 ### Changed
 - A mistake in `items.json` shows on the bar with its line and column, as in *items.json: Unexpected “"” at
   line 8, column 5*, instead of "bad preset". A tap opens the Customizer (the mistake in MTMR #468).
@@ -23,6 +26,10 @@ All notable changes to Toque are written here. The format follows
   `America/New_York` on the bar too: only the editor's preview understood them, and the bar showed local time.
 - A tap on the input source item goes through all your keyboard layouts and languages in order; with three or
   more it only switched between the first two (MTMR #255).
+- A slow script button no longer holds back the others: they ran one at a time, so one that hung stopped every
+  script button and swipe until its own interval was over.
+- A button for "every app but Excel" (`^(?!…)`), or one that shows only while typing, no longer turns off the
+  ready-made bars of Chrome, Finder, Mail and the rest.
 - A mistake in how the `toque` command is used shows only its message, without a script error after it.
 - `"width"` on an icon group works in every theme: without a theme style the group kept its own 32 points
   (MTMR #350).

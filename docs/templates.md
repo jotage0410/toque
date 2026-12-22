@@ -72,7 +72,8 @@ The title in the capture is a sample. The first time, macOS asks whether Toque m
 [`video.json`](../examples/presets/video.json) · Native Night, dim enough for a dark edit suite
 
 - **stream**: a channel for your streaming status, for example
-  `toque set stream "live · 01:24:10" --icon dot.radiowaves.left.and.right` from a script.
+  `toque set stream "live · 01:24:10" --icon dot.radiowaves.left.and.right` from a script. For OBS, swap it for
+  a button with [`obs-status.sh`](../examples/scripts/obs-status.sh), which finds out by itself.
 - **Camera**, **Screen** and **Break** press ⌃⌥⌘1, ⌃⌥⌘2 and ⌃⌥⌘3. In OBS, give those keys to your scenes in
   *Settings → Hotkeys*; OBS hears them even in the background.
 - Reverse, pause and forward (J K L), mark **In** and **Out** (I and O), in Final Cut Pro, Premiere Pro and

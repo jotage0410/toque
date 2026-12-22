@@ -192,6 +192,13 @@ Example:
 ```
 
 #### `shellScriptTitledButton`
+
+Shows what a script prints, and runs it again every `refreshInterval` seconds. The script is the text in
+`source` → `inline`, or the content of the file in `source` → `filePath`, run by your login shell (`$SHELL -c`).
+It is stopped if it is still running after `refreshInterval`. When it prints nothing the button leaves the bar;
+when it also fails, the button says "error". Two to start from, in [examples/scripts](../examples/scripts):
+`obs-status.sh` (OBS live or recording) and `internet.sh` (how good the connection is).
+
 > Note: script may also use escape sequences to return colors (read https://misc.flogisoft.com/bash/tip_colors_and_formatting for more information)
 > "16 Colors" is the only mode supported presently. Buttons will set their own background color to the color returned.
 
@@ -359,7 +366,8 @@ A group can also be closed with this button:
 #### `network`
 
 > Network plugin. The plugin to show network usage: what goes through the Mac's network ports (Wi-Fi, Ethernet,
-> a phone's cable). With a VPN on, its traffic counts once.
+> a phone's cable). With a VPN on, its traffic counts once. It says how much goes through, not whether the
+> connection is good: for that, [`internet.sh`](../examples/scripts/internet.sh).
 
 ```js
 {
@@ -548,7 +556,8 @@ For more than one action, or another gesture, use an `actions` array; each entry
   `key` is a character as on your keyboard (`"b"`, `"["`, `"/"`, `" "`), or one of `return`, `tab`, `space`,
   `delete`, `esc`, `left`, `right`, `up`, `down`, `f1` to `f12`. A `keycode` instead of `key` still works: it
   is a physical position on a US layout (below), so punctuation lands elsewhere on other layouts. In the
-  editor this action is *Shortcut*.
+  editor this action is *Shortcut*. `key` is what the key types by itself: for one that needs Shift, name the
+  key and add the modifier (⌘$ on a US keyboard is `"4"` with `["command", "shift"]`).
 
 - `shortcut`: runs a shortcut of the Shortcuts app by its name
 
@@ -600,8 +609,9 @@ uses Apple's suggestions. It reads at most the 200 characters before the caret, 
 password field. In Chrome and Electron apps (Slack, VS Code, Discord) it turns on their accessibility
 support, as a screen reader would, which can make them use a little more memory.
 
-To place the typing items yourself, put them in the file; Toque then adds nothing and hides nothing on its
-own while you type:
+The emoji button and the words need about 330 points, next to the buttons for the app in front. To place the
+typing items yourself, put them in the file; Toque then adds nothing and hides nothing on its own while you
+type. One is enough: with only `{ "type": "emoji", "whileTyping": "show" }` there are no words, in this bar only.
 
 ```json
 [
@@ -706,7 +716,8 @@ The buttons press the app's own shortcuts (⌘[ ⌘] ⌘R ⌘T in the browser, �
 Apple's help for Mail, Notes, Calendar, Reminders, Photos, Keynote, Numbers and Music, the defaults of VS Code and Obsidian, the hot
 keys on Zoom's and Microsoft's support pages), by the character they type, so they work on any keyboard layout.
 
-A preset with buttons of its own for the app (`matchAppId`) keeps those instead. *Apps in my theme* in the
+A preset with buttons of its own for the app (`matchAppId`) keeps those instead. A pattern for every app but one
+(`^(?!com\\.microsoft\\.Excel)`) is not a button of the app's own, nor is one that shows only while typing. *Apps in my theme* in the
 menu turns these bars off; *Use Chrome's own Touch Bar* gives one app its stock bar back.
 The tabs can also go anywhere in a preset:
 

@@ -74,7 +74,8 @@ toque claude-hook            (used by Claude Code hooks; reads the event on stdi
 ```
 
 Examples in [examples/scripts](../examples/scripts): `long-command.sh` shows any long command on the bar
-while it runs; `github-ci.sh` shows the last GitHub Actions run.
+while it runs; `github-ci.sh` shows the last GitHub Actions run. `obs-status.sh` and `internet.sh` are for a
+[`shellScriptTitledButton`](widgets.md#shellscripttitledbutton) instead: they print what the button shows.
 
 ## The `toque://` URL scheme
 
@@ -149,8 +150,11 @@ It never blocks or answers Claude: Toque shows status, it does not approve anyth
 | --- | --- |
 | `prompt` | your instruction; `{text}` is replaced by the input (without it, the input goes after the prompt) |
 | `input` | `selection` (copies the selected text; falls back to the clipboard), `clipboard`, `none` |
-| `output` | `replace` (pastes over the selection), `clipboard`, `bar` (also shows it on the `claude-answer` channel) |
+| `output` | `replace` (pastes over the selection), `clipboard`, `bar` (the `claude-answer` channel keeps it for 30 seconds instead of 10) |
 | `model` | any model name `claude --model` accepts (`haiku` is fast and cheap) |
+
+The answer always goes to the clipboard, over what was there, and to the `claude-answer` channel: add
+`{ "type": "channel", "id": "claude-answer", "width": 240 }` to see it on the bar.
 
 It runs the [Claude Code CLI](https://docs.claude.com/en/docs/claude-code) you already use —
 `claude -p` with **no tools** and no saved session — so it costs what a short Claude Code prompt costs and
