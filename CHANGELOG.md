@@ -5,6 +5,8 @@ All notable changes to Toque are written here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-22
+
 ### Added
 - **Layers while holding a key.** Items with `"holding": "option"` (or `"command"`, `"control"`, `"shift"`)
   become the bar while that key is held alone, and your bar comes back when you let go; `"holding": "keep"`
@@ -88,6 +90,7 @@ All notable changes to Toque are written here. The format follows
 - The calendar item (`upnext`) shows your events again after the first launch. It learned it could read the
   calendar only from the answer to the permission request, so once access was granted it stayed blank on every
   launch after (MTMR #390). On macOS 14 and later it asks for full access, the only kind that reads events.
+- The Pomodoro item's end of cycle notification is in the Mac's language.
 - Customize Touch Bar no longer offers a title, image, width, position or "only in app" for the theme item,
   which is never drawn.
 
