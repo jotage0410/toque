@@ -892,8 +892,12 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
         if case let .text(role)? = item.additionalParameters[.role], let button = barItem as? CustomButtonTouchBarItem {
             button.role = role
         }
-        if case let .width(value)? = item.additionalParameters[.width], let widthBarItem = barItem as? CanSetWidth {
-            widthBarItem.setWidth(value: value)
+        if case let .width(value)? = item.additionalParameters[.width] {
+            if let group = barItem as? GroupBarItem {
+                group.width = value
+            } else if let widthBarItem = barItem as? CanSetWidth {
+                widthBarItem.setWidth(value: value)
+            }
         }
         if case let .image(source)? = item.additionalParameters[.image], let item = barItem as? CustomButtonTouchBarItem {
             item.image = source.image

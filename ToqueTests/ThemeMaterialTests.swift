@@ -357,4 +357,20 @@ final class GroupStyleTests: XCTestCase {
         XCTAssertTrue(ItemStyle(definition: items[0], theme: plain).stylesGroup)
         XCTAssertFalse(ItemStyle(definition: items[1], theme: plain).stylesGroup, "no style: the system's button, as before")
     }
+
+    /// MTMR #350: an icon group without a theme style kept its own 32 points.
+    func testAGroupKeepsThePresetsWidth() {
+        for showsIcon in [true, false] {
+            let group = GroupBarItem(identifier: .init("width-\(showsIcon)"), items: [], showsIcon: showsIcon) { _, _ in nil }
+            group.width = 150
+            group.iconImage = IconLibrary.image(named: "app-grid") // the controller sets it after the width
+            group.collapsedRepresentationLabel = "Apps"
+            XCTAssertEqual(group.collapsedRepresentation.fittingSize.width, 150, "icon: \(showsIcon)")
+
+            group.applyStyle(width: nil) { $0.backgroundColor = .red }
+            XCTAssertEqual(group.collapsedRepresentation.fittingSize.width, 150, "styled, icon: \(showsIcon)")
+        }
+        let plain = GroupBarItem(identifier: .init("no-width"), items: [], showsIcon: true) { _, _ in nil }
+        XCTAssertEqual(plain.collapsedRepresentation.fittingSize.width, 32, "no width in the preset: as before")
+    }
 }

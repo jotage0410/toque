@@ -48,6 +48,17 @@ final class GroupBarItem: NSPopoverTouchBarItem, NSTouchBarDelegate, NSGestureRe
         }
     }
 
+    /// The preset's "width". An icon group has a width of its own (32 points), which used to win over it.
+    var width: CGFloat? {
+        didSet {
+            if showsIcon || styleButton != nil {
+                updateCollapsedRepresentation()
+            } else if let width {
+                setWidth(value: width)
+            }
+        }
+    }
+
     private var iconButton: CustomButtonTouchBarItem?
 
     /// Set when the preset styles the group (background, colours, outline): the group is then drawn as an Toque
@@ -102,18 +113,20 @@ final class GroupBarItem: NSPopoverTouchBarItem, NSTouchBarDelegate, NSGestureRe
             if !showsIcon { button.title = collapsedRepresentationLabel }
             button.image = iconImage ?? (showsIcon ? IconLibrary.image(named: "folder", fallback: NSImage(named: NSImage.touchBarFolderTemplateName)) : nil)
             style(button)
-            // Replaces the fixed widths set before (the icon group's 32 pt, an earlier preset width).
-            button.view.constraints.filter { $0.firstAttribute == .width && $0.secondItem == nil }.forEach { $0.isActive = false }
-            if let width = styledWidth ?? (showsIcon ? 64 : nil) {
-                button.setWidth(value: width)
-            }
+            fixWidth(of: button, to: styledWidth ?? width ?? (showsIcon ? 64 : nil))
         } else {
             button.isBordered = false
             button.image = iconImage ?? IconLibrary.image(named: "folder", fallback: NSImage(named: NSImage.touchBarFolderTemplateName))
-            button.setWidth(value: 32)
+            fixWidth(of: button, to: width ?? 32)
         }
         button.view.setAccessibilityLabel(spokenName)
         collapsedRepresentation = button.view
+    }
+
+    /// Replaces the fixed widths set before (the icon group's 32 pt, an earlier preset width).
+    private func fixWidth(of button: CustomButtonTouchBarItem, to width: CGFloat?) {
+        button.view.constraints.filter { $0.firstAttribute == .width && $0.secondItem == nil }.forEach { $0.isActive = false }
+        if let width { button.setWidth(value: width) }
     }
 
     /// "volume" or "brilho" when the group holds the volume or brightness slider (the palco shows its level).
