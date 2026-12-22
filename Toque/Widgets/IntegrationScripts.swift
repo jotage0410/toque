@@ -20,6 +20,7 @@ enum IntegrationScripts {
         let script = cliSource
             .replacingOccurrences(of: "__SUPPORT__", with: appSupportDirectory)
             .replacingOccurrences(of: "__SCHEME__", with: urlScheme)
+            .replacingOccurrences(of: "__APP__", with: Bundle.main.executablePath ?? "")
         guard (try? String(contentsOf: cli, encoding: .utf8)) != script else { return }
         try? script.write(to: cli, atomically: true, encoding: .utf8)
         try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: cli.path)
@@ -63,8 +64,10 @@ enum IntegrationScripts {
     // Channels live in __SUPPORT__/channels; a {"type": "channel", "id": "<id>"} item shows one.
 
     ObjC.import('Foundation');
+    ObjC.import('stdlib'); // $.exit
     var SUPPORT = '__SUPPORT__';
     var SCHEME = '__SCHEME__';
+    var APP = '__APP__';
 
     function write(path, text) {
       var dir = $(path).stringByDeletingLastPathComponent;
@@ -97,6 +100,19 @@ enum IntegrationScripts {
         if (args[i].indexOf('--') === 0) { options[args[i].slice(2)] = args[i + 1]; i++; } else { rest.push(args[i]); }
       }
       return { options: options, rest: rest };
+    }
+
+    // The app itself reads the file and prints every mistake; it does not open.
+    function check(file) {
+      if (!$.NSFileManager.defaultManager.isExecutableFileAtPath(APP)) {
+        throw new Error('Toque is not at ' + APP + ' any more: open it once and try again');
+      }
+      var task = $.NSTask.alloc.init;
+      task.launchPath = APP;
+      task.arguments = $(file ? ['--check', file] : ['--check']);
+      task.launch;
+      task.waitUntilExit;
+      $.exit(task.terminationStatus);
     }
 
     function claudeHook() {
@@ -144,13 +160,14 @@ enum IntegrationScripts {
         else if (command === 'toast') { openURL('toast', { text: p.rest.join(' '), seconds: o.seconds }); }
         else if (command === 'theme') { openURL('theme', { use: p.rest[0] || 'preset' }); }
         else if (command === 'reload') { openURL('reload', {}); }
+        else if (command === 'check') { check(p.rest[0]); }
         else if (command === 'bar') {
           var show = p.rest[0] || 'toggle';
           if (['on', 'off', 'toggle'].indexOf(show) < 0) { throw new Error('usage: toque bar [on|off|toggle]'); }
           openURL('bar', { show: show });
         }
         else if (command === 'ask') { openURL('ask', { prompt: p.rest.join(' '), input: o.input, output: o.output || 'bar', model: o.model }); }
-        else { throw new Error('commands: set, clear, toast, theme, reload, bar, ask, claude-hook'); }
+        else { throw new Error('commands: set, clear, toast, theme, check, reload, bar, ask, claude-hook'); }
       } catch (e) {
         if (command === 'claude-hook') { return; } // never get in Claude Code's way
         console.log(String(e.message || e));

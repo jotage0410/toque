@@ -683,3 +683,70 @@ final class PresetProblemTests: XCTestCase {
         XCTAssertGreaterThan(button.view.fittingSize.width, 100)
     }
 }
+
+/// `toque check`: the mistakes the bar leaves out without a word.
+final class PresetCheckTests: XCTestCase {
+    private func problems(_ json: String) -> [String] {
+        PresetCheck.check(Data(json.utf8), themeExists: { ["midnight"].contains($0) }).problems
+    }
+
+    func testEveryExamplePresetIsClean() throws {
+        let folder = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("examples/presets")
+        let files = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "json" }
+        XCTAssertGreaterThan(files.count, 10)
+        for file in files {
+            let result = PresetCheck.check(try Data(contentsOf: file), themeExists: { _ in true })
+            XCTAssertEqual(result.problems, [], file.lastPathComponent)
+        }
+    }
+
+    func testEveryTypeOfTheCatalogIsKnown() {
+        for type in ItemCatalog.all.map(\.type) { XCTAssertTrue(SupportedTypesHolder.allNames.contains(type), type) }
+    }
+
+    func testNamesThatDoNotExist() {
+        XCTAssertEqual(problems(#"[{"type": "wether"}]"#), ["item 1 (wether): there is no such type. Did you mean \"weather\"?"])
+        XCTAssertEqual(problems(#"[{"type": "escape"}, {"type": "hologram"}]"#), ["item 2 (hologram): there is no such type"])
+        XCTAssertEqual(problems(#"[{"type": "theme", "use": "midnight"}]"#), [])
+        XCTAssertTrue(problems(#"[{"type": "theme", "use": "midnite-sun"}]"#).first?.contains("there is no theme \"midnite-sun\"") == true)
+        XCTAssertTrue(problems(#"[{"type": "play", "image": {"icon": "blot"}}]"#).first?.contains("Did you mean \"bolt\"?") == true)
+        XCTAssertTrue(problems(#"[{"type": "play", "image": {"systemName": "hamer.nope"}}]"#).first?.contains("SF Symbol") == true)
+        XCTAssertTrue(problems(#"[{"type": "play", "image": {"filePath": "~/no such image.png"}}]"#).first?.contains("no image file") == true)
+        XCTAssertEqual(problems(#"[{"type": "play", "image": {"systemName": "hammer"}}]"#), [])
+    }
+
+    func testValuesThatDoNotWork() {
+        XCTAssertTrue(problems(#"[{"type": "staticButton", "title": "x", "background": "yellow"}]"#).first?.contains("not a colour") == true)
+        XCTAssertEqual(problems(##"[{"type": "staticButton", "title": "x", "background": "#FF8800", "textColor": "#fff"}]"##), [])
+        XCTAssertTrue(problems(#"[{"type": "staticButton", "title": "x", "matchAppId": "("}]"#).first?.contains("regular expression") == true)
+        XCTAssertTrue(problems(#"[{"type": "staticButton", "title": "x", "action": "openURL"}]"#).first?.contains("Did you mean \"openUrl\"?") == true)
+        XCTAssertEqual(problems(#"[{"type": "play", "actions": [{"trigger": "longTap", "action": "openApp"}]}]"#),
+                       ["item 1 (play): there is no action \"openApp\""])
+        XCTAssertTrue(problems(#"[{"type": "play", "actions": [{"trigger": "press", "action": "keyPress", "keycode": 1}]}]"#).first?.contains("press") == true)
+        XCTAssertTrue(problems(#"[{"type": "staticButton"}]"#).first?.contains("title") == true)
+    }
+
+    func testAllOfThemAtOnceAndInsideGroups() {
+        let found = problems("""
+        [
+          { "type": "wether" },
+          { "type": "group", "title": "more", "items": [ { "type": "play" }, { "type": "nxt" } ] },
+          { "title": "no type" },
+          7
+        ]
+        """)
+        XCTAssertEqual(found.count, 4, found.joined(separator: " | "))
+        XCTAssertEqual(found.dropFirst().first, "item 2, button 2 (nxt): there is no such type. Did you mean \"next\"?")
+    }
+
+    func testTheFileItself() {
+        XCTAssertTrue(problems("[ { \"type\": \"play\" ").first?.isEmpty == false)
+        XCTAssertEqual(problems("3").count, 1)
+        XCTAssertEqual(problems(#"{ "name": "a theme" }"#), [])
+        XCTAssertEqual(PresetCheck.check(Data([0xFF, 0xFE])).problems, ["the file is not UTF-8 text"])
+        XCTAssertNil(PresetCheck.run(["Toque"]))
+        XCTAssertNil(PresetCheck.run(["Toque", "-ToqueWelcomeOnly", "YES"]))
+    }
+}

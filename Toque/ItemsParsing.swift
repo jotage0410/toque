@@ -173,6 +173,13 @@ class SupportedTypesHolder {
 
     static let sharedInstance = SupportedTypesHolder()
 
+    /// Every "type" a bar can have: the item types, the ready-made buttons above and the three that
+    /// TouchBarController registers when it starts.
+    static var allNames: [String] {
+        ItemType.ItemTypeRaw.allCases.map(\.rawValue) + sharedInstance.supportedTypes.keys.sorted()
+            + ["exitTouchbar", "emoji", "close"].filter { sharedInstance.supportedTypes[$0] == nil }
+    }
+
     func lookup(by type: String, actions: [Action]) -> ParametersDecoder {
         return supportedTypes[type] ?? { decoder in (
             item: try ItemType(from: decoder),

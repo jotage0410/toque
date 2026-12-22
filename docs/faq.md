@@ -69,7 +69,12 @@ tool). *Open preset* in the menu opens `items.json`; the Customizer edits it vis
 `items.json` is not valid. Toque accepts comments and trailing commas, but a missing comma, bracket or
 quote breaks it. The bar says where: *Unexpected “"” at line 8* usually means that the line before it has no
 comma at the end. Fix it and save, and your bar comes back by itself. A tap on the message opens the
-Customizer, which has a button to edit the file.
+Customizer, which has a button to edit the file, and `toque check` in the Terminal
+([the command](integrations.md#the-toque-command)) lists every mistake at once.
+
+### A button says "unknown", or an icon, a colour or a theme does not show.
+
+The name in `items.json` does not exist. `toque check` says which item it is and suggests the closest name.
 
 ### How do I start over?
 

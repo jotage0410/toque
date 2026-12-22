@@ -119,6 +119,7 @@
 		FA1CD07AE215CED21FD82005 /* WelcomeWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1C0894B687DE203172203C /* WelcomeWindowController.swift */; };
 		FA1C0BEBB1F273B85F37C6E1 /* BarSketchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1CCE3118A3F8D22CFCCFCE /* BarSketchView.swift */; };
 		FA1CEC99324657EAA23463D8 /* PresetLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1C13499EAC591AA5DFD0B0 /* PresetLibrary.swift */; };
+		FA1C7C0DEC4EC4B0C4EC0001 /* PresetCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1C7C0DEC4EC4B0C4EC0002 /* PresetCheck.swift */; };
 		FA1C4D6FDA37C6E0C41B2DBB /* ThemeLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1C263146A5D43518B59123 /* ThemeLibrary.swift */; };
 		FA1C30CEB6F2D5DCC30462A2 /* BarEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1CE7CC15C51CE25048FCB8 /* BarEffects.swift */; };
 		FA1C87084E7EFE1F32018DB4 /* ThemeMaterial.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1CBE20274AA2D29296C238 /* ThemeMaterial.swift */; };
@@ -281,6 +282,7 @@
 		FA1C0894B687DE203172203C /* WelcomeWindowController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WelcomeWindowController.swift; sourceTree = "<group>"; };
 		FA1CCE3118A3F8D22CFCCFCE /* BarSketchView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BarSketchView.swift; sourceTree = "<group>"; };
 		FA1C13499EAC591AA5DFD0B0 /* PresetLibrary.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PresetLibrary.swift; sourceTree = "<group>"; };
+		FA1C7C0DEC4EC4B0C4EC0002 /* PresetCheck.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PresetCheck.swift; sourceTree = "<group>"; };
 		FA1C263146A5D43518B59123 /* ThemeLibrary.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ThemeLibrary.swift; sourceTree = "<group>"; };
 		FA1CE7CC15C51CE25048FCB8 /* BarEffects.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BarEffects.swift; sourceTree = "<group>"; };
 		FA1CBE20274AA2D29296C238 /* ThemeMaterial.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ThemeMaterial.swift; sourceTree = "<group>"; };
@@ -424,6 +426,7 @@
 				FA1C0894B687DE203172203C /* WelcomeWindowController.swift */,
 				FA1CCE3118A3F8D22CFCCFCE /* BarSketchView.swift */,
 				FA1C13499EAC591AA5DFD0B0 /* PresetLibrary.swift */,
+				FA1C7C0DEC4EC4B0C4EC0002 /* PresetCheck.swift */,
 				FA1C263146A5D43518B59123 /* ThemeLibrary.swift */,
 				FA1CE7CC15C51CE25048FCB8 /* BarEffects.swift */,
 				FA1CBE20274AA2D29296C238 /* ThemeMaterial.swift */,
@@ -701,6 +704,7 @@
 				FA1CD07AE215CED21FD82005 /* WelcomeWindowController.swift in Sources */,
 				FA1C0BEBB1F273B85F37C6E1 /* BarSketchView.swift in Sources */,
 				FA1CEC99324657EAA23463D8 /* PresetLibrary.swift in Sources */,
+				FA1C7C0DEC4EC4B0C4EC0001 /* PresetCheck.swift in Sources */,
 				FA1C4D6FDA37C6E0C41B2DBB /* ThemeLibrary.swift in Sources */,
 				FA1C30CEB6F2D5DCC30462A2 /* BarEffects.swift in Sources */,
 				FA1C87084E7EFE1F32018DB4 /* ThemeMaterial.swift in Sources */,

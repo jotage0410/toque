@@ -22,7 +22,9 @@ The format comes from [MTMR](https://github.com/Toxblh/MTMR), and MTMR presets w
 ]
 ```
 
-Toque accepts comments and trailing commas, but plain JSON is easier to check (`plutil -p items.json`).
+Toque accepts comments and trailing commas. `toque check` ([the `toque` command](integrations.md#the-toque-command))
+lists every mistake in the file: the line of a typing one, and the types, themes, icons, colours and actions that
+do not exist, which the bar leaves out without a word.
 Changes apply when the file is saved in place, from **Customize Touch Bar…**, or at once with
 `open -g "toque://reload"`.
 
@@ -793,7 +795,7 @@ by using background with color "#000000" and bordered == false you can create bu
 
 ## Troubleshooting
 
-- **The bar did not change:** check the file (`plutil -p ~/Library/Application\ Support/Toque/items.json`
+- **The bar did not change:** check the file (`~/Library/Application\ Support/Toque/bin/toque check`
   shows where the JSON breaks), then `open -g "toque://reload"`. A theme named in `use` that is neither built
   in nor in `themes/` is ignored without an error.
 - **A button says "unknown":** its `type` is not one Toque knows; check the spelling against this page.

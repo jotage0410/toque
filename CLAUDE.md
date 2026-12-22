@@ -24,6 +24,8 @@ the file.
 | Every theme key, materials, effects, the character format | [docs/themes.md](docs/themes.md) |
 | Ready-made bars to start from (11) | [examples/presets](examples/presets), pictured in [docs/templates.md](docs/templates.md) |
 
+- Check a bar you wrote: `~/Library/Application\ Support/Toque/bin/toque check` lists every mistake, also the
+  ones the bar leaves out without a word (a type, theme, icon or colour that does not exist).
 - Apply a change: `open -g "toque://reload"` (the `toque` command does the same, but it may not be on the
   `PATH`). Switch theme: `open -g "toque://theme?use=<name>"`.
 - See the bar: `screencapture -b -x "$TMPDIR/toque-bar.png"`, then read the image.

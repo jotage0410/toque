@@ -12,8 +12,14 @@ import ServiceManagement
 import Sparkle
 import UniformTypeIdentifiers
 
-@NSApplicationMain
+@main
 class AppDelegate: NSObject, NSApplicationDelegate {
+    static func main() {
+        // `toque check`: answers in the terminal, without a second Toque on the bar.
+        if let status = PresetCheck.run(CommandLine.arguments) { exit(status) }
+        _ = NSApplicationMain(CommandLine.argc, CommandLine.unsafeArgv)
+    }
+
     let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     var isBlockedApp: Bool = false
 

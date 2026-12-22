@@ -175,19 +175,25 @@ read and fine detail does not. The format, the drawing order and a full example:
 own character". Without the file, the built-in Toque key walks. `examples/characters/` has ready ones (a
 cat); start from the closest.
 
-Write plain JSON: no comments and no trailing commas, even though Toque accepts them, so the check below
-can read the file.
+Write plain JSON: no comments and no trailing commas, even though Toque accepts them, so other tools can
+read the file.
 
 ## 4. Apply and look
 
 Check each file you wrote, apply, wake the bar and capture it:
 
 ```bash
-plutil -p ~/Library/Application\ Support/Toque/items.json >/dev/null   # then each theme or character file
+toque=~/Library/Application\ Support/Toque/bin/toque
+"$toque" check                      # items.json; then "$toque" check <file> for each theme or character file
 open -g "toque://reload"
 caffeinate -u -t 2 & sleep 1.5      # wakes the display if it slept; the bar reads fine while idle
 screencapture -b -x "$TMPDIR/toque-bar.png"
 ```
+
+`check` lists every mistake at once, with the line for a typing one: a type, theme, icon, colour or action
+that does not exist, a missing key, a bad `matchAppId`. The bar leaves most of those out without a word, so fix
+all of them before you apply. Of a theme or a character it reads only the JSON. If it answers `commands: …`,
+Toque is 0.2.0 or older: use `plutil -p <file>`, which finds only the typing mistakes.
 
 `toque://reload` is the way to apply; saving the file alone is not always seen. Read
 `$TMPDIR/toque-bar.png` (2008 × 60 pixels: the whole Touch Bar at 2×) and check it the way the person
@@ -238,7 +244,7 @@ name a menu item in theirs, for example *Ao digitar* for *While typing*.
   ```
 
   Leave the bar on screen if they want it there; `toque://bar?show=off` hides it.
-- **The bar did not change:** a file has a JSON error (`plutil -p` says where), Toque is not running, the
+- **The bar did not change:** a file has a mistake (`check` says where), Toque is not running, the
   theme named in `use` does not exist, or a theme picked in the menu wins over it (see Themes above).
 
 ## 5. Undo
