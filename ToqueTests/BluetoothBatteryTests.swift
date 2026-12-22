@@ -388,3 +388,62 @@ final class AppVersionTests: XCTestCase {
         XCTAssertTrue(heading.hasPrefix("## [\(version)]"), "\(version) is not the version of \"\(heading)\"")
     }
 }
+
+/// MTMR #218: every interface was added up, so a VPN's traffic counted twice.
+final class NetworkTrafficTests: XCTestCase {
+    private typealias Bytes = NetworkTraffic.Bytes
+
+    func testOnlyTheNetworkPortsCount() {
+        for port in ["en0", "en1", "en12"] { XCTAssertTrue(NetworkTraffic.isPort(port), port) }
+        for other in ["lo0", "utun4", "awdl0", "llw0", "bridge0", "ap1", "anpi0", "vmenet0", "en", "en0a", ""] {
+            XCTAssertFalse(NetworkTraffic.isPort(other), other)
+        }
+    }
+
+    func testTheSpeedAddsThePortsAndDividesByTheTime() {
+        let old = ["en0": Bytes(received: 1000, sent: 100), "en5": Bytes(received: 0, sent: 0)]
+        let new = ["en0": Bytes(received: 5000, sent: 300), "en5": Bytes(received: 2000, sent: 200)]
+        XCTAssertEqual(NetworkTraffic.speed(from: old, to: new, seconds: 2), Bytes(received: 3000, sent: 200))
+        XCTAssertEqual(NetworkTraffic.speed(from: old, to: new, seconds: 0), Bytes(received: 0, sent: 0))
+    }
+
+    func testAPortThatAppearsOrStartsAgainIsNoSpike() {
+        let old = ["en0": Bytes(received: 9_000_000, sent: 9_000_000)]
+        let new = ["en0": Bytes(received: 10, sent: 10), "en7": Bytes(received: 8_000_000, sent: 8_000_000)]
+        XCTAssertEqual(NetworkTraffic.speed(from: old, to: new, seconds: 1), Bytes(received: 0, sent: 0))
+    }
+
+    /// The system's counter has 32 bits for an app: it goes around every 4 GB, in a big download too.
+    func testTheCounterGoingAroundIsStillCounted() {
+        let old = ["en0": Bytes(received: 4_294_967_000, sent: 50)]
+        let new = ["en0": Bytes(received: 704, sent: 60)]
+        XCTAssertEqual(NetworkTraffic.speed(from: old, to: new, seconds: 1), Bytes(received: 1000, sent: 10))
+    }
+
+    func testTheSystemAnswersWithPortsOnly() throws {
+        let counters = try XCTUnwrap(NetworkTraffic.counters())
+        XCTAssertTrue(counters.keys.allSatisfy(NetworkTraffic.isPort), "\(counters.keys)")
+    }
+}
+
+final class ClockTests: XCTestCase {
+    /// MTMR #180: the clock and its neighbours moved every second.
+    func testTheClockKeepsItsWidth() {
+        let widths = Set(["11:11:11", "20:48:00", "05:37:29"].map { TimeTouchBarItem.clockTitle($0).size().width })
+        XCTAssertEqual(widths.count, 1, "\(widths)")
+    }
+
+    func testATimeZoneIsANameOrAnAbbreviation() throws {
+        XCTAssertEqual(TimeTouchBarItem.zone("America/New_York")?.identifier, "America/New_York")
+        XCTAssertEqual(TimeTouchBarItem.zone("UTC")?.secondsFromGMT(), 0)
+        XCTAssertNil(TimeTouchBarItem.zone("Nowhere/Land"))
+        XCTAssertEqual(TimeTouchBarItem.zone("EST"), TimeZone(abbreviation: "EST"), "as presets already had it")
+
+        let tokyo = TimeTouchBarItem(identifier: .init("clock-test"), formatTemplate: "HH", timeZone: "Asia/Tokyo")
+        let formatter = DateFormatter()
+        formatter.dateFormat = "HH"
+        formatter.timeZone = TimeZone(secondsFromGMT: 9 * 3600)
+        tokyo.updateTime()
+        XCTAssertEqual(tokyo.title, formatter.string(from: Date()))
+    }
+}

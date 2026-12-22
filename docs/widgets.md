@@ -270,7 +270,8 @@ A group can also be closed with this button:
 
 #### `timeButton`
 
-> NOTE: Some values don't work properly: https://en.wikipedia.org/wiki/List_of_time_zone_abbreviations
+> `timeZone`: a name such as `America/New_York`, which follows daylight saving time, or an abbreviation such as
+> `UTC`. Names: https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
 
 > formatTemplate examples: https://www.datetimeformatter.com/how-to-format-date-time-in-swift/
 
@@ -355,7 +356,8 @@ A group can also be closed with this button:
 
 #### `network`
 
-> Network plugin. The plugin to show network usage
+> Network plugin. The plugin to show network usage: what goes through the Mac's network ports (Wi-Fi, Ethernet,
+> a phone's cable). With a VPN on, its traffic counts once.
 
 ```js
 {

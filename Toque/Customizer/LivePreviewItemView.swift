@@ -606,7 +606,7 @@ final class LivePreviewItemView: NSView, TouchBarPreviewObserver {
             formatter.locale = Locale(identifier: localeID)
         }
         if let tzName = item.json["timeZone"]?.stringValue, !tzName.isEmpty {
-            formatter.timeZone = TimeZone(identifier: tzName) ?? TimeZone(abbreviation: tzName)
+            formatter.timeZone = TimeTouchBarItem.zone(tzName)
         }
         return formatter.string(from: Date())
     }

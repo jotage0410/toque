@@ -6,6 +6,11 @@ All notable changes to Toque are written here. The format follows
 ## [Unreleased]
 
 ### Fixed
+- The network item shows what goes through the Mac's network ports. It added up every interface, so a VPN's
+  traffic counted twice and traffic that never left the Mac showed as internet (MTMR #218). It also reads the
+  system's counters itself instead of keeping a `netstat` running.
+- The clock keeps its width as the seconds pass (MTMR #180), and `timeZone` takes names such as
+  `America/New_York` on the bar too: only the editor's preview understood them, and the bar showed local time.
 - A Toque built from the source says its own version in *About Toque*, the newest one in this file, instead of
   0.29.1, MTMR's when Toque started. A build made straight in Xcode says 0.0.0-dev.
 
